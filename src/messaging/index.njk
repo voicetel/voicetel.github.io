@@ -4,6 +4,7 @@ title: "Messaging"
 description: "SMS and MMS for application messaging, A2P 10DLC, inbound webhooks, delivery events, and high-volume production workloads."
 ---
 {%- from "partials/v2/macros.njk" import arrow %}
+{%- set agentMessages = agentAccess.apps | where("key", "messages") | first %}
 
 <script type="application/ld+json">
 {
@@ -95,6 +96,7 @@ description: "SMS and MMS for application messaging, A2P 10DLC, inbound webhooks
 			<p class="lede">Send and receive SMS and MMS on your VoiceTel number. Attach a photo, video, or contact card, and see when your message is delivered.</p>
 		</div>
 		<p>Install the app and enter your VoiceTel number. The account holder will receive an email with a link to approve the device.</p>
+		<p>On desktop, {{ phoneApps.messages.name }} also runs an MCP server for an agent on your computer: {{ agentMessages.tools | length }} tools over threads, unread counts, and contacts, and <code>send_message</code> asks you to approve the send first unless you choose a looser policy. See <a href="/phone/applications/desktop/#agent-access">Agent access (MCP)</a>.</p>
 		<div class="cta-row">
 			<a class="btn btn--secondary" href="{{ phoneApps.messages.stores.ios }}">Download on the App Store</a>
 			<a class="btn btn--secondary" href="{{ phoneApps.messages.stores.android }}">Get it on Google Play</a>

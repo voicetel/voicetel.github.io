@@ -1,7 +1,7 @@
 ---
 layout: layouts/product.njk
 title: "AI Agents"
-description: "Twilio-compatible AI Assistants API — build voice and chat agents with tool-calling, retrieval-augmented knowledge bases, per-session history, and feedback loops."
+description: "Twilio-compatible AI Assistants API — build voice and chat agents with tool-calling, retrieval-augmented knowledge bases, per-session history, and feedback loops. The VoiceTel desktop applications also expose MCP agent access on your own computer."
 ---
 {%- from "partials/v2/macros.njk" import arrow %}
 
@@ -146,7 +146,60 @@ description: "Twilio-compatible AI Assistants API — build voice and chat agent
 	</div>
 </section>
 
-<section class="section section--white" id="faq" aria-labelledby="faq-heading">
+<section class="section section--white" id="app-mcp" aria-labelledby="app-mcp-heading">
+	<div class="container">
+		<div class="section__head">
+			<p class="eyebrow">Agent access in the applications</p>
+			<h2 id="app-mcp-heading">Your desktop apps speak MCP to an agent on your computer.</h2>
+			<p class="lede">A different surface from the AI Assistants API: no model, no inference. Each VoiceTel desktop application &mdash; VoiceTel Phone, VoiceML Phone, VoiceTel Fax, VoiceTel Messages &mdash; can start a Model Context Protocol server ({{ agentAccess.transport }}) at <code>http://{{ agentAccess.host }}:{{ agentAccess.defaultPort }}{{ agentAccess.path }}</code> with its own access token, off by default, so an agent reads your account state through the app and acts on it through the same paths the app's buttons use.</p>
+		</div>
+
+		<h3 class="subsection-heading" id="app-mcp-tools">Tools per application</h3>
+		<div class="table-container">
+			<table class="data-table" aria-labelledby="app-mcp-tools">
+				<thead>
+					<tr>
+						<th scope="col">Application</th>
+						<th scope="col">MCP server</th>
+						<th scope="col">Reads</th>
+						<th scope="col">Call controls</th>
+						<th scope="col">Outbound actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					{%- for app in agentAccess.apps %}
+					<tr>
+						<th scope="row"><a href="{{ app.url }}">{{ app.name }}</a></th>
+						<td><code class="mono">{{ app.serverName }}</code></td>
+						<td>{{ app.tools | where("kind", "read") | length }}</td>
+						<td>{{ app.tools | where("kind", "control") | length }}</td>
+						<td>{{ app.tools | where("kind", "outbound") | length }}</td>
+					</tr>
+					{%- endfor %}
+				</tbody>
+			</table>
+		</div>
+		<p>Desktop only. The iPhone and Android clients contain no agent server, and the browser softphone runs none either.</p>
+
+		<div class="row">
+			<div class="row__text">
+				<h3 class="subsection-heading" id="app-mcp-policy">The policy is yours to set</h3>
+				<p>Reads run under every policy. Under the default, each outbound action raises a dialog on your desktop naming what the agent wants to do, which the agent cannot answer for you; declining cancels it. <strong>Ask before acting</strong> is the default; <strong>Read only</strong> refuses anything that would put traffic on the network; <strong>Allow everything</strong> runs without asking.</p>
+				<p>What an agent never gets is fixed by the implementation, not by the policy: see the boundaries below. Every tool call is recorded in the app under <strong>Last:</strong> and into the event log, so you can audit what an agent did while it was connected.</p>
+				<div class="cta-row">
+					<a class="btn btn--ghost" href="/phone/applications/desktop/#agent-access">Desktop agent access</a>
+					<a class="btn btn--ghost" href="/legal/#ai-access-tools">AI Agents and Access Tools terms</a>
+				</div>
+			</div>
+			<div class="row__visual">
+				{%- set rows = agentAccess.neverShared %}
+				{% include "partials/v2/status-card.njk" %}
+			</div>
+		</div>
+	</div>
+</section>
+
+<section class="section section--tint" id="faq" aria-labelledby="faq-heading">
 	<div class="container">
 		<div class="section__head">
 			<p class="eyebrow">FAQ</p>
@@ -158,7 +211,10 @@ description: "Twilio-compatible AI Assistants API — build voice and chat agent
 			{ q: "How do I put an assistant on a live phone call?", a: "Use VoiceML's <code>&lt;Connect&gt;&lt;ConversationRelay&gt;</code> verb in your call-control response. VoiceML handles call control, media, STT, and TTS; the assistant handles model reasoning, tool calls, and retrieval. See the <a href=\"/voiceml/\">VoiceML docs</a> for the wiring." },
 			{ q: "Where do tool calls actually execute?", a: "Tools are function-call schemas the assistant invokes. The runtime serialises the call to your endpoint or webhook &mdash; your application performs the work and returns the result, which feeds back into the model's next turn." },
 			{ q: "How are knowledge bases indexed?", a: "Knowledge resources ingest web URLs, uploaded files, or raw text. The indexing pipeline chunks and embeds content; <code>GET /Knowledge/{id}/Status</code> and <code>GET /Knowledge/{id}/Chunks</code> let you inspect ingestion progress and what's in the index." },
-			{ q: "Can I run multiple assistants for different use cases?", a: "Yes &mdash; assistants are per-account resources. Spin up one per use case (support triage, sales qualifier, voice IVR replacement, etc.), attach the tools and knowledge each needs, and route inbound conversations to the right one from your application code." }
+			{ q: "Can I run multiple assistants for different use cases?", a: "Yes &mdash; assistants are per-account resources. Spin up one per use case (support triage, sales qualifier, voice IVR replacement, etc.), attach the tools and knowledge each needs, and route inbound conversations to the right one from your application code." },
+			{ q: "Do the VoiceTel desktop applications expose an agent surface of their own?", a: "Yes, separately from the AI Assistants API: each desktop app can start a Model Context Protocol server on <code>127.0.0.1</code> (port {{ agentAccess.defaultPort }} by default, path <code>{{ agentAccess.path }}</code>) so an agent on that computer reads call state and history and acts on your account through the app itself. It is off by default, authenticated by its own access token, and governed by the policy you pick. See <a href=\"/phone/applications/desktop/#agent-access\">Agent access (MCP)</a>." },
+			{ q: "Is agent access available on the mobile apps or the browser softphone?", a: "No. The iPhone and Android clients contain no agent server, and the browser softphone runs none. Agent access is desktop-only." },
+			{ q: "Who is responsible for what an agent does with my account?", a: "You are. Your agreement's <a href=\"/legal/#ai-access-tools\">AI Agents and Access Tools</a> section deems all activity conducted through your credentials and applications to be your activity, requires least-privilege configuration and human oversight proportionate to what your agents may do, and disclaims liability for third-party agents acting on your behalf. VoiceTel may also identify, throttle, or block agent traffic that violates those terms." }
 		] %}
 		{% include "partials/v2/faq.njk" %}
 

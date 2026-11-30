@@ -1,10 +1,11 @@
 ---
 layout: layouts/product.njk
 title: "VoiceTel Phone — Desktop clients"
-description: "VoiceTel Phone desktop clients for Windows, macOS, and Linux. Native SIP-over-TLS calling with system audio, call recording, and diagnostics."
+description: "VoiceTel Phone desktop clients for Windows, macOS, and Linux. Native SIP-over-TLS calling with system audio, call recording, diagnostics, and MCP agent access for AI agents on your computer."
 ---
 {%- from "partials/v2/macros.njk" import arrow %}
 {%- set voicetel = phoneApps.apps | where("key", "voicetel") | first %}
+{%- set agentPhone = agentAccess.apps | where("key", "voicetel") | first %}
 {%- set macDmg = voicetel.desktop | where("platform", "macos") | where("format", ".dmg") | where("arch", "arm64") | first %}
 {%- set winSetup = voicetel.desktop | where("platform", "windows") | where("format", "Installer (.exe)") | first %}
 
@@ -44,6 +45,122 @@ description: "VoiceTel Phone desktop clients for Windows, macOS, and Linux. Nati
 			{ icon: "layers", title: "Linux", body: "Distro-agnostic AppImage for portable use, .deb and .rpm packages for Debian/Ubuntu and Fedora/RHEL, plus Snap and Flatpak, with arm64 builds for 64-bit ARM. Uses PulseAudio or PipeWire for sound routing depending on the system configuration.", href: "/phone/applications/desktop/linux/", cta: "Linux install guide" }
 		] %}
 		{% include "partials/v2/feature-grid.njk" %}
+	</div>
+</section>
+
+<section class="section section--tint" id="agent-access" aria-labelledby="agent-access-heading">
+	<div class="container">
+		<div class="section__head">
+			<p class="eyebrow">Agent access &middot; MCP</p>
+			<h2 id="agent-access-heading">Each desktop app can also serve your AI agent, on your own computer.</h2>
+			<p class="lede">Off by default. Switch it on in Settings and the app starts a Model Context Protocol server ({{ agentAccess.transport }}) at <code>http://{{ agentAccess.host }}:{{ agentAccess.defaultPort }}{{ agentAccess.path }}</code> with its own access token, so an agent on the same machine can read your call state, work the call that is already up, and put new calls, messages, or faxes through the same paths the buttons in front of you use &mdash; under a policy you choose. Desktop only: no mobile client and no browser client runs a server.</p>
+		</div>
+
+		<h3 class="subsection-heading" id="agent-access-surface">Tools per application</h3>
+		<div class="table-container">
+			<table class="data-table" aria-labelledby="agent-access-surface">
+				<thead>
+					<tr>
+						<th scope="col">Application</th>
+						<th scope="col">MCP server</th>
+						<th scope="col">Reads</th>
+						<th scope="col">Call controls</th>
+						<th scope="col">Outbound actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					{%- for app in agentAccess.apps %}
+					<tr>
+						<th scope="row"><a href="{{ app.url }}">{{ app.name }}</a></th>
+						<td><code class="mono">{{ app.serverName }}</code></td>
+						<td>{{ app.tools | where("kind", "read") | length }}</td>
+						<td>{{ app.tools | where("kind", "control") | length }}</td>
+						<td>{{ app.tools | where("kind", "outbound") | length }}</td>
+					</tr>
+					{%- endfor %}
+				</tbody>
+			</table>
+		</div>
+		<p>Tool names are stable across the applications; a call an agent places, answers, or transfers behaves exactly like one you did on the same screen.</p>
+
+		<h3 class="subsection-heading" id="agent-access-toolset">VoiceTel Phone, tool by tool</h3>
+		<div class="table-container">
+			<table class="data-table" aria-labelledby="agent-access-toolset">
+				<thead>
+					<tr>
+						<th scope="col">Tool</th>
+						<th scope="col">Access</th>
+						<th scope="col">What it does</th>
+					</tr>
+				</thead>
+				<tbody>
+					{%- for tool in agentPhone.tools %}
+					<tr>
+						<th scope="row"><code class="mono">{{ tool.name }}</code></th>
+						<td>{{ tool.kind }}</td>
+						<td>{{ tool.detail }}</td>
+					</tr>
+					{%- endfor %}
+				</tbody>
+			</table>
+		</div>
+		<p>VoiceML Phone exposes {{ (agentAccess.apps | where("key", "voiceml") | first).tools | length }} tools &mdash; the same call surface plus three over its message threads. <a href="/support/voice/fax/">VoiceTel Fax</a> and <a href="/messaging/#voicetel-messages">VoiceTel Messages</a> expose {{ (agentAccess.apps | where("key", "fax") | first).tools | length }} each. Agent access shipped with {{ agentAccess.introduced }} and is current in all four desktop applications at {{ voicetel.version }}.</p>
+
+		<h3 class="subsection-heading" id="agent-access-policy">Policies you can pick</h3>
+		{%- set features = agentAccess.policies %}
+		{% include "partials/v2/feature-grid.njk" %}
+
+		<h3 class="subsection-heading" id="agent-access-controls">Settings that carry the switch</h3>
+		<div class="row">
+			<div class="row__text">
+				<p>The panel lives under Settings &rarr; Agent Access (MCP). The activity line under it names the last tool call and whether it ran, was refused by policy, or was declined by you.</p>
+			</div>
+			<div class="row__visual">
+				{%- set rows = agentAccess.controls %}
+				{% include "partials/v2/status-card.njk" %}
+			</div>
+		</div>
+
+		<h3 class="subsection-heading" id="agent-access-boundaries">What an agent never gets</h3>
+		<div class="table-container">
+			<table class="data-table" aria-labelledby="agent-access-boundaries">
+				<thead>
+					<tr>
+						<th scope="col">Boundary</th>
+						<th scope="col">In practice</th>
+					</tr>
+				</thead>
+				<tbody>
+					{%- for b in agentAccess.neverShared %}
+					<tr>
+						<th scope="row">{{ b.title }}</th>
+						<td>{{ b.meta }}</td>
+					</tr>
+					{%- endfor %}
+				</tbody>
+			</table>
+		</div>
+
+		<div class="row">
+			<div class="row__text">
+				<p class="eyebrow">Connecting one</p>
+				<h3 class="subsection-heading" id="agent-access-connect">Hand the configuration to your agent client.</h3>
+				<p>Turn access on, pick a policy, then download the client configuration: it carries the URL and the access token, and it is the only place the token leaves the application. Rotate it with <strong>New Token</strong> when you want previous agents disconnected.</p>
+				<div class="cta-row">
+					<a class="btn btn--ghost" href="/legal/#ai-access-tools">AI Agents and Access Tools terms</a>
+					<a class="btn btn--ghost" href="/ai-agents/">AI Agents on VoiceTel</a>
+				</div>
+			</div>
+			<div class="row__visual">
+				{%- set steps = [
+					{ title: "Allow agent access", body: "Switches agent access on. The server starts as soon as you enable it, and again at launch while the setting stays on." },
+					{ title: "Set the policy and port", body: "Read only, ask before acting, or allow everything; port {{ agentAccess.defaultPort }} by default, changeable before an agent connects." },
+					{ title: "Download Client Config", body: "Writes the configuration file, including an <code>mcpServers</code> entry ready for an MCP client. The file contains the token." },
+					{ title: "Point your client at it", body: "Any Streamable HTTP MCP client works; a stdio-only client needs a local bridge." }
+				] %}
+				{% include "partials/v2/step-list.njk" %}
+			</div>
+		</div>
 	</div>
 </section>
 

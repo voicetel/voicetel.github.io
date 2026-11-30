@@ -1,0 +1,292 @@
+{
+	"_note": "Verified 2026-11-30 against the desktop repositories at tag v3.9.6: lib/agent-tools-*.js (tool catalogues), lib/agent-mcp-server.js (transport, loopback checks, policy), lib/agent-mcp-config.js (defaults), docs/agent-access.md. Keep the tool lists in sync with the repos; render counts from the lists, never hardcode them. Agent access is desktop-only: the mobile repositories contain no agent or MCP code, and the browser client has no server. Policy semantics: reads are always allowed, 'confirm' gates only outbound actions behind a native approval dialog the agent cannot answer for you, control actions on an existing call run without asking, unknown policies deny everything but reads.",
+	"introduced": "3.8.9",
+	"transport": "Streamable HTTP",
+	"host": "127.0.0.1",
+	"path": "/mcp",
+	"defaultPort": "47615",
+	"tokenBytes": "32",
+	"defaultPolicy": "confirm",
+	"enabledDefault": "off",
+	"policies": [
+		{
+			"icon": "robot",
+			"title": "Read only",
+			"body": "Status, history and contact reads. Anything that would put traffic on the network is refused."
+		},
+		{
+			"icon": "robot",
+			"title": "Ask before acting (default)",
+			"body": "Reads run. Each outbound action raises a dialog on your desktop naming the action; the agent cannot answer it for you. Declining cancels it.",
+			"default": true
+		},
+		{
+			"icon": "robot",
+			"title": "Allow everything",
+			"body": "Reads and outbound actions run without asking. Your agreement still makes the resulting activity yours."
+		}
+	],
+	"neverShared": [
+		{
+			"state": "Never exposed",
+			"neutral": true,
+			"title": "Call audio and recordings",
+			"meta": "No tool exposes call audio, call recordings, or transcripts."
+		},
+		{
+			"state": "Never exposed",
+			"neutral": true,
+			"title": "Credentials",
+			"meta": "SIP credentials and API keys stay out of the tool surface; the agent authenticates with its own access token."
+		},
+		{
+			"state": "Never exposed",
+			"neutral": true,
+			"title": "The network beyond your computer",
+			"meta": "The server listens on 127.0.0.1 only and rejects any Host or Origin that is not its own loopback address, so a web page cannot reach it, not even by DNS rebinding."
+		},
+		{
+			"state": "Never exposed",
+			"neutral": true,
+			"title": "Agent session state",
+			"meta": "Each request gets a fresh server. Nothing about an agent is carried between requests."
+		}
+	],
+	"controls": [
+		{
+			"title": "Allow agent access",
+			"state": "Panel control",
+			"neutral": true,
+			"meta": "Off by default. Once on, the server starts immediately and again at each launch."
+		},
+		{
+			"title": "Agents may",
+			"state": "Panel control",
+			"neutral": true,
+			"meta": "Pick the policy. Read only, ask before acting (default), or allow everything."
+		},
+		{
+			"title": "Port",
+			"state": "Panel control",
+			"neutral": true,
+			"meta": "1024-65535, 47615 by default; change it before an agent connects."
+		},
+		{
+			"title": "Download Client Config",
+			"state": "Panel control",
+			"neutral": true,
+			"meta": "Writes a ready-made client configuration with the URL and access token, including an mcpServers entry. It is the only place the token leaves the app."
+		},
+		{
+			"title": "New Token",
+			"state": "Panel control",
+			"neutral": true,
+			"meta": "Replaces the access token and disconnects agents still using the old one."
+		},
+		{
+			"title": "Clear All Saved Data",
+			"state": "Panel control",
+			"neutral": true,
+			"meta": "Deletes the agent settings file, so a previous token cannot survive it."
+		}
+	],
+	"apps": [
+		{
+			"key": "voicetel",
+			"name": "VoiceTel Phone",
+			"url": "/phone/",
+			"serverName": "voicetel-phone",
+			"tools": [
+				{
+					"name": "get_status",
+					"kind": "read",
+					"detail": "Registration state, the current call, and any ringing incoming call."
+				},
+				{
+					"name": "list_call_history",
+					"kind": "read",
+					"detail": "Recent calls, newest first."
+				},
+				{
+					"name": "answer_call",
+					"kind": "control",
+					"detail": "Answer the ringing incoming call."
+				},
+				{
+					"name": "decline_call",
+					"kind": "control",
+					"detail": "Decline the ringing incoming call."
+				},
+				{
+					"name": "hang_up",
+					"kind": "control",
+					"detail": "End the current call."
+				},
+				{
+					"name": "set_hold",
+					"kind": "control",
+					"detail": "Put the current call on hold or resume it."
+				},
+				{
+					"name": "set_mute",
+					"kind": "control",
+					"detail": "Mute or unmute the microphone on the current call."
+				},
+				{
+					"name": "send_dtmf",
+					"kind": "control",
+					"detail": "Send touch tones on the current call."
+				},
+				{
+					"name": "place_call",
+					"kind": "outbound",
+					"detail": "Dial a number. Fails if a call is already up or ringing."
+				},
+				{
+					"name": "transfer_call",
+					"kind": "outbound",
+					"detail": "Blind-transfer the current call to another number."
+				}
+			]
+		},
+		{
+			"key": "voiceml",
+			"name": "VoiceML Phone",
+			"url": "/voiceml/phone/",
+			"serverName": "voiceml-phone",
+			"tools": [
+				{
+					"name": "get_status",
+					"kind": "read",
+					"detail": "Registration state, the current call, and any ringing incoming call."
+				},
+				{
+					"name": "list_call_history",
+					"kind": "read",
+					"detail": "Recent calls, newest first."
+				},
+				{
+					"name": "list_conversations",
+					"kind": "read",
+					"detail": "Message conversations, newest first, with the latest message and unread count."
+				},
+				{
+					"name": "get_conversation",
+					"kind": "read",
+					"detail": "The latest messages in one conversation, oldest first."
+				},
+				{
+					"name": "answer_call",
+					"kind": "control",
+					"detail": "Answer the ringing incoming call."
+				},
+				{
+					"name": "decline_call",
+					"kind": "control",
+					"detail": "Decline the ringing incoming call."
+				},
+				{
+					"name": "hang_up",
+					"kind": "control",
+					"detail": "End the current call."
+				},
+				{
+					"name": "set_hold",
+					"kind": "control",
+					"detail": "Put the current call on hold or resume it."
+				},
+				{
+					"name": "set_mute",
+					"kind": "control",
+					"detail": "Mute or unmute the microphone on the current call."
+				},
+				{
+					"name": "send_dtmf",
+					"kind": "control",
+					"detail": "Send touch tones on the current call."
+				},
+				{
+					"name": "place_call",
+					"kind": "outbound",
+					"detail": "Dial a number. Fails if a call is already up or ringing."
+				},
+				{
+					"name": "transfer_call",
+					"kind": "outbound",
+					"detail": "Blind-transfer the current call to another number."
+				},
+				{
+					"name": "send_message",
+					"kind": "outbound",
+					"detail": "Send a text message."
+				}
+			]
+		},
+		{
+			"key": "fax",
+			"name": "VoiceTel Fax",
+			"url": "/support/voice/fax/",
+			"serverName": "voicetel-fax",
+			"tools": [
+				{
+					"name": "get_status",
+					"kind": "read",
+					"detail": "Connection state, the app's own fax number, and sync status."
+				},
+				{
+					"name": "list_faxes",
+					"kind": "read",
+					"detail": "Fax history for the app's number, newest first, with status and document."
+				},
+				{
+					"name": "get_fax",
+					"kind": "read",
+					"detail": "One fax's details by id, or null when it is not known."
+				},
+				{
+					"name": "list_contacts",
+					"kind": "read",
+					"detail": "The loaded contacts roster (device, plus Google on the desktop)."
+				},
+				{
+					"name": "send_fax",
+					"kind": "outbound",
+					"detail": "Send a fax to a number from a document on this computer (PDF, DOC or DOCX)."
+				}
+			]
+		},
+		{
+			"key": "messages",
+			"name": "VoiceTel Messages",
+			"url": "/messaging/",
+			"serverName": "voicetel-messages",
+			"tools": [
+				{
+					"name": "get_status",
+					"kind": "read",
+					"detail": "Connection state, the app's own number, and stream status."
+				},
+				{
+					"name": "list_conversations",
+					"kind": "read",
+					"detail": "Message threads, newest first, with the latest message and unread count."
+				},
+				{
+					"name": "get_conversation",
+					"kind": "read",
+					"detail": "The latest messages in one thread, oldest first."
+				},
+				{
+					"name": "list_contacts",
+					"kind": "read",
+					"detail": "The loaded contacts roster (device, plus Google on the desktop)."
+				},
+				{
+					"name": "send_message",
+					"kind": "outbound",
+					"detail": "Send a text message to a number."
+				}
+			]
+		}
+	]
+}

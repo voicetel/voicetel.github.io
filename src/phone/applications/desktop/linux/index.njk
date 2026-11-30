@@ -39,7 +39,7 @@ platform: linux
 		<div class="section__head">
 			<p class="eyebrow">1 &middot; Download</p>
 			<h2 id="download-heading">Pick the package that matches your distro and CPU.</h2>
-			<p class="lede"><strong>x86-64 / amd64</strong> for Intel and AMD, <strong>arm64</strong> for 64-bit ARM such as Raspberry Pi 4/5 and ARM servers. If you're unsure, use the <strong>AppImage</strong>: portable, no install. The .deb is for Debian / Ubuntu, the .rpm for Fedora / RHEL / openSUSE, and Snap and Flatpak (freedesktop 26.08) are universal.</p>
+			<p class="lede"><strong>x86-64 / amd64</strong> for Intel and AMD, <strong>arm64</strong> for 64-bit ARM such as Raspberry Pi 4/5 and ARM servers. If you're unsure, use the <strong>AppImage</strong>: portable, no install. The .deb is for Debian / Ubuntu, the .rpm for Fedora / RHEL / openSUSE, and Snap and Flatpak (freedesktop 24.08) are universal.</p>
 		</div>
 		{% include "partials/phone-desktop-downloads.njk" %}
 	</div>
@@ -88,7 +88,7 @@ sudo dnf install ./VoiceTel-{{ voicetel.version }}.rpm
 # Snap
 sudo snap install --dangerous ./VoiceTel-{{ voicetel.version }}.snap
 
-# Flatpak (freedesktop 26.08)
+# Flatpak (freedesktop 24.08)
 flatpak install ./{{ flatpakFile.file }}{% endhighlight %}{% endset %}
 				{%- set terminal = { label: "Terminal", pill: "install", code: code } %}
 				{% include "partials/v2/terminal.njk" %}

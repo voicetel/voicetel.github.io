@@ -930,7 +930,7 @@ eleventyExcludeFromCollections: true
 		<a class="btn btn-secondary" href="{{ site.loginUrl }}" rel="external">Already a customer? Sign in</a>
 	</p>
 </aside>
-<script>window.VOICETEL_CONFIG = { version: "{{ phoneApp.webVersion }}" };</script>
+<script>window.VOICETEL_CONFIG = { version: "{{ phoneApp.webVersion }}", gitHash: "{{ phoneApp.commit }}" };</script>
 <script src="https://cdn.jsdelivr.net/npm/sip.js@0.15.11/dist/sip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/localforage@1.10.0/dist/localforage.min.js"></script>
 <!-- Pure renderer helpers (unit-tested in test/renderer-helpers.test.js).

@@ -1,5 +1,5 @@
 {
-	"_note": "Desktop versions, build dates, package lists, sizes and SHA-256 checksums are copied from baseUrl + releasePage for each app on the day the release ships (2026-11-29: all four apps at 3.9.6). Update the package list and hashes together on every release. Flatpak packages for the two phone apps stay at 3.8.8, so the file names in each desktop list are the source of truth, not version. Phone mobile store versions are verified separately: 2026-11-29 Google Play 3.9.6 for all four apps, App Store still 3.9.3 pending Apple review, so mobileVersion tracks Google Play and the app repos. Desktop releases do not establish mobile or web versions.",
+	"_note": "Desktop versions, build dates, package lists, sizes and SHA-256 checksums are copied from baseUrl + releasePage for each app on the day the release ships (2026-11-29: all four apps at 3.9.6). Update the package list and hashes together on every release. commit is the release page's build stamp for that package set. Flatpak packages for the two phone apps stay at 3.8.8 (built on the freedesktop 24.08 runtime, which is what the Linux guide documents), so the file names in each desktop list are the source of truth, not version. Phone mobile store versions are verified separately: 2026-11-29 Google Play 3.9.6 for all four apps, App Store still 3.9.3 pending Apple review, so mobileVersion tracks Google Play and the app repos. Desktop releases do not establish mobile or web versions.",
 	"baseUrl": "https://voicetel-phone.s3.us-east-1.amazonaws.com/",
 	"messages": {
 		"name": "VoiceTel Messages",
@@ -101,7 +101,8 @@
 				"size": "122.6 MiB",
 				"sha256": "0a10b54fb2a7df62e0b5d2e3970d7ac99dccdaed1ef87bdd8a09db27cf17e950"
 			}
-		]
+		],
+		"commit": "3bfa864"
 	},
 	"apps": [
 		{
@@ -239,7 +240,8 @@
 				}
 			],
 			"mobileVersion": "3.9.6",
-			"webVersion": "3.9.6"
+			"webVersion": "3.9.6",
+			"commit": "5e30d3b"
 		},
 		{
 			"key": "voiceml",
@@ -374,7 +376,8 @@
 					"size": "129.2 MB",
 					"sha256": "0b0a7ce1c86e44481429ae95d2ce0ba95831e9fc71e4681c23960c5777e56ad7"
 				}
-			]
+			],
+			"commit": "ea068f1"
 		}
 	],
 	"fax": {
@@ -477,6 +480,7 @@
 				"size": "142.4 MiB",
 				"sha256": "fc4194a50b9481346a18c7ea510496e6a2c1c694e00fcda08e17135ea0efe6e2"
 			}
-		]
+		],
+		"commit": "f67d218"
 	}
 }

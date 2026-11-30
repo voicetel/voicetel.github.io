@@ -113,7 +113,88 @@ eleventyExcludeFromCollections: true
 						</button>
 					</div>
 
-					<input type="hidden" id="sipServer" value="" />
+					<div class="form-group" id="autoProvisionSection">
+						<label for="provisioningNumber">
+							Auto Provision
+							<small style="color: var(--text-hint)">
+								Verify your VoiceTel phone number to populate the SIP
+								settings below. You will review them before registering.
+							</small>
+						</label>
+						<input
+							type="tel"
+							id="provisioningNumber"
+							placeholder="e.g. (201) 555-0100"
+							maxlength="20"
+							inputmode="tel"
+							autocomplete="tel"
+							autocapitalize="none"
+							spellcheck="false"
+						/>
+						<button
+							id="provisioningStartBtn"
+							type="button"
+							class="btn-primary"
+							style="margin-top: 8px"
+						>
+							Verify Phone Number
+						</button>
+						<div
+							class="form-group"
+							id="provisioningVerificationPanel"
+							style="
+								background: var(--surface-3);
+								padding: 12px;
+								border-radius: 8px;
+								margin-top: 12px;
+							"
+							hidden
+						>
+							<label>
+								Verification
+								<small
+									id="provisioningVerificationText"
+									style="color: var(--text-hint)"
+								></small>
+							</label>
+							<div class="button-group" style="margin-top: 8px">
+								<button
+									id="provisioningResendBtn"
+									type="button"
+									class="btn-primary"
+								>
+									Resend Email
+								</button>
+								<button
+									id="provisioningCancelBtn"
+									type="button"
+									class="btn-secondary"
+								>
+									Cancel
+								</button>
+							</div>
+						</div>
+						<small
+							id="provisioningStatus"
+							class="provisioning-status"
+							role="status"
+							aria-live="polite"
+							data-tone="neutral"
+							hidden
+						></small>
+						<div class="button-group" style="margin-top: 8px">
+							<small id="provisioningDeviceState" role="status">Not set up</small>
+							<button
+								id="provisioningDisconnectBtn"
+								type="button"
+								class="btn-secondary"
+								hidden
+							>
+								Disconnect
+							</button>
+						</div>
+					</div>
+
 
 					<div class="form-group">
 						<label>
@@ -149,6 +230,7 @@ eleventyExcludeFromCollections: true
 							type="password"
 							id="password"
 							placeholder="password"
+							maxlength="128"
 							autocomplete="current-password"
 							spellcheck="false"
 						/>
@@ -195,7 +277,7 @@ eleventyExcludeFromCollections: true
 					<div
 						class="form-group"
 						style="
-							background: var(--surface-alt);
+							background: var(--surface-3);
 							padding: 15px;
 							border-radius: 8px;
 							margin-top: 20px;
@@ -220,7 +302,8 @@ eleventyExcludeFromCollections: true
 						<small
 							style="color: var(--text-hint); display: block; margin-top: 8px"
 						>
-							💾 Credentials are saved in local storage
+							💾 The SIP password is encrypted; other settings stay in local
+							storage
 						</small>
 
 						<label
@@ -275,7 +358,6 @@ eleventyExcludeFromCollections: true
 						<select
 							id="themeSelect"
 							class="appearance-select"
-							style="width: 100%; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: var(--radius); background: var(--paper); color: var(--text-default); font-size: 16px; cursor: pointer"
 						>
 							<option value="system">System</option>
 							<option value="light">Light</option>
@@ -296,7 +378,6 @@ eleventyExcludeFromCollections: true
 						<select
 							id="audioOutputSelect"
 							class="appearance-select"
-							style="width: 100%; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: var(--radius); background: var(--paper); color: var(--text-default); font-size: 16px; cursor: pointer"
 						>
 							<option value="">System default</option>
 						</select>
@@ -306,6 +387,31 @@ eleventyExcludeFromCollections: true
 							Call audio plays through this output on every call
 							(the desktop equivalent of the mobile Speaker route).
 							Use the 🔊 Output button during a call to switch.
+						</small>
+
+						<label
+							for="audioInputSelect"
+							style="
+								display: block;
+								color: var(--primary-light);
+								font-weight: 600;
+								margin-top: 20px;
+							"
+						>
+							🎤 Audio Input
+						</label>
+						<select
+							id="audioInputSelect"
+							class="appearance-select"
+						>
+							<option value="">System default</option>
+						</select>
+						<small
+							style="color: var(--text-hint); display: block; margin-top: 8px"
+						>
+							Calls capture this microphone (the desktop equivalent of the
+							mobile microphone route). Use the 🎤 Input button during a call to
+							switch without dropping it.
 						</small>
 
 						<label
@@ -331,6 +437,90 @@ eleventyExcludeFromCollections: true
 							Check for Updates
 						</button>
 
+						<div id="agentAccessSection" style="display: none">
+							<label
+								style="
+									display: block;
+									color: var(--primary-light);
+									font-weight: 600;
+									margin-top: 20px;
+								"
+							>
+								🤖 Agent Access (MCP)
+							</label>
+							<small
+								style="color: var(--text-hint); display: block; margin-top: 8px"
+							>
+								Lets an AI agent on this computer read your call status
+								and history and control calls, through an MCP server on
+								127.0.0.1. Nothing outside this computer can connect,
+								and call audio is never shared.
+							</small>
+							<label
+								style="
+									display: flex;
+									align-items: center;
+									cursor: pointer;
+									color: var(--primary-light);
+									font-weight: 600;
+									margin-top: 12px;
+								"
+							>
+								<input type="checkbox" id="agentEnabled" />
+								<span>Allow agent access</span>
+							</label>
+							<label for="agentPolicy" style="display: block; margin-top: 12px"
+								>Agents may</label
+							>
+							<select id="agentPolicy" class="appearance-select">
+								<option value="read-only">
+									Read only — status and call history
+								</option>
+								<option value="confirm">
+									Control calls; ask me before calling or transferring
+								</option>
+								<option value="allow-all">
+									Do everything without asking
+								</option>
+							</select>
+							<label for="agentPort" style="display: block; margin-top: 12px"
+								>Port</label
+							>
+							<input
+								type="number"
+								id="agentPort"
+								min="1024"
+								max="65535"
+								step="1"
+							/>
+							<div class="button-group" style="margin-top: 8px">
+								<button
+									id="agentDownloadConfigBtn"
+									type="button"
+									class="btn-secondary"
+								>
+									Download Client Config
+								</button>
+								<button
+									id="agentRegenerateBtn"
+									type="button"
+									class="btn-secondary"
+								>
+									New Token
+								</button>
+							</div>
+							<div
+								id="agentStatusLine"
+								class="update-status-line"
+								style="margin-top: 8px"
+							></div>
+							<div id="agentActivityLine" class="update-status-line"></div>
+							<small
+								id="agentError"
+								style="color: var(--danger-text); display: none; margin-top: 5px"
+							></small>
+						</div>
+
 						<div
 							class="storage-info"
 							style="display: none"
@@ -341,7 +531,11 @@ eleventyExcludeFromCollections: true
 
 						<button
 							class="btn-secondary"
-							onclick="clearAllData()"
+							onclick="
+								clearAllData().catch((error) =>
+									log(`Clear All failed: ${error?.message || error}`),
+								)
+							"
 							style="
 								margin-top: 10px;
 								padding: 8px 16px;
@@ -351,6 +545,8 @@ eleventyExcludeFromCollections: true
 							Clear All Saved Data
 						</button>
 					</div>
+
+					<div class="app-version" id="appVersion"></div>
 				</div>
 
 				<div class="section hideable" id="callSection">
@@ -477,20 +673,20 @@ eleventyExcludeFromCollections: true
 								Transfer
 							</button>
 							<button
-								id="refreshMicBtn"
-								class="btn-secondary"
-								style="min-width: 0"
-								onclick="refreshMicrophoneTrack()"
-							>
-								Refresh Mic
-							</button>
-							<button
 								id="showDialpadBtn"
 								class="btn-secondary"
 								style="min-width: 0; display: none"
 								onclick="toggleInCallDialpad()"
 							>
 								Dialpad
+							</button>
+							<button
+								id="audioInputBtn"
+								class="btn-secondary"
+								style="min-width: 0"
+								onclick="cycleAudioInput()"
+							>
+								🎤 Input
 							</button>
 							<button
 								id="audioOutputBtn"
@@ -560,6 +756,7 @@ eleventyExcludeFromCollections: true
 					<h2>Event Log</h2>
 					<div id="log" class="log"></div>
 					<div
+						id="serverInfo"
 						style="
 							text-align: center;
 							margin-top: 10px;
@@ -574,7 +771,7 @@ eleventyExcludeFromCollections: true
 						style="
 							margin-top: 15px;
 							padding: 10px;
-							background: var(--surface-alt);
+							background: var(--surface-3);
 							border-radius: 8px;
 						"
 					>
@@ -623,25 +820,13 @@ eleventyExcludeFromCollections: true
 
 				<div class="section log-section" id="contactsSection" hidden>
 					<h2>Contacts</h2>
-					<div class="contacts-search" style="margin-bottom: 15px">
+					<div class="contacts-search">
 						<input
 							type="text"
 							id="contactSearch"
 							placeholder="🔍 Search contacts..."
 							class="input-field"
 							oninput="filterContacts()"
-							style="
-								width: 100%;
-								padding: 12px 16px;
-								border: 2px solid var(--input-border);
-								border-radius: 25px;
-								font-size: 14px;
-								background: var(--light-bg);
-								transition: all 0.3s ease;
-								outline: none;
-							"
-							onfocus="this.style.borderColor='var(--accent)'; this.style.backgroundColor='var(--paper)'; this.style.boxShadow='0 0 0 3px rgba(0,123,255,0.1)';"
-							onblur="this.style.borderColor='var(--input-border)'; this.style.backgroundColor='var(--light-bg)'; this.style.boxShadow='none';"
 						/>
 					</div>
 					<p
@@ -714,10 +899,28 @@ eleventyExcludeFromCollections: true
 
 			<div class="audio-container">
 				<audio id="remoteAudio" autoplay playsinline></audio>
-				<audio id="localAudio" autoplay muted playsinline></audio>
+			</div>
+		</div>
+
+		<!-- SIP.js carries the VoiceML REGISTER/REFER fixes; localforage is the
+		     pristine npm dist file. Both load locally with no CDN dependency. -->
+		
+		<div id="contactSheet" class="sheet-overlay hidden">
+			<div class="sheet" role="dialog" aria-modal="true">
+				<div class="sheet-title" id="sheetName"></div>
+				<div class="sheet-body" id="sheetBody"></div>
+				<button
+					type="button"
+					class="sheet-cancel"
+					id="sheetCancel"
+					onclick="document.getElementById('contactSheet').classList.add('hidden')"
+				>
+					Cancel
+				</button>
 			</div>
 		</div>
 </div>
+
 
 <aside class="cta-block" aria-labelledby="web-cta-heading">
 	<h2 id="web-cta-heading">Get credentials and start calling right now from this page.</h2>
@@ -727,10 +930,23 @@ eleventyExcludeFromCollections: true
 		<a class="btn btn-secondary" href="{{ site.loginUrl }}" rel="external">Already a customer? Sign in</a>
 	</p>
 </aside>
-
 <script>window.VOICETEL_CONFIG = { version: "{{ phoneApp.webVersion }}" };</script>
 <script src="https://cdn.jsdelivr.net/npm/sip.js@0.15.11/dist/sip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/localforage@1.10.0/dist/localforage.min.js"></script>
+<!-- Pure renderer helpers (unit-tested in test/renderer-helpers.test.js).
+     Loaded before the main inline script so window.RendererHelpers exists
+     when the functions below delegate to it. -->
 <script src="/assets/js/phone-web-helpers.js?v={{ assetVersion }}"></script>
+<!-- Shared persistent-log redactor and main-process console adapter. -->
+<script src="/assets/js/phone-web-console-message.js?v={{ assetVersion }}"></script>
+<!-- Messages enrollment, secure approval persistence and remote device state.
+     http-reason.js (shared with the mobile app) classifies HTTP errors for
+     provisioning.js, so it loads first. -->
+<script src="/assets/js/phone-web-http-reason.js?v={{ assetVersion }}"></script>
+<script src="/assets/js/phone-web-provisioning.js?v={{ assetVersion }}"></script>
+<script src="/assets/js/phone-web-provisioning-remote.js?v={{ assetVersion }}"></script>
 <script src="/assets/js/phone-web-update-banner.js?v={{ assetVersion }}"></script>
+<!-- Agent access (MCP): runs agent commands from the main process
+     (unit-tested in test/agent-commands.test.js). -->
+<script src="/assets/js/phone-web-agent-commands.js?v={{ assetVersion }}"></script>
 <script src="/assets/js/phone-web.js?v={{ assetVersion }}"></script>

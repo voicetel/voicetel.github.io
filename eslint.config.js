@@ -6,6 +6,11 @@ export default [
 			"src/assets/js/phone-web.js",
 			"src/assets/js/phone-web-helpers.js",
 			"src/assets/js/phone-web-update-banner.js",
+			"src/assets/js/phone-web-console-message.js",
+			"src/assets/js/phone-web-http-reason.js",
+			"src/assets/js/phone-web-provisioning.js",
+			"src/assets/js/phone-web-provisioning-remote.js",
+			"src/assets/js/phone-web-agent-commands.js",
 		],
 	},
 	{

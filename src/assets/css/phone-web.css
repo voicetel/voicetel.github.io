@@ -1,9 +1,12 @@
-/* VoiceTel Phone web client — vendored from voicetel-phone-desktop v3.8.8
+/* VoiceTel Phone web client — vendored from voicetel-phone-desktop v3.9.6
    (index.html <style>). Every rule is scoped under .phone-app so the app's
    tokens, theme overrides, and element resets stay inside the widget; the
    overrides at the end fit it into the page (no full-viewport body layout,
    site-standard radius and shadow). */
 
+/* VoiceTel design tokens — synced from voicetel-website tokens.css v1
+
+   to keep the desktop app visually consistent with the web client. */
 .phone-app {
 	--primary-color: #2c3e50;
 	--primary-light: #1d6fa5;
@@ -19,26 +22,27 @@
 	--text-strong: #13171d;
 	--text-default: #333;
 	--text-muted: #495057;
+	/* Extended semantic color tokens (D-5): light values are the pre-tokenization hardcoded colors, kept byte-identical so light mode is unchanged. Dark values live in the dark-theme block below. Token names match voiceml-phone-desktop wherever VoiceML has the token; keep them aligned so a CSS diff shows only real drift. */
 	--text-soft: #666;
 	--text-hint: #999;
 	--text-faint: #888;
 	--divider: #f0f0f0;
-	--surface-alt: #f8f8f8;
-	--surface-sunken: #e9ecef;
-	--border-strong: #e0e0e0;
-	--input-border: #e1e5e9;
+	--surface-2: #f0f0f0;
+	--surface-3: #f8f8f8;
+	--surface-hover: #e9ecef;
+	--input-border: #e0e0e0;
 	--accent: #007bff;
 	--danger-text: #d32f2f;
 	--success-bright: #4caf50;
 	--info-bg: #e3f2fd;
 	--info-border: #90caf9;
 	--info-text: #1976d2;
-	--verstat-passed-bg: #e5f6e8;
-	--verstat-passed-text: #146c2e;
-	--verstat-failed-bg: #fde8ea;
-	--verstat-failed-text: #b42332;
-	--verstat-unknown-bg: #fff4d6;
-	--verstat-unknown-text: #8a5a00;
+	--verstat-passed-bg: #dcf5e3;
+	--verstat-passed-text: #176b2c;
+	--verstat-failed-bg: #fde2e4;
+	--verstat-failed-text: #a61b29;
+	--verstat-unknown-bg: #fff0c2;
+	--verstat-unknown-text: #795500;
 	--space-1: 4px;
 	--space-2: 8px;
 	--space-3: 12px;
@@ -57,6 +61,11 @@
 	--font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", menlo, monospace;
 }
 
+/* Dark theme (D-5). "system" (no data-theme attribute) follows the OS
+   via prefers-color-scheme; an explicit Light/Dark choice sets
+   data-theme on <html> to override it. Only color tokens are
+   overridden — spacing/radius/font are theme-independent. Palette
+   derived from the voicetel-phone-mobile dark theme. */
 @media (prefers-color-scheme: dark) {
 	html:not([data-theme]) .phone-app {
 		--primary-color: #22303e;
@@ -70,16 +79,16 @@
 		--light-bg: #22252d;
 		--page-bg: #0f1115;
 		--border-color: #333a44;
-		--text-strong: #f0f0f4;
+		--text-strong: #f2f3f5;
 		--text-default: #e6e6ea;
 		--text-muted: #a4a6ad;
 		--text-soft: #a4a6ad;
 		--text-hint: #85878f;
 		--text-faint: #85878f;
 		--divider: #2a2e37;
-		--surface-alt: #22252d;
-		--surface-sunken: #2a2e37;
-		--border-strong: #333a44;
+		--surface-2: #2a2e37;
+		--surface-3: #22252d;
+		--surface-hover: #333843;
 		--input-border: #333a44;
 		--accent: #4a9fd4;
 		--danger-text: #ef6b6b;
@@ -87,12 +96,12 @@
 		--info-bg: #14263a;
 		--info-border: #2f4b6b;
 		--info-text: #7fb3e8;
-		--verstat-passed-bg: #173522;
-		--verstat-passed-text: #8ee2a2;
-		--verstat-failed-bg: #3b1d24;
-		--verstat-failed-text: #ff9aa8;
-		--verstat-unknown-bg: #3b301a;
-		--verstat-unknown-text: #f2c45c;
+		--verstat-passed-bg: #173f25;
+		--verstat-passed-text: #9ce5ad;
+		--verstat-failed-bg: #4b2027;
+		--verstat-failed-text: #ffb3ba;
+		--verstat-unknown-bg: #493a16;
+		--verstat-unknown-text: #ffe09a;
 		--shadow: 0 2px 4px rgb(0 0 0 / 40%);
 		--shadow-lg: 0 4px 12px rgb(0 0 0 / 55%);
 	}
@@ -110,16 +119,16 @@ html[data-theme="dark"] .phone-app {
 	--light-bg: #22252d;
 	--page-bg: #0f1115;
 	--border-color: #333a44;
-	--text-strong: #f0f0f4;
+	--text-strong: #f2f3f5;
 	--text-default: #e6e6ea;
 	--text-muted: #a4a6ad;
 	--text-soft: #a4a6ad;
 	--text-hint: #85878f;
 	--text-faint: #85878f;
 	--divider: #2a2e37;
-	--surface-alt: #22252d;
-	--surface-sunken: #2a2e37;
-	--border-strong: #333a44;
+	--surface-2: #2a2e37;
+	--surface-3: #22252d;
+	--surface-hover: #333843;
 	--input-border: #333a44;
 	--accent: #4a9fd4;
 	--danger-text: #ef6b6b;
@@ -127,12 +136,12 @@ html[data-theme="dark"] .phone-app {
 	--info-bg: #14263a;
 	--info-border: #2f4b6b;
 	--info-text: #7fb3e8;
-	--verstat-passed-bg: #173522;
-	--verstat-passed-text: #8ee2a2;
-	--verstat-failed-bg: #3b1d24;
-	--verstat-failed-text: #ff9aa8;
-	--verstat-unknown-bg: #3b301a;
-	--verstat-unknown-text: #f2c45c;
+	--verstat-passed-bg: #173f25;
+	--verstat-passed-text: #9ce5ad;
+	--verstat-failed-bg: #4b2027;
+	--verstat-failed-text: #ffb3ba;
+	--verstat-unknown-bg: #493a16;
+	--verstat-unknown-text: #ffe09a;
 	--shadow: 0 2px 4px rgb(0 0 0 / 40%);
 	--shadow-lg: 0 4px 12px rgb(0 0 0 / 55%);
 }
@@ -142,6 +151,7 @@ html[data-theme="dark"] .phone-app {
 	padding: 0;
 	box-sizing: border-box;
 }
+
 
 .phone-app {
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
@@ -177,8 +187,10 @@ html[data-theme="dark"] .phone-app {
 }
 
 .phone-app .header .app-title {
+	/* 40% smaller than the original 28px; the brand mark is sized in em so it scales with this font-size (see .brand-icon svg). */
 	font-size: 17px;
 	margin-bottom: 10px;
+	/* Brand mark next to the name, matching the website nav-brand. Block-level flex keeps the h1 full-width so the status stays on its own line. */
 	display: flex;
 	align-items: center;
 	gap: 10px;
@@ -193,6 +205,7 @@ html[data-theme="dark"] .phone-app {
 }
 
 .phone-app .brand-icon svg {
+	/* Match the voicetel.com nav-brand ratio: the site's icon is 32px tall against a 1.5rem (24px) wordmark, i.e. height = 32/24 = 1.3333x the text; width then follows the glyph's 448:512 aspect. The previous width:0.85em worked out to only ~0.97em tall, so the mark read undersized against the wordmark. Ported from mobile f3fb028. */
 	height: 1.3333em;
 	width: auto;
 	fill: currentColor;
@@ -266,7 +279,9 @@ html[data-theme="dark"] .phone-app {
 }
 
 .phone-app .section.config-section.visible {
-	max-height: 1000px;
+	/* No height clamp when open: the settings content is variable, and a fixed max-height silently clipped everything past the cut once the content grew past it. overflow:visible so nothing is ever hidden if it grows again. Trade-off: open/close is instant rather than a slide, since max-height:none can't be transitioned. (VoiceML desktop d698be6, mobile twin 908419e.) */
+	max-height: none;
+	overflow: visible;
 	margin-bottom: 25px;
 }
 
@@ -298,7 +313,7 @@ html[data-theme="dark"] .phone-app {
 }
 
 .phone-app .contact-item {
-	padding: 16px 20px;
+	padding: 14px 12px;
 	border-bottom: 1px solid var(--divider);
 	cursor: pointer;
 	transition: all 0.2s ease;
@@ -315,11 +330,10 @@ html[data-theme="dark"] .phone-app {
 }
 
 .phone-app .contact-item:active {
-	background-color: var(--surface-sunken);
+	background-color: var(--surface-hover);
 }
 
-.phone-app .history-actions,
-.phone-app .contacts-actions {
+.phone-app .history-actions, .phone-app .contacts-actions {
 	display: flex;
 	gap: 10px;
 	margin-top: 12px;
@@ -332,8 +346,7 @@ html[data-theme="dark"] .phone-app {
 	flex-wrap: wrap;
 }
 
-.phone-app .history-actions button,
-.phone-app .contacts-actions button {
+.phone-app .history-actions button, .phone-app .contacts-actions button {
 	flex: 1 1 auto;
 	min-width: 0;
 	max-width: 100%;
@@ -355,6 +368,168 @@ html[data-theme="dark"] .phone-app {
 	max-height: 400px;
 	border-radius: 12px;
 	overflow-y: auto;
+}
+
+/* Contacts search: theme-aware, including the typed text color so
+
+   dark mode keeps the letters readable. */
+.phone-app .contacts-search {
+	margin-bottom: 15px;
+}
+
+.phone-app .contacts-search .input-field {
+	width: 100%;
+	padding: 12px 16px;
+	border: 2px solid var(--input-border);
+	border-radius: 25px;
+	font-size: 14px;
+	background: var(--light-bg);
+	color: var(--text-default);
+	transition: all 0.3s ease;
+	outline: none;
+}
+
+.phone-app .contacts-search .input-field:focus {
+	border-color: var(--primary-light);
+	background: var(--paper);
+	box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+}
+
+/* Contacts rows + action sheet, mirroring the mobile app/Messages. */
+.phone-app .contact-name {
+	font-weight: 600;
+	font-size: 14px;
+	color: var(--text-default);
+}
+
+.phone-app .contact-sub {
+	font-size: 12px;
+	color: var(--text-soft);
+	margin-top: 2px;
+	font-variant-numeric: tabular-nums;
+}
+
+.phone-app .contact-load {
+	text-align: center;
+	padding: 20px;
+	color: var(--text-soft);
+}
+
+.phone-app .sheet-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 1000;
+	background: rgba(0, 0, 0, 0.45);
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+}
+
+.phone-app .sheet-overlay.hidden {
+	display: none;
+}
+
+.phone-app .sheet {
+	width: 100%;
+	max-width: 480px;
+	background: var(--paper);
+	color: var(--text-default);
+	border-radius: 14px 14px 0 0;
+	padding: 18px;
+	box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
+	animation: sheet-up 0.18s ease-out;
+}
+
+@keyframes sheet-up {
+	from {
+		transform: translateY(16px);
+		opacity: 0.6;
+	}
+	to {
+		transform: none;
+		opacity: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.phone-app .sheet {
+		animation: none;
+	}
+}
+
+.phone-app .sheet-body {
+	width: 100%;
+}
+
+.phone-app .sheet-title {
+	font-weight: 700;
+	font-size: 17px;
+	margin-bottom: 12px;
+}
+
+.phone-app .sheet-num {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 10px 0;
+	border-top: 1px solid var(--divider);
+}
+
+.phone-app .sheet-num-info {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.phone-app .sheet-num-val {
+	font-size: 15px;
+	color: var(--text-default);
+	font-variant-numeric: tabular-nums;
+}
+
+.phone-app .sheet-num-type {
+	font-size: 11px;
+	color: var(--text-faint);
+	text-transform: capitalize;
+}
+
+.phone-app .sheet-num-actions {
+	display: flex;
+	gap: 10px;
+	flex: none;
+}
+
+.phone-app .sheet-act {
+	width: 44px;
+	height: 44px;
+	flex: none;
+	border-radius: 50%;
+	border: none;
+	cursor: pointer;
+	font-size: 18px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #fff;
+}
+
+.phone-app .sheet-call {
+	background: var(--accent);
+}
+
+.phone-app .sheet-cancel {
+	width: 100%;
+	margin-top: 14px;
+	padding: 12px;
+	border: none;
+	border-radius: 12px;
+	background: var(--page-bg);
+	color: var(--text-default);
+	font-size: 15px;
+	font-weight: 600;
+	cursor: pointer;
 }
 
 .phone-app #historySection .log-entry {
@@ -407,10 +582,30 @@ html[data-theme="dark"] .phone-app {
 	margin-right: 8px;
 }
 
+/* Settings dropdowns (Appearance, Audio Output, Agent policy). Class
+   rule rather than inline styles so :focus can apply — parity with
+   VoiceML. */
+.phone-app .appearance-select {
+	width: 100%;
+	margin-top: 8px;
+	padding: 10px;
+	border: 2px solid var(--input-border);
+	border-radius: var(--radius);
+	background: var(--paper);
+	color: var(--text-default);
+	font-size: 15px;
+	cursor: pointer;
+}
+
+.phone-app .appearance-select:focus {
+	outline: none;
+	border-color: var(--primary-light);
+}
+
 .phone-app .form-group input {
 	width: 100%;
 	padding: 10px;
-	border: 2px solid var(--border-strong);
+	border: 2px solid var(--input-border);
 	border-radius: 8px;
 	font-size: 14px;
 	transition: border-color 0.3s;
@@ -462,16 +657,14 @@ html[data-theme="dark"] .phone-app {
 }
 
 .phone-app .btn-secondary {
-	background: var(--divider);
+	background: var(--surface-2);
 	color: var(--text-default);
 }
 
 @keyframes pulse {
-	0%,
-	100% {
+	0%, 100% {
 		opacity: 1;
 	}
-
 	50% {
 		opacity: 0.7;
 	}
@@ -486,7 +679,7 @@ html[data-theme="dark"] .phone-app {
 	display: none;
 	text-align: center;
 	padding: 20px;
-	background: var(--surface-alt);
+	background: var(--surface-3);
 	border-radius: 12px;
 	margin-top: 20px;
 	overflow-x: hidden;
@@ -518,12 +711,12 @@ html[data-theme="dark"] .phone-app {
 	aspect-ratio: 1;
 	font-size: 20px;
 	background: var(--paper);
-	border: 2px solid var(--border-strong);
+	border: 2px solid var(--input-border);
 	color: var(--text-default);
 }
 
 .phone-app .dialpad button:hover {
-	background: var(--divider);
+	background: var(--surface-2);
 	transform: none;
 	box-shadow: none;
 }
@@ -552,7 +745,7 @@ html[data-theme="dark"] .phone-app {
 }
 
 .phone-app .log {
-	background: var(--surface-alt);
+	background: var(--surface-3);
 	border-radius: 8px;
 	padding: 15px;
 	max-height: 400px;
@@ -604,14 +797,18 @@ html[data-theme="dark"] .phone-app {
 	opacity: 0.9;
 }
 
+/* Twilio VerStat badge — same look as the mobile apps' .verstat-badge. */
 .phone-app .incoming-verstat {
+	display: block;
 	width: fit-content;
 	max-width: 100%;
 	margin: -5px auto 15px;
-	padding: 4px 10px;
-	border-radius: 999px;
+	padding: 5px 10px;
+	border: 1px solid currentColor;
+	border-radius: 6px;
 	font-size: 12px;
 	font-weight: 600;
+	line-height: 1.4;
 	text-align: center;
 	overflow-wrap: anywhere;
 }
@@ -647,7 +844,7 @@ html[data-theme="dark"] .phone-app {
 }
 
 .phone-app .btn-answer:hover {
-	background: var(--divider);
+	background: var(--surface-2);
 }
 
 .phone-app .btn-decline {
@@ -670,7 +867,18 @@ html[data-theme="dark"] .phone-app {
 	color: var(--info-text);
 }
 
+/* Settings footer: app name, version and the short git hash of
+
+   the build (lib/build-info.json, injected by the main process). */
+.phone-app .app-version {
+	margin-top: 16px;
+	text-align: center;
+	font-size: 12px;
+	color: var(--text-hint);
+}
+
 /* Automatic updates (lib/update-banner.js): a bar under the header
+
    while an update is ready to install or available to download. */
 .phone-app .update-banner {
 	display: flex;
@@ -682,32 +890,26 @@ html[data-theme="dark"] .phone-app {
 	color: var(--info-text);
 	font-size: 13px;
 }
+
 .phone-app .update-banner.hidden {
 	display: none;
 }
+
 .phone-app .update-banner-text {
 	flex: 1;
 }
+
 .phone-app .update-banner button {
 	flex: none;
 	padding: 6px 12px;
 	font-size: 12px;
 }
+
 .phone-app .update-status-line {
 	color: var(--text-muted);
 	font-size: 12px;
 	margin-top: 6px;
 	min-height: 1em;
-}
-
-.phone-app .history-call {
-	color: var(--primary-light);
-	text-decoration: none;
-	cursor: pointer;
-}
-
-.phone-app .history-call:hover {
-	text-decoration: underline;
 }
 
 .phone-app #ringingIndicator {
@@ -716,6 +918,25 @@ html[data-theme="dark"] .phone-app {
 	color: var(--primary-light);
 	margin: 10px 0;
 }
+
+.phone-app .provisioning-status {
+	display: block;
+	margin-top: 8px;
+	color: var(--text-muted);
+}
+
+.phone-app .provisioning-status[data-tone="error"] {
+	color: var(--danger-text);
+}
+
+.phone-app .provisioning-status[data-tone="success"] {
+	color: var(--success-color);
+}
+
+.phone-app .provisioning-status[hidden] {
+	display: none;
+}
+
 
 /* Embedding overrides. --text-hint is raised from #999 to the app's own
    --text-soft value so hint text meets WCAG AA contrast in the light theme;
@@ -740,6 +961,7 @@ html[data-theme="dark"] .phone-app {
 }
 
 /* Form controls don't inherit text color, so typed text stayed black on the
+
    dark theme's dark fields; the dark hint color is raised to meet AA. */
 .phone-app input,
 .phone-app select,

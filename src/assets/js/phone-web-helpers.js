@@ -283,6 +283,24 @@
 		return digits.length ? digits : null;
 	}
 
+	// The VoiceTel dial plan — the same rule as the mobile apps
+	// (www/js/helpers.js dialPlanNumber): formatting is stripped, then the
+	// destination must be an E.164 number (a leading +, a bare 10-digit
+	// North American number read as +1, or bare international digits
+	// totalling 8-15 digits with a non-zero first digit) or one of the
+	// service codes 911 / 922. Returns the digits to dial, or null.
+	function dialPlanNumber(input) {
+		if (input == null) return null;
+		const raw = String(input);
+		const digits = raw.replace(/\D/g, "");
+		if (digits === "911" || digits === "922") return digits;
+		const candidate =
+			raw.trim().startsWith("+") || digits.length !== 10
+				? digits
+				: "1" + digits;
+		return /^[1-9]\d{7,14}$/.test(candidate) ? digits : null;
+	}
+
 	// Build the REFER target URI from a digit string and the SIP domain. VoiceTel
 	// is a fixed-carrier endpoint, so the domain is SIP_DOMAIN (same as makeCall).
 	function buildTransferUri(number, domain) {
@@ -301,9 +319,10 @@
 
 	// --- Dial-as-you-type formatting (D-3 / mobile helpers.js) --------------
 	// NANP grouping for <=10 subscriber digits ("(555) 123-4567", optional
-	// "1 "/"+1 " country-code prefix); passes feature/SIP codes (* # letters @)
-	// and non-NANP international (+digits) through untouched. Display only —
-	// makeCall() strips non-digits before dialing.
+	// "1 "/"+1 " country-code prefix); non-NANP international stays +digits.
+	// makeCall() dials digits only (the servers route no * / # feature codes),
+	// so * # letters and @ are dropped here too: the box shows exactly the
+	// number that will be dialed.
 	//
 	// This desktop port drops two sub-branches that are provably unreachable in
 	// the mobile original: the leading "1 " prefix in the >10-digit path (cc is
@@ -313,7 +332,6 @@
 	function formatDialAsYouType(raw) {
 		const s = raw == null ? "" : String(raw);
 		if (s === "") return "";
-		if (/[*#a-zA-Z@]/.test(s)) return s;
 		const hasPlus = s.trim().startsWith("+");
 		let d = s.replace(/\D/g, "");
 		if (!d) return hasPlus ? "+" : "";
@@ -350,18 +368,25 @@
 		return null;
 	}
 
-	// getUserMedia constraints for a refreshed mic capture: voice audio with the
-	// standard WebRTC processing (echo cancellation / noise suppression / AGC),
-	// no video. Matches the mobile twin.
-	function micCaptureConstraints() {
-		return {
-			audio: {
-				echoCancellation: true,
-				noiseSuppression: true,
-				autoGainControl: true,
-			},
-			video: false,
+	// getUserMedia constraints for capturing a call's microphone: voice audio
+	// with the standard WebRTC processing (echo cancellation / noise
+	// suppression / AGC), no video. Matches the mobile twin. A deviceId binds
+	// the capture to exactly the input chosen in Settings. It has to be
+	// `exact`: as a mere preference Chromium hands back the default microphone
+	// even when the requested one exists. Falling back is handled before this
+	// point — a choice whose device is not attached is already the system
+	// default (effectiveAudioInputId) — and an empty deviceId leaves the choice
+	// to the OS.
+	function micCaptureConstraints(deviceId) {
+		const audio = {
+			echoCancellation: true,
+			noiseSuppression: true,
+			autoGainControl: true,
 		};
+		if (typeof deviceId === "string" && deviceId) {
+			audio.deviceId = { exact: deviceId };
+		}
+		return { audio, video: false };
 	}
 
 	// --- Theme / appearance (D-5 / mobile theme.js) -------------------------
@@ -374,15 +399,46 @@
 		return pref === "light" || pref === "dark" ? pref : "system";
 	}
 
-	// Next audio-output device id when cycling outputs (the desktop analog
-	// of the mobile Speaker toggle: earpiece/speaker are just two outputs).
+	// Next device id when cycling an audio device list (the desktop analog of
+	// the mobile Speaker toggle: earpiece/speaker are just two outputs).
 	// Wraps around; an unknown/empty current id selects the first device.
-	function nextAudioOutputId(deviceIds, currentId) {
+	function nextAudioDeviceId(deviceIds, currentId) {
 		if (!Array.isArray(deviceIds) || deviceIds.length === 0) {
 			return currentId || "";
 		}
 		const idx = deviceIds.indexOf(currentId);
 		return deviceIds[(idx + 1) % deviceIds.length];
+	}
+
+	// Next audio-output device id (in-call 🔊 Output button).
+	function nextAudioOutputId(deviceIds, currentId) {
+		return nextAudioDeviceId(deviceIds, currentId);
+	}
+
+	// Next audio-input device id (in-call 🎤 Input button). The list starts
+	// with "" ("System default"), which counts as one of the stops.
+	function nextAudioInputId(deviceIds, currentId) {
+		return nextAudioDeviceId(deviceIds, currentId);
+	}
+
+	// The microphone a call should capture: the chosen device while it is
+	// attached, otherwise "" (the system default). An unplugged choice must
+	// not leave the call with no microphone.
+	function effectiveAudioInputId(chosenId, devices) {
+		const id = typeof chosenId === "string" ? chosenId : "";
+		if (!id || !Array.isArray(devices)) return "";
+		return devices.some((d) => d && d.deviceId === id) ? id : "";
+	}
+
+	// What a microphone is called in the selector and the log. Labels are
+	// empty until the page has been allowed to record once, so an unnamed
+	// input gets a stable positional name instead of a blank entry.
+	function audioInputLabel(device, position) {
+		const label =
+			device && typeof device.label === "string" ? device.label : "";
+		if (label) return label;
+		const n = Number.isInteger(position) && position > 0 ? position : 1;
+		return `Microphone ${n}`;
 	}
 
 	// --- Security / validation helpers (D-7 / mobile) -----------------------
@@ -398,6 +454,20 @@
 			.replace(/>/g, "&gt;");
 	}
 
+	/**
+	 * Normalize a phone number to a match key: NANP numbers collapse to their
+	 * last 10 digits, so "+1 617-934-1821", "16179341821" and "6179341821"
+	 * all share one key; shorter numbers key on their exact digits. Used to
+	 * dedupe a contact's phone entries, which otherwise list the same number
+	 * twice when one entry carries a leading 1 and another does not.
+	 */
+	function contactNumberKey(number) {
+		const digits = String(number == null ? "" : number).replace(/\D/g, "");
+		if (!digits) return "";
+		if (digits.length === 11 && digits[0] === "1") return digits.slice(1);
+		return digits;
+	}
+
 	// Sanitize a calling display name before it goes into SIP headers (From /
 	// P-Asserted-Identity). Strips control chars, double-quote and backslash
 	// (which break the quoted name-addr and allow CRLF header injection),
@@ -410,17 +480,27 @@
 		return stripped.replace(/\s+/g, " ").trim().slice(0, 64);
 	}
 
-	// Password policy: exactly 10 alphanumerics (the carrier SIP password shape).
-	// Advisory only — the server is the authority — so callers warn, not block.
+	// Owning-account SIP password: any non-empty string up to 128
+	// characters. The SIP server is the authority on what it accepts; the
+	// bound only keeps a pasted blob out of storage and SIP headers.
 	function isValidPassword(password) {
-		return !!password && /^[A-Za-z0-9]{10}$/.test(password);
+		return (
+			typeof password === "string" &&
+			password.length > 0 &&
+			password.length <= 128
+		);
 	}
 
-	// Redact a token for logging: never emit the value. Mirrors mobile redactToken.
-	function redactToken(value) {
-		if (!value || typeof value !== "string") return "[none]";
-		if (value.length <= 8) return "***";
-		return `${value.slice(0, 6)}…[${value.length} chars]`;
+	// User-facing wording for a SIP password the encrypted store did not
+	// take. The IPC error carries only the main process's message, so a
+	// corrupt record is recognised by its wording; it never heals by itself,
+	// and only Clear All Saved Data replaces it.
+	function securePasswordErrorMessage(error) {
+		const message = String((error && error.message) || error || "");
+		if (/corrupt/i.test(message)) {
+			return "VoiceTel's saved device data is damaged. Use Clear All Saved Data, then enter the password again.";
+		}
+		return "VoiceTel couldn't write its encrypted storage. Check that the app folder is writable, then save again.";
 	}
 
 	// In-call Dialpad button (mobile 3.8.4 parity, ported 2026-08-19): the
@@ -468,7 +548,7 @@
 		} else if (
 			hasAttestationA ||
 			hasAttestationB ||
-			normalized === "tn-validation-passed"
+			/^tn-validation-passed(?:-(?:diverted|passthrough))?$/.test(normalized)
 		) {
 			kind = "passed";
 		}
@@ -567,7 +647,62 @@
 		return { callerName: fallbackSameAsNumber || "Unknown", callerUri };
 	}
 
+	// --- ICE-loss backup hangup detection (mobile call-handler.js) ----------
+	// An established call whose ICE drops is treated as a remote hangup the SIP
+	// BYE never delivered. "disconnected" is transient (a Wi-Fi/cellular
+	// handoff recovers within seconds), so it gets ICE_DISCONNECT_GRACE_MS to
+	// come back; "failed"/"closed" are final and wait ICE_FINAL_GRACE_MS only,
+	// for the SIP BYE to win. A recovery cancels a pending end, the timer checks
+	// the ICE state again before ending, and the listener stays attached so a
+	// later drop is caught too. Returns a stop function (call it on terminated).
+	const ICE_LOST_STATES = ["disconnected", "failed", "closed"];
+	const ICE_DISCONNECT_GRACE_MS = 5000;
+	const ICE_FINAL_GRACE_MS = 500;
+
+	function watchIceLoss(pc, { isLive, onLost, log }) {
+		let established = false;
+		let timer = null;
+		const clearTimer = () => {
+			clearTimeout(timer);
+			timer = null;
+		};
+		const onChange = () => {
+			const state = pc.iceConnectionState;
+			log(`ICE connection state: ${state}`);
+			if (state === "connected" || state === "completed") {
+				established = true;
+				if (timer) {
+					log("ICE connection recovered - keeping the call");
+					clearTimer();
+				}
+				return;
+			}
+			if (!established || !ICE_LOST_STATES.includes(state) || !isLive()) {
+				return;
+			}
+			const wait =
+				state === "disconnected" ? ICE_DISCONNECT_GRACE_MS : ICE_FINAL_GRACE_MS;
+			clearTimer();
+			log(
+				`ICE connection ${state} - ending the call in ${wait} ms unless it recovers`,
+			);
+			timer = setTimeout(() => {
+				timer = null;
+				if (ICE_LOST_STATES.includes(pc.iceConnectionState) && isLive()) {
+					onLost();
+				}
+			}, wait);
+		};
+		pc.addEventListener("iceconnectionstatechange", onChange);
+		return () => {
+			clearTimer();
+			pc.removeEventListener("iceconnectionstatechange", onChange);
+		};
+	}
+
 	return {
+		watchIceLoss,
+		ICE_DISCONNECT_GRACE_MS,
 		inCallDialpadButtonState,
 		STABLE_CONTACT_HOST,
 		applyAudioCodecPolicy,
@@ -586,6 +721,7 @@
 		resolveHoldSettle,
 		applyHoldToSenders,
 		normalizeTransferTarget,
+		dialPlanNumber,
 		buildTransferUri,
 		canHold,
 		canTransfer,
@@ -594,11 +730,15 @@
 		micCaptureConstraints,
 		normalizeThemePref,
 		nextAudioOutputId,
+		nextAudioInputId,
+		effectiveAudioInputId,
+		audioInputLabel,
 		escapeHtml,
+		contactNumberKey,
 		sanitizeCallingName,
 		twilioVerStat,
 		resolveIncomingCaller,
 		isValidPassword,
-		redactToken,
+		securePasswordErrorMessage,
 	};
 });

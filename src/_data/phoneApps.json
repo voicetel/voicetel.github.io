@@ -1,5 +1,5 @@
 {
-	"_note": "Desktop versions, build dates, sizes and SHA-256 checksums are from baseUrl + releasePage for each app. Update the package list and hashes together. Phone mobile store versions were last verified 2026-11-16; desktop releases do not establish mobile or web versions.",
+	"_note": "Desktop versions, build dates, package lists, sizes and SHA-256 checksums are copied from baseUrl + releasePage for each app on the day the release ships (2026-11-29: all four apps at 3.9.6). Update the package list and hashes together on every release. Flatpak packages for the two phone apps stay at 3.8.8, so the file names in each desktop list are the source of truth, not version. Phone mobile store versions are verified separately: 2026-11-29 Google Play 3.9.6 for all four apps, App Store still 3.9.3 pending Apple review, so mobileVersion tracks Google Play and the app repos. Desktop releases do not establish mobile or web versions.",
 	"baseUrl": "https://voicetel-phone.s3.us-east-1.amazonaws.com/",
 	"messages": {
 		"name": "VoiceTel Messages",
@@ -10,96 +10,96 @@
 		"key": "messages",
 		"releasePage": "voicetel-messages-download.html",
 		"audience": "Send and receive personal SMS and MMS on your VoiceTel number. Approve the computer using the link sent by email.",
-		"version": "3.9.3",
-		"built": "2026-11-23",
+		"version": "3.9.6",
+		"built": "2026-11-29",
 		"desktop": [
 			{
-				"file": "VoiceTel Messages-3.9.3.AppImage",
+				"file": "VoiceTel Messages-3.9.6.AppImage",
 				"platform": "linux",
 				"format": "AppImage",
 				"arch": "x86-64",
-				"size": "128.4 MiB",
-				"sha256": "57301aa707eb8941b3856d5e4694371642c2a2cd5467f1295553bc7f1054c196"
+				"size": "128.3 MiB",
+				"sha256": "5c3fab5a12b944901fc1a72e27a7b52c4cb85d5f9bec79fe927fdc1d24465a5c"
 			},
 			{
-				"file": "VoiceTel Messages-3.9.3.deb",
+				"file": "VoiceTel Messages-3.9.6.deb",
 				"platform": "linux",
 				"format": ".deb",
 				"arch": "amd64",
 				"size": "94.8 MiB",
-				"sha256": "87300ad6f3b5856dc5e8f1e2ad3726e038437a07cca041d7e5a9e2d99628f667"
+				"sha256": "071dc289b1ab7f77994ef067c154abe3de275f6a4781fe87cc659dfcc2a6f0c0"
 			},
 			{
-				"file": "VoiceTel Messages-3.9.3.rpm",
+				"file": "VoiceTel Messages-3.9.6.rpm",
 				"platform": "linux",
 				"format": ".rpm",
 				"arch": "x86-64",
 				"size": "91.5 MiB",
-				"sha256": "fb98d6b5e341c224fad4f6958280ce8b3d6f3e73d0443e316165663e93f8abb4"
+				"sha256": "b3e2318bdc62f754def4268456355ec4e4b420c1063e1f6ae8745e23700aab13"
 			},
 			{
-				"file": "VoiceTel Messages-3.9.3-Setup.exe",
+				"file": "VoiceTel Messages-3.9.6-Setup.exe",
 				"platform": "windows",
 				"format": "Installer (.exe)",
 				"arch": "x64 · NSIS",
-				"size": "121.4 MiB",
-				"sha256": "e4a7360881150da9af4b9fa2364c82ad09edf64f5f33ca8fb5929176dbcd4fde"
+				"size": "121.6 MiB",
+				"sha256": "3cf7ccf00c77868a3721c99ab4c678b2126785a85e66d33b9212ec69e226a91f"
 			},
 			{
-				"file": "VoiceTel Messages-3.9.3.exe",
+				"file": "VoiceTel Messages-3.9.6.exe",
 				"platform": "windows",
 				"format": "Portable (.exe)",
 				"arch": "x64 · portable",
-				"size": "110.0 MiB",
-				"sha256": "6bfae39077de49b014e8f1f9245884838af7163f4731fc09fe2e1ffc0b4ea94f"
+				"size": "110.2 MiB",
+				"sha256": "270873a55b51be640c5e6a1554104490885d34a52708ee2e30bf92377b18a740"
 			},
 			{
-				"file": "VoiceTel Messages-3.9.3.zip",
+				"file": "VoiceTel Messages-3.9.6.zip",
 				"platform": "windows",
 				"format": ".zip",
 				"arch": "x64 · archive",
-				"size": "153.7 MiB",
-				"sha256": "278f0d75486e10a7c76c7a30f0dad23a2415d9439266c0214059a709dbe550a6"
+				"size": "153.9 MiB",
+				"sha256": "422008a44ddc7fc6f5a4cdb15709987ae525d29b8bc9349746cc5c28784d0b4e"
 			},
 			{
-				"file": "VoiceTel Messages-3.9.3-Installer.msi",
+				"file": "VoiceTel Messages-3.9.6-Installer.msi",
 				"platform": "windows",
 				"format": "Installer (.msi)",
 				"arch": "x64 · MSI",
-				"size": "388.9 MiB",
-				"sha256": "d47b787a27f92003d07cd0661d2e7389e03c952456fcd03c62ca8b301e74898d"
+				"size": "389.4 MiB",
+				"sha256": "82ab62a8b342ec59f0094ce079d7481dc9b1dc81d4e53e6d47e3031e211bfb3e"
 			},
 			{
-				"file": "VoiceTel Messages-3.9.3.dmg",
+				"file": "VoiceTel Messages-3.9.6.dmg",
 				"platform": "macos",
 				"format": ".dmg",
 				"arch": "Intel · x86-64",
-				"size": "129.5 MiB",
-				"sha256": "2b4747067012fad2c6dfa62939f8c057cdcd991a3a52efa6de8dfc456b085000"
+				"size": "129.4 MiB",
+				"sha256": "2d9b9ae9efd9b508a3db3e53ded8c9bca19626d75efc70f2ec552bbb6283e20c"
 			},
 			{
-				"file": "VoiceTel Messages-3.9.3-arm64.dmg",
+				"file": "VoiceTel Messages-3.9.6-arm64.dmg",
 				"platform": "macos",
 				"format": ".dmg",
 				"arch": "Apple silicon · arm64",
-				"size": "121.8 MiB",
-				"sha256": "e973c5d05b896471d518cb3b37e9598ce8af4d2a13b1f9ab4eee78fe7f8e62d9"
+				"size": "121.6 MiB",
+				"sha256": "03fb86e05a6861927458b7eff8e155a4135d1b18e8b0030291a5d5d831e98ca5"
 			},
 			{
-				"file": "VoiceTel Messages-3.9.3-mac.zip",
+				"file": "VoiceTel Messages-3.9.6-mac.zip",
 				"platform": "macos",
 				"format": ".zip",
 				"arch": "Intel · x86-64 · archive",
 				"size": "130.6 MiB",
-				"sha256": "cebecdd8111056c7494dc248ab7a0791b19387fedd75263895b98fbd8eee6104"
+				"sha256": "04cf202c2e4bf202d5c463b5f5ede8e107647765923c6b78a980ca389b408e17"
 			},
 			{
-				"file": "VoiceTel Messages-3.9.3-arm64-mac.zip",
+				"file": "VoiceTel Messages-3.9.6-arm64-mac.zip",
 				"platform": "macos",
 				"format": ".zip",
 				"arch": "Apple silicon · arm64 · archive",
-				"size": "122.8 MiB",
-				"sha256": "2cb2624accc2579874cbc25cc950bcccc0319de998af5ed6e355584aba4e0816"
+				"size": "122.6 MiB",
+				"sha256": "0a10b54fb2a7df62e0b5d2e3970d7ac99dccdaed1ef87bdd8a09db27cf17e950"
 			}
 		]
 	},
@@ -108,8 +108,8 @@
 			"key": "voicetel",
 			"name": "VoiceTel Phone",
 			"appName": "VoiceTel",
-			"version": "3.9.3",
-			"built": "2026-11-23",
+			"version": "3.9.6",
+			"built": "2026-11-29",
 			"releasePage": "voicetel-download.html",
 			"audience": "For VoiceTel accounts. Sign in with the SIP credentials provisioned in the VoiceTel customer portal.",
 			"stores": {
@@ -118,135 +118,135 @@
 			},
 			"desktop": [
 				{
-					"file": "VoiceTel-3.9.3.AppImage",
+					"file": "VoiceTel-3.9.6.AppImage",
 					"platform": "linux",
 					"format": "AppImage",
 					"arch": "x86-64",
-					"size": "130.0 MB",
-					"sha256": "eec49027a14beab65f913637cb8f6f3ae9d3ab8d1acd41f80c75a9b8cea5c879"
+					"size": "129.9 MB",
+					"sha256": "99462ec4772db4f085864ae62838dbafa030fce60dbd9b46eec8ba0b1dbaa761"
 				},
 				{
-					"file": "VoiceTel-3.9.3-arm64.AppImage",
+					"file": "VoiceTel-3.9.6-arm64.AppImage",
 					"platform": "linux",
 					"format": "AppImage",
 					"arch": "arm64",
-					"size": "131.2 MB",
-					"sha256": "d7afc7e5095fcc8bebccaa494a3362ee084fee601d2e52a36b312112e4f287d0"
+					"size": "131.1 MB",
+					"sha256": "6de15ee1335a15629d818751eecdd469d54e6139fdd69acdfc2c09f9f85c0b9c"
 				},
 				{
-					"file": "VoiceTel-3.9.3.deb",
+					"file": "VoiceTel-3.9.6.deb",
 					"platform": "linux",
 					"format": ".deb",
 					"arch": "amd64",
-					"size": "104.2 MB",
-					"sha256": "195101be45569428d77820ea18eb6f6fb95f26e9319dd6d65eaa0276f1a4b214"
+					"size": "95.4 MB",
+					"sha256": "fe75d832ebbd00438f7472292d2c05554fbf22240c549c25baf430bf892cd8cb"
 				},
 				{
-					"file": "VoiceTel-3.9.3-arm64.deb",
+					"file": "VoiceTel-3.9.6-arm64.deb",
 					"platform": "linux",
 					"format": ".deb",
 					"arch": "arm64",
-					"size": "99.0 MB",
-					"sha256": "2af90e525409a494b40248357a00df5742efbab76f0431e51369d37c0ad80e8e"
+					"size": "90.3 MB",
+					"sha256": "9b8832633679269441bd9af1183de87453db6f6f7f65f8fdc9ba76187d677a7f"
 				},
 				{
-					"file": "VoiceTel-3.9.3.rpm",
+					"file": "VoiceTel-3.9.6.rpm",
 					"platform": "linux",
 					"format": ".rpm",
 					"arch": "x86-64",
 					"size": "92.5 MB",
-					"sha256": "814d8432feeaadf9ebedd78d7763a6526004b70ad4daf145c1e856eed0d5af4e"
+					"sha256": "2101150bb3d092699edf7771e0136aed89ea5ed7546d87e7743580db9880fbb0"
 				},
 				{
-					"file": "VoiceTel-3.9.3.snap",
+					"file": "VoiceTel-3.9.6.snap",
 					"platform": "linux",
 					"format": "Snap",
 					"arch": "x86-64",
 					"size": "112.6 MB",
-					"sha256": "d241c5f914f279154898f9b65e9585db93c606fd0cb6d68b8c5b6552555d948c"
+					"sha256": "c87b6c034e4ae9bc56eb9ab3658472f96900e45c91c79c05f4cf9638f5868d2c"
 				},
 				{
-					"file": "VoiceTel-3.9.3.flatpak",
+					"file": "VoiceTel-3.8.8.flatpak",
 					"platform": "linux",
 					"format": "Flatpak",
 					"arch": "x86-64",
-					"size": "95.2 MB",
-					"sha256": "93ee24df3111c00489c65b184e931b4d35d784b8eb503e85d0c313e8ff81f6bb"
+					"size": "92.1 MB",
+					"sha256": "dcbc2c8b64c3c13787ae7dc75d58d999c1f4f05fc9b92b8002393be5ef5d8590"
 				},
 				{
-					"file": "VoiceTel-3.9.3-Setup.exe",
+					"file": "VoiceTel-3.9.6-Setup.exe",
 					"platform": "windows",
 					"format": "Installer (.exe)",
 					"arch": "x64 · NSIS",
-					"size": "124.1 MB",
-					"sha256": "eabb1082cd408885afb5bcf56a6526f6e709ca5b6427affe4121217ac81d6e21"
+					"size": "124.3 MB",
+					"sha256": "5f7d2e5716032ca6cd6f14286275e31fe1b3abe5c176cf69440c7d2e48448f0a"
 				},
 				{
-					"file": "VoiceTel-3.9.3.exe",
+					"file": "VoiceTel-3.9.6.exe",
 					"platform": "windows",
 					"format": "Portable (.exe)",
 					"arch": "x64 · portable",
-					"size": "112.2 MB",
-					"sha256": "818dcfa8f21a254c5370ca694e2a5a89f56596d6b6ece0690bd7bf78d2e1992f"
+					"size": "112.4 MB",
+					"sha256": "3da6bbfd20283e83a58843a259c57c57082f9061120ba785cd3fa92ceacfba34"
 				},
 				{
-					"file": "VoiceTel-3.9.3.zip",
+					"file": "VoiceTel-3.9.6-Installer.zip",
 					"platform": "windows",
 					"format": ".zip",
 					"arch": "x64 · archive",
-					"size": "157.2 MB",
-					"sha256": "e70ca407e21dc3fd096027721b23572c4771f334451580a9b4690fe57937edde"
+					"size": "157.4 MB",
+					"sha256": "56c41be07a72ef5266ab9a48c2bacb7b43e82e4604b33d62536c392a84c3e95e"
 				},
 				{
-					"file": "VoiceTel-3.9.3-Installer.msi",
+					"file": "VoiceTel-3.9.6-Installer.msi",
 					"platform": "windows",
 					"format": "Installer (.msi)",
 					"arch": "x64 · MSI",
-					"size": "395.9 MB",
-					"sha256": "aae39e789adf0acf69a673b71af7a402ffbd8b5e9bc569ba8461f4d945a4e048"
+					"size": "396.5 MB",
+					"sha256": "00b09cd91021e852d387468df30d05540d5b9644688c117b881f0b2f7d86873e"
 				},
 				{
-					"file": "VoiceTel-3.9.3.dmg",
+					"file": "VoiceTel-3.9.6.dmg",
 					"platform": "macos",
 					"format": ".dmg",
 					"arch": "x86-64",
-					"size": "131.3 MB",
-					"sha256": "877f837772f0c15a76483850c7e9d5d92824992ef34046213cb7980e4ff50737"
+					"size": "131.4 MB",
+					"sha256": "ab3d7ce13436ec1b93d88295a80565f916487e0a739c4d3450618aebca50f983"
 				},
 				{
-					"file": "VoiceTel-3.9.3-arm64.dmg",
+					"file": "VoiceTel-3.9.6-arm64.dmg",
 					"platform": "macos",
 					"format": ".dmg",
 					"arch": "arm64",
-					"size": "124.1 MB",
-					"sha256": "762355e0f896c7c0f127f12e203f3361d7c1c53c93b1a739c52798b829892e46"
+					"size": "124.0 MB",
+					"sha256": "36fbeda0992b2b067a49e271424eead6ef033ce794b7752fb65ec08fb23b42b9"
 				},
 				{
-					"file": "VoiceTel-3.9.3-mac.zip",
+					"file": "VoiceTel-3.9.6-mac.zip",
 					"platform": "macos",
 					"format": ".zip",
 					"arch": "x86-64 · archive",
 					"size": "132.4 MB",
-					"sha256": "ee1abbfd04c846a2337a824af33c3df20474da47bf1d27e897f008380ac3f96d"
+					"sha256": "96f619ce34325e14d6543c6ae077144c487be3443170ee9f4404007677432b9f"
 				},
 				{
-					"file": "VoiceTel-3.9.3-arm64-mac.zip",
+					"file": "VoiceTel-3.9.6-arm64-mac.zip",
 					"platform": "macos",
 					"format": ".zip",
 					"arch": "arm64 · archive",
-					"size": "125.1 MB",
-					"sha256": "aa34fa168298c1bbe5dec6806abe3bac3424457a6f87846f944d2187aead35bd"
+					"size": "125.0 MB",
+					"sha256": "a7fae48bd3c64cdd920980925e5be1eb02a524b47bfe9a1303486f8efea25f85"
 				}
 			],
-			"mobileVersion": "3.9.2",
-			"webVersion": "3.9.2"
+			"mobileVersion": "3.9.6",
+			"webVersion": "3.9.6"
 		},
 		{
 			"key": "voiceml",
 			"name": "VoiceML Phone",
 			"appName": "VoiceML",
-			"version": "3.9.3",
-			"built": "2026-11-23",
+			"version": "3.9.6",
+			"built": "2026-11-29",
 			"releasePage": "voiceml-download.html",
 			"audience": "For VoiceML accounts. Configure it with a VoiceML activation code under Settings → Auto Provision, or enter SIP credentials manually.",
 			"stores": {
@@ -255,124 +255,124 @@
 			},
 			"desktop": [
 				{
-					"file": "VoiceML-3.9.3.AppImage",
+					"file": "VoiceML-3.9.6.AppImage",
 					"platform": "linux",
 					"format": "AppImage",
 					"arch": "x86-64",
 					"size": "135.2 MB",
-					"sha256": "50c998895f6e20e21171c0c1188d76977072c359f56226ed3885276437da26b2"
+					"sha256": "9fd25f1e8409700a8e6751f4e7250aa73dcf7e4542d4673daab036a4cd27870b"
 				},
 				{
-					"file": "VoiceML-3.9.3-arm64.AppImage",
+					"file": "VoiceML-3.9.6-arm64.AppImage",
 					"platform": "linux",
 					"format": "AppImage",
 					"arch": "arm64",
 					"size": "135.8 MB",
-					"sha256": "3b6f1a9af24be84342181cdb784f98c256c63a926320d8833a9f1f4da01dc7d8"
+					"sha256": "d9b8063cfc0fa16f6b0f45149e08b1691cb113fb002270d95d8b9fff237e5cdb"
 				},
 				{
-					"file": "VoiceML-3.9.3.deb",
+					"file": "VoiceML-3.9.6.deb",
 					"platform": "linux",
 					"format": ".deb",
 					"arch": "amd64",
-					"size": "108.5 MB",
-					"sha256": "b997af31c2d51bba5dd85e44b900e2c147061606a1b15eec38c857e835d938cf"
+					"size": "99.6 MB",
+					"sha256": "89d8756ec0aa8e21902bac5e02f6313f70bea071ac6d7e82f07a2109a72e3d4f"
 				},
 				{
-					"file": "VoiceML-3.9.3-arm64.deb",
+					"file": "VoiceML-3.9.6-arm64.deb",
 					"platform": "linux",
 					"format": ".deb",
 					"arch": "arm64",
-					"size": "102.6 MB",
-					"sha256": "ef1f81d0ac45e140dc44e3f6dc946c4b2a2aa15c19f7b0930ea84ae63c54cb24"
+					"size": "93.5 MB",
+					"sha256": "35af3b8469825d8bd8bde3ef464dcf75981fa6adf39a308651bde7f4cfe40974"
 				},
 				{
-					"file": "VoiceML-3.9.3.rpm",
+					"file": "VoiceML-3.9.6.rpm",
 					"platform": "linux",
 					"format": ".rpm",
 					"arch": "x86-64",
-					"size": "96.2 MB",
-					"sha256": "fcbd1460c9faa0585ff9189f469e794ee84a6ed942a8cda99fc121b4c10920e9"
+					"size": "96.3 MB",
+					"sha256": "ad7285ff381efd063eba74ef1fe11f917b625413d13186204d61a50f47f7981b"
 				},
 				{
-					"file": "VoiceML-3.9.3.snap",
+					"file": "VoiceML-3.9.6.snap",
 					"platform": "linux",
 					"format": "Snap",
 					"arch": "x86-64",
-					"size": "117.1 MB",
-					"sha256": "38f16ec5159af80093b126a1f201baf7cf5dea4fdc91579d959fb9790ed149c6"
+					"size": "117.0 MB",
+					"sha256": "bfaa89e0a6854d425d044b019affc73380ff8082495cdba5f4efa869f08fe069"
 				},
 				{
-					"file": "VoiceML-3.9.3.flatpak",
+					"file": "VoiceML-3.8.8.flatpak",
 					"platform": "linux",
 					"format": "Flatpak",
 					"arch": "x86-64",
-					"size": "99.0 MB",
-					"sha256": "c0658ac8bcc216351e53af1fec50accc6ecf913378ca72ffc81222cdb2a0bf2f"
+					"size": "96.6 MB",
+					"sha256": "a0f9ea82b94ee1189513a9cdd91daa364e2a793a623230870bf06d364767e2a1"
 				},
 				{
-					"file": "VoiceML-3.9.3-Setup.exe",
+					"file": "VoiceML-3.9.6-Setup.exe",
 					"platform": "windows",
 					"format": "Installer (.exe)",
 					"arch": "x64 · NSIS",
-					"size": "127.6 MB",
-					"sha256": "2fad9fb81c95ce428c18873aebe8ff354e7d913902fc54f4e1411ec9b421f9a5"
+					"size": "127.9 MB",
+					"sha256": "0c0ebea4aef3e14b912e6641a546fd10d0e2ba76760e23affe55af34f67560da"
 				},
 				{
-					"file": "VoiceML-3.9.3.exe",
+					"file": "VoiceML-3.9.6.exe",
 					"platform": "windows",
 					"format": "Portable (.exe)",
 					"arch": "x64 · portable",
-					"size": "115.5 MB",
-					"sha256": "e99d0e839461706f7c6aa4de0c4c5e464ea3ff44de710e767a9f6403a4d0b5bd"
+					"size": "115.7 MB",
+					"sha256": "bec28a5dfa594fabdc405ae8ab93303a0244a651c9e848835afe03f0c902d48a"
 				},
 				{
-					"file": "VoiceML-3.9.3.zip",
+					"file": "VoiceML-3.9.6-Installer.zip",
 					"platform": "windows",
 					"format": ".zip",
 					"arch": "x64 · archive",
-					"size": "161.7 MB",
-					"sha256": "02b12ad14c4ed933b413ef8b5bb7d0ea554475af2ea34790c7a4306afa9c1187"
+					"size": "161.9 MB",
+					"sha256": "b464e674b89debb1fed0dc317df16e1ea77e2c666acebe934bcc614b80cf0e02"
 				},
 				{
-					"file": "VoiceML-3.9.3-Installer.msi",
+					"file": "VoiceML-3.9.6-Installer.msi",
 					"platform": "windows",
 					"format": "Installer (.msi)",
 					"arch": "x64 · MSI",
-					"size": "408.2 MB",
-					"sha256": "ddacd72f79e46e385da59cfc383fd4fca341824dc7f42bcdde55acc053c7a2ae"
+					"size": "408.8 MB",
+					"sha256": "db3d5a5b53fd313f92cdbb5fb49934b50d32c089ae968392c622f20d6a1d539a"
 				},
 				{
-					"file": "VoiceML-3.9.3.dmg",
+					"file": "VoiceML-3.9.6.dmg",
 					"platform": "macos",
 					"format": ".dmg",
 					"arch": "x86-64",
 					"size": "136.4 MB",
-					"sha256": "e66ef12490ae54cb9a5faf2ab4a474e2c6bde0544769bbf66beef29cf695c663"
+					"sha256": "1674a7e5d6dab9cf4ce58a4d5522147c2e47f64020ba360e01b26604841255ea"
 				},
 				{
-					"file": "VoiceML-3.9.3-arm64.dmg",
+					"file": "VoiceML-3.9.6-arm64.dmg",
 					"platform": "macos",
 					"format": ".dmg",
 					"arch": "arm64",
-					"size": "128.4 MB",
-					"sha256": "9d319a08b0d7230a256dba5e2d616349911fe0836599f5f0d35bfe2707ecf1be"
+					"size": "128.2 MB",
+					"sha256": "ef8ecc0045300710c1c321278da88241720fbc3b0e847c3835961e87a45f342d"
 				},
 				{
-					"file": "VoiceML-3.9.3-mac.zip",
+					"file": "VoiceML-3.9.6-mac.zip",
 					"platform": "macos",
 					"format": ".zip",
 					"arch": "x86-64 · archive",
 					"size": "137.5 MB",
-					"sha256": "85e9cbec1e0743ad796c25d0b0a9368e9a9863290b082dc021dcd9fa427020de"
+					"sha256": "d4231398d230f1fc623a538474768ca7eb36964e7ec4794a8ca31724da5e2dbd"
 				},
 				{
-					"file": "VoiceML-3.9.3-arm64-mac.zip",
+					"file": "VoiceML-3.9.6-arm64-mac.zip",
 					"platform": "macos",
 					"format": ".zip",
 					"arch": "arm64 · archive",
-					"size": "129.3 MB",
-					"sha256": "868b364fcb5a32a81c50845f229c32249e1fd811d372a8f7d0b622474e6e0198"
+					"size": "129.2 MB",
+					"sha256": "0b0a7ce1c86e44481429ae95d2ce0ba95831e9fc71e4681c23960c5777e56ad7"
 				}
 			]
 		}
@@ -386,96 +386,96 @@
 			"ios": "https://apps.apple.com/us/app/voicetel-fax/id6837746308",
 			"android": "https://play.google.com/store/apps/details?id=com.voicetel.fax"
 		},
-		"version": "3.9.3",
-		"built": "2026-11-22",
+		"version": "3.9.6",
+		"built": "2026-11-29",
 		"desktop": [
 			{
-				"file": "VoiceTel Fax-3.9.3.AppImage",
+				"file": "VoiceTel Fax-3.9.6.AppImage",
 				"platform": "linux",
 				"format": "AppImage",
 				"arch": "x86-64",
 				"size": "148.9 MiB",
-				"sha256": "40562e563b0316922ab40bf94d5ed4f44cbdb25346b441a3c5d3fd5ced73e30b"
+				"sha256": "990de4aca0afa779e7e8aa3c14bcb33876bcd9c782696493d55436f51725b1cf"
 			},
 			{
-				"file": "VoiceTel Fax-3.9.3.deb",
+				"file": "VoiceTel Fax-3.9.6.deb",
 				"platform": "linux",
 				"format": ".deb",
 				"arch": "amd64",
-				"size": "118.1 MiB",
-				"sha256": "6b96d71e904323a9fa9533971d4345bf688eb8b30cb5f10d2c6d3c03fe1237b7"
+				"size": "107.3 MiB",
+				"sha256": "f684364c7611265733277d31f012d0f338d747d7fd4bf83c294a339644eed717"
 			},
 			{
-				"file": "VoiceTel Fax-3.9.3.rpm",
+				"file": "VoiceTel Fax-3.9.6.rpm",
 				"platform": "linux",
 				"format": ".rpm",
 				"arch": "x86-64",
 				"size": "101.7 MiB",
-				"sha256": "2dbf0e49b9600f57dbab1218b99793e68c187e6b63b81326d5af68d7cb79868f"
+				"sha256": "77990e9ab785dc6654e92c2ff2785d3235245dd26ba9359fe5e2e29db48de027"
 			},
 			{
-				"file": "VoiceTel Fax-3.9.3-Setup.exe",
+				"file": "VoiceTel Fax-3.9.6-Setup.exe",
 				"platform": "windows",
 				"format": "Installer (.exe)",
 				"arch": "x64 · NSIS",
-				"size": "136.1 MiB",
-				"sha256": "8cabc25b12904a71db48217b442ea4a887f2a6e5b932b72b46c959ad24d3491c"
+				"size": "136.4 MiB",
+				"sha256": "df963c19e340de8f2022c7270939b8efd8ecced72fc0f2832bf8a62bc4013a4e"
 			},
 			{
-				"file": "VoiceTel Fax-3.9.3.exe",
+				"file": "VoiceTel Fax-3.9.6.exe",
 				"platform": "windows",
 				"format": "Portable (.exe)",
 				"arch": "x64 · portable",
-				"size": "117.5 MiB",
-				"sha256": "9c6357581589cd66f6118180c897e9053ff1139498888807bf08bf5c6a1e1572"
+				"size": "117.6 MiB",
+				"sha256": "28f42033972c80989a030ec38233de80854b6921fabb8426dc4fecaa39a0613e"
 			},
 			{
-				"file": "VoiceTel Fax-3.9.3.zip",
+				"file": "VoiceTel Fax-3.9.6.zip",
 				"platform": "windows",
 				"format": ".zip",
 				"arch": "x64 · archive",
-				"size": "173.4 MiB",
-				"sha256": "c2fd815e7b933e7e9691ecb7c87312ae02a667492c7980a53b0fcf885e89974e"
+				"size": "173.7 MiB",
+				"sha256": "d9902c13a9e7b539a7517141ace47bee3e54dd445eb846894faf4f5b64ea5d1c"
 			},
 			{
-				"file": "VoiceTel Fax-3.9.3-Installer.msi",
+				"file": "VoiceTel Fax-3.9.6-Installer.msi",
 				"platform": "windows",
 				"format": "Installer (.msi)",
 				"arch": "x64 · MSI",
-				"size": "459.2 MiB",
-				"sha256": "dfaf39ea686326636a326e6be30a46d5c83deed5ba016cd316b337b0e70f0e75"
+				"size": "460.1 MiB",
+				"sha256": "52c26b5fde1ad660b59e966f5ca441ed80b92ef02fdc0bc0972d2eceda1f1989"
 			},
 			{
-				"file": "VoiceTel Fax-3.9.3.dmg",
+				"file": "VoiceTel Fax-3.9.6.dmg",
 				"platform": "macos",
 				"format": ".dmg",
-				"arch": "x86-64",
-				"size": "148.2 MiB",
-				"sha256": "a03edd50abf95cf413fe2db1d816420e944ef157e0861d631e1a073c49be9e5a"
+				"arch": "Intel · x86-64",
+				"size": "148.3 MiB",
+				"sha256": "f91e9a50f060d5c79230428b7e8182f37f8d76e15fae331022026fb6068a17b6"
 			},
 			{
-				"file": "VoiceTel Fax-3.9.3-arm64.dmg",
+				"file": "VoiceTel Fax-3.9.6-arm64.dmg",
 				"platform": "macos",
 				"format": ".dmg",
-				"arch": "arm64",
+				"arch": "Apple silicon · arm64",
 				"size": "141.3 MiB",
-				"sha256": "4976036fb6e817f261ee083d08809d5ef0658316b93a65ab471845522fd136c9"
+				"sha256": "26aa4fc807bff018e630636b31fade62b840f2e69a024325ddf85ddbf7fe7039"
 			},
 			{
-				"file": "VoiceTel Fax-3.9.3-mac.zip",
+				"file": "VoiceTel Fax-3.9.6-mac.zip",
 				"platform": "macos",
 				"format": ".zip",
-				"arch": "x86-64 · archive",
-				"size": "149.5 MiB",
-				"sha256": "6b25c3b62c6993fe295c4fe57de4c2dde4c5a10509d4062eb4bd1db5948dcd69"
+				"arch": "Intel · x86-64 · archive",
+				"size": "149.6 MiB",
+				"sha256": "dc396127a1e8229ce4761c856bd2ad35990f089e59d9b4052dbc870d1b764a67"
 			},
 			{
-				"file": "VoiceTel Fax-3.9.3-arm64-mac.zip",
+				"file": "VoiceTel Fax-3.9.6-arm64-mac.zip",
 				"platform": "macos",
 				"format": ".zip",
-				"arch": "arm64 · archive",
-				"size": "142.5 MiB",
-				"sha256": "8f36ae52d362b87b08425654401f7cab0b51d3180a36d00a8d4104e31a6725bb"
+				"arch": "Apple silicon · arm64 · archive",
+				"size": "142.4 MiB",
+				"sha256": "fc4194a50b9481346a18c7ea510496e6a2c1c694e00fcda08e17135ea0efe6e2"
 			}
 		]
 	}

@@ -8,6 +8,7 @@ platform: linux
 {%- from "partials/v2/macros.njk" import arrow %}
 {%- set voicetel = phoneApps.apps | where("key", "voicetel") | first %}
 {%- set appImage = voicetel.desktop | where("platform", "linux") | where("format", "AppImage") | where("arch", "x86-64") | first %}
+{%- set flatpakFile = voicetel.desktop | where("format", "Flatpak") | first %}
 
 <section class="hero hero--page" aria-labelledby="hero-heading">
 	<div class="hero__bg" aria-hidden="true"></div>
@@ -88,7 +89,7 @@ sudo dnf install ./VoiceTel-{{ voicetel.version }}.rpm
 sudo snap install --dangerous ./VoiceTel-{{ voicetel.version }}.snap
 
 # Flatpak (freedesktop 26.08)
-flatpak install ./VoiceTel-{{ voicetel.version }}.flatpak{% endhighlight %}{% endset %}
+flatpak install ./{{ flatpakFile.file }}{% endhighlight %}{% endset %}
 				{%- set terminal = { label: "Terminal", pill: "install", code: code } %}
 				{% include "partials/v2/terminal.njk" %}
 			</div>

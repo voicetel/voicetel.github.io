@@ -1,0 +1,6 @@
+---
+permalink: /search-index.json
+eleventyExcludeFromCollections: true
+---
+{#- Client-side site search index consumed by /assets/js/site-search.js (footer typeahead). Built by the searchIndex filter in eleventy.config.js. -#}
+{{ collections.all | searchIndex(apiSpecs) | safe }}

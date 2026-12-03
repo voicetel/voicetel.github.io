@@ -341,6 +341,43 @@ export default function (eleventyConfig) {
 		return groups;
 	});
 
+	// Index for the footer site search (assets/js/site-search.js), rendered to
+	// /search-index.json. Covers every indexable HTML page plus the Redoc API
+	// docs, which are not Eleventy collection members. Redirect stubs and the
+	// 404 are excluded; so is anything that opts out of collections.
+	eleventyConfig.addFilter("searchIndex", function (allPages, apiSpecs) {
+		const entries = [];
+		const seen = new Set();
+		const push = (title, url, description) => {
+			if (!title || !url || seen.has(url)) return;
+			seen.add(url);
+			entries.push({
+				title: String(title).replace(/\s+/g, " ").trim(),
+				url,
+				description: String(description || "")
+					.replace(/\s+/g, " ")
+					.trim()
+					.slice(0, 200),
+			});
+		};
+		for (const p of allPages || []) {
+			const data = p?.data || {};
+			if (!p?.url || data.eleventyExcludeFromCollections) continue;
+			if (!p.outputPath || !p.outputPath.endsWith(".html")) continue;
+			if (p.url === "/404.html") continue;
+			push(data.title, p.url, data.description);
+		}
+		for (const spec of Object.values(apiSpecs || {})) {
+			push(
+				[spec.title, spec.version].filter(Boolean).join(" "),
+				spec.urlPath,
+				spec.description || `REST API reference (${spec.operationCount} operations)`
+			);
+		}
+		entries.sort((a, b) => a.title.localeCompare(b.title));
+		return JSON.stringify(entries);
+	});
+
 	eleventyConfig.addShortcode("breadcrumbsJsonLd", function (pageUrl, allPages, siteUrl) {
 		if (!pageUrl || pageUrl === "/") return "";
 		const segments = pageUrl.split("/").filter(Boolean);

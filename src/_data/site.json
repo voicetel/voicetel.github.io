@@ -182,7 +182,7 @@
 					"label": "Support",
 					"icon": "headset",
 					"href": "/support/",
-					"description": "Voice (SIP, phones, PBX) and messaging (10DLC) configuration guides."
+					"description": "Voice (SIP, phones, PBX), messaging (10DLC), and AI agent calling-law compliance guides."
 				},
 				{
 					"label": "Infrastructure & uptime",

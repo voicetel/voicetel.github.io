@@ -1,0 +1,135 @@
+---
+layout: layouts/article.njk
+title: "Outbound AI agent calling flow"
+description: "Step-by-step process for a lawful outbound AI voice agent campaign — purpose classification, consent basis, list scrubbing, scheduling, agent identification and opt-out, dialer behavior, caller ID, recordkeeping, and monitoring."
+---
+
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/ai-agents/">AI agents</a> / Outbound flow</p>
+<h1>Outbound AI agent flow, step by step.</h1>
+<p class="lede">Nine steps from campaign idea to live traffic. Each step states the rule that drives it and the implementation that satisfies the rule. Steps 1–3 run once per campaign design; steps 4–9 run on every call and every cycle.</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="/support/ai-agents/inbound-flow/">Next: inbound flow</a>
+	<a class="btn btn-secondary" href="/support/ai-agents/calling-restrictions/">Previous: restrictions</a>
+</p>
+
+<aside class="caveat-block" aria-labelledby="outbound-caveat-heading">
+	<h3 id="outbound-caveat-heading">Educational reference, not legal advice</h3>
+	<p>Verified against primary sources as of {{ aiCallingCompliance.verifiedAsOfDisplay }}. {{ aiCallingCompliance.sourceNote }}</p>
+</aside>
+
+<section class="section-block">
+	<h2>Step 1 — Classify the purpose</h2>
+	<p>Everything downstream keys off one question: <strong>is this call a telephone solicitation?</strong> A call that includes or introduces an advertisement for goods or services is telemarketing, even if it also carries useful information — a reminder that ends in an upsell is a telemarketing call. Classify each campaign in writing as one of:</p>
+	<ul>
+		<li><strong>Telemarketing</strong> — sales, promotions, lead qualification, upsells. Prior express written consent; full DNC, window, and identification duties.</li>
+		<li><strong>Informational / transactional</strong> — appointment reminders, account alerts, delivery notifications, fraud alerts. Prior express consent within the scope of the relationship; no upsell content, or the classification changes.</li>
+		<li><strong>Exempt or specially regulated</strong> — emergencies, some healthcare and financial notices, 501(c)(3) solicitations, political calls. Each carries its own conditions; confirm per use case.</li>
+		<li><strong>Debt collection</strong> — its own overlay: FDCPA and Regulation F (including the 7-calls-in-7-days presumption per debt) on top of the TCPA.</li>
+	</ul>
+	<p>If a campaign mixes purposes, the telemarketing standard applies to the whole call. When classification is genuinely unclear, treat it as telemarketing — the consent tier is higher, but the exposure is bounded.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 2 — Establish the consent basis</h2>
+	<p>Before any list is loaded, every destination number needs a documented consent basis matching the Step 1 classification (see the <a href="/support/ai-agents/consent/">consent page</a> for the tiers and the matrix). In practice:</p>
+	<ul>
+		<li>Marketing campaigns run on prior express written consent: signed writing, your seller name, the specific number, the disclosure text, the date, and the "not a condition of purchase" statement — retrievable per number.</li>
+		<li>Informational campaigns run on prior express consent within scope: the number was supplied in the context the call serves.</li>
+		<li>Purchased or affiliate lists either carry per-number consent evidence naming your business as seller, or they are not used.</li>
+		<li>Store consent artifacts in a system that answers "why may we call this number?" with evidence, not policy — the question will be asked, per number, in litigation.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>Step 3 — Scrub the list</h2>
+	<p>Between consent and dialing sit three scrubs, each with its own cadence:</p>
+	<ul>
+		<li><strong>National DNC</strong> — for telemarketing to residential subscribers, at least every {{ aiCallingCompliance.federalRules.dncScrubDays }} days, with dated records of each scrub. Respect the EBR and signed-agreement exceptions only where documented.</li>
+		<li><strong>Internal DNC</strong> — your own suppression list, checked before every campaign cycle. Revocations are honored within {{ aiCallingCompliance.federalRules.internalDncHonor }} by rule and immediately in practice; records retained {{ aiCallingCompliance.federalRules.internalDncRetentionYears }} years (10 years in Virginia).</li>
+		<li><strong>Reassigned numbers</strong> — where you rely on the RND safe harbor, query the database on the basis of the most recent reported numbering information and log the response per number.</li>
+	</ul>
+	<p>Treat unknown line types conservatively: assume the wireless and residential protections apply unless you have evidence otherwise, and remember that business-owned wireless numbers get no categorical exemption.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 4 — Schedule within the windows</h2>
+	<p>Federal window: {{ aiCallingCompliance.federalRules.callingHours }}. Then apply the stricter of your destination states — several end at 8:00 p.m., Pennsylvania moves to 9:00 a.m.–7:00 p.m. with no Sunday calls from October 18, 2026, and Louisiana bars Sunday and holiday calls. Two engineering requirements follow:</p>
+	<ul>
+		<li>Scheduling resolves the <strong>called party's local time</strong> per number, not the campaign's home time zone.</li>
+		<li>Numbers whose time zone or destination state cannot be determined are <strong>held</strong>, not dialed on the home zone's clock.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>Step 5 — Configure identification and opt-out in the agent</h2>
+	<p>The agent's opening turn must satisfy § 64.1200(b) on every connected call: responsible party's name, the call's purpose, and a callback number answerable during business hours. Then the opt-out machinery:</p>
+	<ul>
+		<li>Interactive opt-out by keypress or speech, wired to disconnect the call and write the number to suppression in the same transaction.</li>
+		<li>Revocation language handled wherever the campaign accepts revocation by any reasonable means — stop, quit, end, revoke, opt out, cancel, unsubscribe — unless a designated exclusive method was clearly disclosed at consent time (see the <a href="/support/ai-agents/consent/">revocation architecture</a>).</li>
+		<li>For prerecorded messages and ringless voicemail drops, a toll-free number connecting directly to an automated opt-out mechanism.</li>
+		<li>At most one confirmation message after a revocation request — and only within 5 minutes of it.</li>
+	</ul>
+	<p>On VoiceTel, the opt-out path is a tool call in your assistant: when the model detects an opt-out intent, the tool writes the suppression record before the call ends. See the <a href="/voiceml/conversationrelay/">ConversationRelay guide</a> and the <a href="/docs/voiceml/">VoiceML docs</a> for the wiring.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 6 — Control dialer behavior</h2>
+	<p>If the platform dials ahead of answer capacity (predictive or parallel dialing), the abandonment safe harbor applies — all conditions, not a menu:</p>
+	<ul>
+		<li>Abandonment rate at or below {{ aiCallingCompliance.federalRules.abandonment.capPercent }}% per campaign, measured and logged.</li>
+		<li>Unanswered calls released after {{ aiCallingCompliance.federalRules.abandonment.ringSeconds }} seconds or {{ aiCallingCompliance.federalRules.abandonment.ringCount }} rings.</li>
+		<li>Media connected within {{ aiCallingCompliance.federalRules.abandonment.connectSeconds }} seconds of the recipient's completed greeting; otherwise the call is abandoned and must play the required identification-and-opt-out message.</li>
+		<li>Caller ID transmitted on every call, from a number you are authorized to use.</li>
+	</ul>
+	<p>Concurrency and calls-per-second limits are contractual with VoiceTel and your terminating carriers; there is no federal CPS cap, but sustained high-volume bursts with poor answer rates are exactly what carrier analytics flag.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 7 — Keep caller ID honest</h2>
+	<ul>
+		<li>Transmit a number your account is authorized to use — this is also what makes an A-level STIR/SHAKEN attestation possible on the signaling side.</li>
+		<li>Never spoof, never neighbor-spoof (mimicking the called party's area code and exchange), and never display invalid or unassigned numbers. Spoofing with intent to defraud, harm, or wrongfully obtain anything of value carries forfeitures up to $14,432 per violation and $1,443,275 for a single continuing act — plus criminal exposure for willful violations.</li>
+		<li>Do not rotate numbers to escape spam labeling or blocking. Rotation patterns are visible to analytics, and they convert a deliverability problem into evidence of intent.</li>
+		<li>Do not originate from numbers on do-not-originate lists — all U.S. providers must block such calls since December 15, 2025.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>Step 8 — Record everything</h2>
+	<p>The TSR's recordkeeping rule (16 C.F.R. § 310.5, rewritten in 2024) requires telemarketers to keep records for <strong>{{ aiCallingCompliance.federalRules.tsrRecordkeepingYears }} years</strong>, including per-call detail. A defensible AI-calling archive contains:</p>
+	<ul>
+		<li>Per-call records: date and time, the identity of the caller, the number called, and the outcome.</li>
+		<li>Consent and revocation evidence per number, with the disclosure text and timestamp.</li>
+		<li>DNC scrub results with dates; RND query results where relied on.</li>
+		<li>The agent's script versions, AI configurations, and tool definitions per campaign — what the bot was told to say is evidence of what it said.</li>
+		<li>Call recordings and transcripts, subject to the recording-consent rules on the <a href="/support/ai-agents/inbound-flow/">inbound flow page</a>.</li>
+		<li>Complaints and opt-out events, and what was done about each.</li>
+	</ul>
+	<p>Tennessee adds its own layer from July 1, 2026: monthly records of ATDS artificial/prerecorded solicitations to Tennessee residential subscribers, filings to the TRA at least every six months for callers at 500+ per month, and a 10,000-per-month cap.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 9 — Monitor and respond</h2>
+	<p>Launch is the beginning of the evidence trail, not the end of the work:</p>
+	<ul>
+		<li>Watch answer rates and average call duration per campaign — collapsing ASR or ACD usually means labeling, blocking, or list decay before it means anything else.</li>
+		<li>Watch complaint volume; a spike is the leading indicator of both regulatory interest and carrier enforcement.</li>
+		<li>Review traffic patterns for anomalies the carriers will see: sequential destination blocks, sudden volume steps, excessive unique destinations.</li>
+		<li>Respond promptly and completely to any VoiceTel or carrier inquiry related to your traffic — including anything that originated in a traceback request, which carriers must answer within {{ aiCallingCompliance.federalRules.tracebackHours }} hours.</li>
+		<li>Suspend a campaign immediately when it draws a complaint pattern, a carrier notice, or an investigation. A suspended campaign is a deliverability problem; a defended one is a <a href="/support/ai-agents/liability-enforcement/">liability page</a> full of dollar figures.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>AI disclosure on outbound calls</h2>
+	<p>As of {{ aiCallingCompliance.verifiedAsOfDisplay }} there is <strong>no general federal rule requiring an outbound caller to announce that its voice is AI-generated</strong> — the FCC's AI-disclosure rulemaking (FCC 24-84) remains a proposal. But several states require disclosure in defined situations (California's bot-disclosure statute and its prerecorded artificial-voice rules, Texas's TRAIGA, Utah's AI consumer-disclosure chapter — see the <a href="/support/ai-agents/state-laws/">state laws page</a>), and disclosing up front is cheap insurance everywhere else: it undercuts deception claims, sets expectations, and reduces the complaint volume that drives labeling.</p>
+</section>
+
+<aside class="cta-block" aria-labelledby="outbound-cta-heading">
+	<h2 id="outbound-cta-heading">Next: the inbound flow</h2>
+	<p>Answering calls is legally lighter than placing them — but recording consent, bot disclosure, upsell limits, and callbacks each have their own rules. The next page covers the inbound AI agent.</p>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/support/ai-agents/inbound-flow/">Inbound flow</a>
+		<a class="btn btn-secondary" href="/support/ai-agents/checklist/">Readiness checklist</a>
+	</p>
+</aside>

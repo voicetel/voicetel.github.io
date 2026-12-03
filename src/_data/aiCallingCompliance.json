@@ -1,0 +1,645 @@
+{
+	"_note": "Verified legal facts for the /support/ai-agents/ tree. Every citation, date, and dollar figure traces to status/ai-calling-research.md (primary-source briefs). This file is the canonical source: pages that present these facts as tables or figures render them from this file, and any editorial summary of a figure elsewhere in the tree must be kept in sync whenever this file changes. When laws change, re-verify against official sources, update this file, and bump verifiedAsOf.",
+	"verifiedAsOf": "2026-12-03",
+	"verifiedAsOfDisplay": "December 3, 2026",
+	"sourceNote": "Federal and state requirements verified against official sources (eCFR, Federal Register, state legislature and code sites, court records) on December 3, 2026. Laws change; re-verify before relying on this material for a live campaign.",
+	"federalAuthorities": [
+		{
+			"name": "Telephone Consumer Protection Act (TCPA)",
+			"citation": "47 U.S.C. § 227; 47 C.F.R. § 64.1200",
+			"scope": "Autodialed, artificial-voice, and prerecorded-voice calls; consent; calling hours; identification and opt-out; do-not-call; private right of action ($500/$1,500 per violation).",
+			"url": "https://www.law.cornell.edu/uscode/text/47/227"
+		},
+		{
+			"name": "FTC Telemarketing Sales Rule (TSR)",
+			"citation": "16 C.F.R. Part 310",
+			"scope": "Telemarketing conduct: disclosures, abandonment limits, national DNC, assisting-and-facilitating liability, five-year recordkeeping. Inbound technical-support services are covered.",
+			"url": "https://www.ecfr.gov/current/title-16/part-310"
+		},
+		{
+			"name": "TRACED Act / caller ID authentication",
+			"citation": "47 C.F.R. §§ 64.6300–64.6305",
+			"scope": "STIR/SHAKEN implementation, attestation levels, Robocall Mitigation Database certification, 24-hour traceback response, blocking obligations.",
+			"url": "https://www.ecfr.gov/current/title-47/part-64/subpart-V/section-64.6305"
+		},
+		{
+			"name": "Truth in Caller ID Act",
+			"citation": "47 U.S.C. § 227(e); 47 C.F.R. § 64.1600",
+			"scope": "Prohibits caller ID manipulation with intent to defraud, cause harm, or wrongfully obtain anything of value.",
+			"url": "https://www.law.cornell.edu/uscode/text/47/227"
+		},
+		{
+			"name": "FDCPA / CFPB Regulation F",
+			"citation": "15 U.S.C. § 1692 et seq.; 12 C.F.R. Part 1006",
+			"scope": "Debt-collection communications, including the 7-calls-in-7-days presumption per debt and inconvenient-time restrictions.",
+			"url": "https://www.ecfr.gov/current/title-12/part-1006"
+		},
+		{
+			"name": "FTC Impersonation Rule",
+			"citation": "16 C.F.R. Part 461 (effective April 1, 2024)",
+			"scope": "Prohibits impersonation of government agencies and businesses, including through AI-generated voices; gives the FTC a direct civil-penalty route.",
+			"url": "https://www.ecfr.gov/current/title-16/part-461"
+		},
+		{
+			"name": "State telemarketing, mini-TCPA, and AI-disclosure laws",
+			"citation": "e.g., Fla. Stat. § 501.059; 15 O.S. § 775C.1 et seq.",
+			"scope": "The TCPA does not preempt stricter state law (47 U.S.C. § 227(f)). States add consent standards, calling windows, frequency caps, registration and bonding, private damages, and AI-disclosure duties.",
+			"url": "/support/ai-agents/state-laws/"
+		}
+	],
+	"keyCases": [
+		{
+			"name": "Facebook, Inc. v. Duguid",
+			"citation": "592 U.S. 395 (2021)",
+			"holding": "An autodialer (ATDS) must have capacity to store or produce numbers using a random or sequential number generator. CRM, API, and customer-list dialing does not automatically qualify. Post-Duguid decisions (Beal, Borden, Brickman, Panzarella, Soliman, Perrong, Davis) consistently rejected list-mode expansion theories.",
+			"url": "https://www.supremecourt.gov/opinions/20pdf/19-511_p86b.pdf"
+		},
+		{
+			"name": "Insurance Marketing Coalition Ltd. v. FCC",
+			"citation": "No. 24-10277 (11th Cir. Jan. 24, 2025)",
+			"holding": "Vacated the FCC's one-to-one consent rule (single seller per consent request, 'logically and topically related' requirement) before it took effect. The FCC removed the vacated text from 47 C.F.R. § 64.1200(f)(9) at 90 FR 42137 (Aug. 29, 2025). No successor rule exists.",
+			"url": "https://www.federalregister.gov/citation/90-FR-42137"
+		},
+		{
+			"name": "McLaughlin Chiropractic Associates, Inc. v. McKesson Corp.",
+			"citation": "606 U.S. 146 (June 20, 2025)",
+			"holding": "The Hobbs Act does not bind federal district courts to FCC interpretive rulings in private TCPA suits; courts treat FCC interpretations as persuasive authority only. Increases litigation uncertainty around FCC-crafted safe harbors.",
+			"url": "https://www.supremecourt.gov/opinions/24pdf/23-1226_1a72.pdf"
+		}
+	],
+	"federalRules": {
+		"callingHours": "8:00 a.m. to 9:00 p.m. at the called party's location (47 C.F.R. § 64.1200(c)(1); TSR 16 C.F.R. § 310.4(c))",
+		"dncScrubDays": 31,
+		"internalDncHonor": "10 business days",
+		"internalDncRetentionYears": 5,
+		"ebrTransactionMonths": 18,
+		"ebrInquiryMonths": 3,
+		"abandonment": {
+			"capPercent": 3,
+			"ringSeconds": 15,
+			"ringCount": 4,
+			"connectSeconds": 2
+		},
+		"damages": {
+			"perViolation": 500,
+			"willfulTreble": 1500,
+			"perViolationDisplay": "$500",
+			"willfulTrebleDisplay": "$1,500"
+		},
+		"tracebackHours": 24,
+		"tsrRecordkeepingYears": 5
+	},
+	"penalties": [
+		{
+			"authority": "TCPA private right of action",
+			"citation": "47 U.S.C. § 227(b)(3), (c)(5), (g)",
+			"amount": "$500 per violating call (or actual monetary loss, whichever is greater); up to $1,500 per call for willful or knowing violations. State attorneys general may sue on the same basis."
+		},
+		{
+			"authority": "State mini-TCPA private actions",
+			"citation": "e.g., Fla. Stat. § 501.059(10); 15 O.S. § 775C.6; Va. Code § 59.1-515",
+			"amount": "Commonly $500–$1,500 per call, sometimes tiered ($500 first / $1,000 second / $5,000 subsequent in Virginia), usually plus attorney's fees."
+		},
+		{
+			"authority": "FTC — Telemarketing Sales Rule",
+			"citation": "16 C.F.R. § 1.98",
+			"amount": "Up to $53,088 per violation (2025 inflation adjustment; no 2026 adjustment was made)."
+		},
+		{
+			"authority": "FCC — caller ID spoofing with intent",
+			"citation": "47 U.S.C. § 227(e); 47 C.F.R. § 1.80",
+			"amount": "$14,432 per violation; $43,296 per day for continuing violations; up to $1,443,275 for any single act. Willful and knowing violations also carry criminal fines up to $10,000."
+		},
+		{
+			"authority": "FCC — intentional robocall violations",
+			"citation": "47 U.S.C. § 227(b)(4)(B); 47 C.F.R. § 1.80",
+			"amount": "Standard forfeiture amounts plus up to an additional $12,266 per intentional violation; four-year statute of limitations for intentional violations."
+		},
+		{
+			"authority": "FCC — failure to block or answer traceback",
+			"citation": "47 C.F.R. §§ 1.80(b)(9), 64.6305(g), 64.1200(n)",
+			"amount": "$25,132 per call for failing to block identified illegal traffic; removal from the Robocall Mitigation Database and network-wide downstream blocking for non-response."
+		},
+		{
+			"authority": "FCC — stale Robocall Mitigation Database filings",
+			"citation": "47 C.F.R. § 64.6305(d)(5), (e)(5), (f)(5)",
+			"amount": "$1,000 base forfeiture, continuing daily until corrected."
+		}
+	],
+	"revocationTimeline": [
+		{
+			"date": "February 15, 2024",
+			"event": "FCC 24-24 adopted: revocation of consent must be honored when made in any reasonable way, within 10 business days (89 FR 15762)."
+		},
+		{
+			"date": "January 24, 2025",
+			"event": "Eleventh Circuit vacates the separate one-to-one consent rule in Insurance Marketing Coalition Ltd. v. FCC; the text is removed from the CFR on August 29, 2025 (90 FR 42137)."
+		},
+		{
+			"date": "April 11, 2025",
+			"event": "Core revocation rule takes effect: any reasonable means of revoking consent must be honored within 10 business days."
+		},
+		{
+			"date": "November 25, 2026",
+			"event": "FCC 26-67 takes effect (91 FR 67214): callers may designate exclusive opt-out methods if clearly disclosed; informational-call callers may offer category-specific revocation; a single confirmation message sent within 5 minutes of a revocation request is presumed consented."
+		}
+	],
+	"pendingFederal": [
+		{
+			"item": "FCC 24-84 — mandatory AI-voice disclosure",
+			"status": "NPRM/NOI published September 10, 2024 (89 FR, doc 2024-19028). No final rule as of December 3, 2026, and none on the FCC's December 17, 2026 agenda."
+		},
+		{
+			"item": "FCC 26-27 — customer know-your-customer programs for voice providers",
+			"status": "FNPRM adopted April 30, 2026 (91 FR 30596); would add identity-verification programs and $2,500 per-violation forfeitures. Comments closed June 25, 2026; not adopted."
+		},
+		{
+			"item": "FCC 26-32 — know-your-upstream-provider baseline for all voice providers",
+			"status": "FNPRM adopted May 20, 2026 (91 FR 42602). Comments closed August 10, 2026; not adopted."
+		},
+		{
+			"item": "FCC companion FNPRM to 26-67 — universal revoke-all method",
+			"status": "Published at 91 FR 67239; replies due December 28, 2026. Proposal only, not law."
+		},
+		{
+			"item": "“Strengthening the Robocall Blocking Rules” FNPRM",
+			"status": "On the tentative agenda for the FCC's December 17, 2026 open meeting (DOC-427552A1). Proposal only."
+		}
+	],
+	"enforcementExamples": [
+		{
+			"matter": "Steve Kramer — AI voice-cloned “Biden” robocalls, New Hampshire primary",
+			"action": "FCC 24-59: $6,000,000 proposed forfeiture (May 24, 2024). The first major FCC action against AI-generated voice calls."
+		},
+		{
+			"matter": "Lingo Telecom — carrier that transmitted the AI-cloned calls",
+			"action": "DA 24-790 consent decree: $1,000,000 civil penalty plus a compliance plan (August 21, 2024)."
+		},
+		{
+			"matter": "Voxbeam Telecommunications — gateway traffic from a provider never listed in the Robocall Mitigation Database (bank-impersonation calls)",
+			"action": "FCC 26-22: $4,500,000 proposed forfeiture (March 31, 2026), reduced 20% because Voxbeam blocked the traffic within 24 hours of the first traceback request."
+		},
+		{
+			"matter": "XCast Labs — VoIP provider assisting illegal telemarketing after an FTC warning letter",
+			"action": "FTC settlement: $10,000,000 civil penalty suspended for inability to pay; banned from supporting illegal telemarketing (January 2, 2024). TSR 16 C.F.R. § 310.3(b) “assisting and facilitating” theory."
+		},
+		{
+			"matter": "SK Teleco LLC — 16 unanswered traceback requests; retail-impersonation robocalls",
+			"action": "DA 26-583: removed from the Robocall Mitigation Database; all downstream providers required to block its traffic (June 12, 2026)."
+		},
+		{
+			"matter": "Concora Credit — prerecorded-voice TCPA class action",
+			"action": "$9,370,000+ settlement (September 2026)."
+		},
+		{
+			"matter": "Zales Jewelers — TCPA class action",
+			"action": "$7,500,000+ settlement (September 2025)."
+		},
+		{
+			"matter": "NexGen HVAC — TCPA class action",
+			"action": "$3,800,000+ settlement (November 2025)."
+		}
+	],
+	"attestationLevels": [
+		{
+			"level": "A — full",
+			"meaning": "The originating provider knows its customer and has verified that customer's authorization to use the calling number. The strongest level — and still not a legality guarantee: the FCC itself observes that consumers mistakenly believe A-level attestation assures a call is lawful."
+		},
+		{
+			"level": "B — partial",
+			"meaning": "The originating provider authenticated that its customer placed the call, but has not verified the customer's authorization to use that specific calling number."
+		},
+		{
+			"level": "C — gateway",
+			"meaning": "The signing provider knows only the point where the call entered the network; the originating customer relationship is not established. Weakest level, common on international gateway traffic."
+		}
+	],
+	"carrierObligations": [
+		{
+			"obligation": "Robocall Mitigation Database filing and annual recertification",
+			"rule": "47 C.F.R. § 64.6305; FCC 24-135 (91 FR 357, effective Feb. 5, 2026)",
+			"detail": "Voice service providers must file and maintain a robocall mitigation program certification, recertify annually on or before March 1, and update filings within 10 business days of material changes ($1,000 base forfeiture, continuing daily, for stale filings). Providers may not accept traffic from carriers without a current filing, and may never block 911 calls."
+		},
+		{
+			"obligation": "STIR/SHAKEN caller ID authentication",
+			"rule": "47 C.F.R. § 64.6304; TRACED Act § 4; FCC 24-120 (effective Sept. 18, 2025)",
+			"detail": "Providers must implement STIR/SHAKEN on the IP portions of their networks and sign calls with an A, B, or C attestation. Third-party signing vendors are permitted, but the call must be signed with the originating provider's own SPC token and certificate, and the provider keeps full accountability for its attestation decisions."
+		},
+		{
+			"obligation": "Traceback response within 24 hours",
+			"rule": "47 C.F.R. § 64.1200(n); FCC 23-37",
+			"detail": "Providers must fully respond to traceback requests from the FCC-registered consortium (the USTelecom Industry Traceback Group) within 24 hours, counting business hours only (8:00 a.m.–5:30 p.m., Monday–Friday). Non-response escalates through Notification of Suspected Illegal Traffic, a minimum 14-day period, blocking of identified and substantially similar traffic, and — 30 days after a Final Determination Order — network-wide downstream blocking plus removal from the database."
+		},
+		{
+			"obligation": "Know your customer / know your upstream provider",
+			"rule": "47 C.F.R. § 64.1200(n)(4)–(5); FCC 23-18",
+			"detail": "Originating providers must know their customers; gateway providers must know their upstream providers; RMD filings must describe KYC compliance. Broader customer-identification and upstream-diligence programs (FCC 26-27, FCC 26-32) are proposed but not adopted as of December 3, 2026."
+		},
+		{
+			"obligation": "Mandatory blocking of do-not-originate and notified traffic",
+			"rule": "47 C.F.R. § 64.1200(o); FCC 25-15",
+			"detail": "All U.S. providers in the call path must block calls purporting to originate from numbers on reasonable do-not-originate (DNO) lists (effective Dec. 15, 2025). Analytics-based blocking on IP networks must return SIP 603 or better (effective Mar. 25, 2026)."
+		},
+		{
+			"obligation": "No substantial assistance to illegal telemarketing (FTC)",
+			"rule": "16 C.F.R. § 310.3(b)",
+			"detail": "Providing substantial assistance or support to a seller or telemarketer while knowing — or consciously avoiding knowing — that it is violating the TSR is itself a violation, with civil penalties up to $53,088 per violation. The FTC has applied this to VoIP providers repeatedly (XCast Labs, VoIP Terminator, Alcazar Networks, Stratics Networks)."
+		}
+	],
+	"stateLaws": [
+		{
+			"state": "Florida",
+			"law": "Florida Telephone Solicitation Act; Florida Telemarketing Act",
+			"citations": "Fla. Stat. §§ 501.059, 501.616, 501.605, 501.611",
+			"effective": "FTSA effective July 1, 2021; amended May 25, 2023; unchanged since (2026 revision bill SB 134 died March 13, 2026)",
+			"trigger": "Automated system for the selection AND dialing of numbers (conjunctive — narrower than Oklahoma/Maryland), or a recorded message",
+			"consent": "Prior express written consent (electronic signature permitted)",
+			"hours": "8:00 a.m.–8:00 p.m. (§ 501.616)",
+			"frequency": "No more than 3 calls per 24 hours on the same subject (§ 501.616)",
+			"remedies": "$500 per violation or actual damages, discretionary trebling for willful/knowing violations, plus attorney's fees (§ 501.059(10)–(11))",
+			"registration": "FDACS commercial telephone seller license; $1,500 annual fee; minimum $50,000 bond (§§ 501.605, 501.611)",
+			"notes": [
+				"“Telephonic sales call” includes text messages and voicemail transmissions.",
+				"For texts: honor a STOP-type reply; a 15-day cure window applies before liability attaches (2023 amendments).",
+				"Calls to Florida area codes are presumed to reach Florida residents.",
+				"Florida operates its own do-not-call list alongside the national registry."
+			],
+			"sources": [
+				"https://www.flsenate.gov/Laws/Statutes/2026/501.059",
+				"https://www.flsenate.gov/Laws/Statutes/2026/501.616"
+			]
+		},
+		{
+			"state": "Oklahoma",
+			"law": "Oklahoma Telephone Solicitation Act of 2022",
+			"citations": "15 O.S. §§ 775C.1–775C.6; registration at 15 O.S. § 775A.3",
+			"effective": "November 1, 2022",
+			"trigger": "Automated system for the selection OR dialing of numbers (disjunctive — broader than Florida) that plays a recorded message",
+			"consent": "Prior express written consent: signed writing (e-signature permitted) identifying the authorized number",
+			"hours": "8:00 a.m.–8:00 p.m.",
+			"frequency": "No more than 3 calls per 24 hours on the same subject",
+			"remedies": "Private action: $500 per violation or actual damages, trebled for willful/knowing violations, plus fees (§ 775C.6); AG enforcement via the Consumer Protection Act",
+			"registration": "AG registration: $250 initial / $100 renewal; $10,000 bond",
+			"notes": [
+				"Requires caller ID transmission and bans artificial or altered voices used to deceive.",
+				"Calls to Oklahoma area codes are presumed to reach Oklahoma residents.",
+				"Twenty-six statutory exemptions."
+			],
+			"sources": ["https://www.oscn.net/applications/oscn/Index.asp?ftdb=STOK&level=1"]
+		},
+		{
+			"state": "Maryland",
+			"law": "Stop the Spam Calls Act",
+			"citations": "Md. Code, Com. Law §§ 14-4501 to 14-4504",
+			"effective": "January 1, 2024; private right of action added April 25, 2024 (2024 ch. 214)",
+			"trigger": "Automated system for the selection OR dialing of numbers, or a recorded or synthesized message",
+			"consent": "Prior express written consent for telephone solicitations; covers calls and text messages",
+			"hours": "8:00 a.m.–8:00 p.m.",
+			"frequency": "No more than 3 solicitations per 24 hours",
+			"remedies": "Private action: $500 per violation, trebled for willful violations (secondary to the federal TCPA remedy); AG enforcement under the Maryland Consumer Protection Act ($10,000 first / $25,000 subsequent violations)",
+			"registration": "None",
+			"notes": [
+				"Bans caller ID spoofing and voice alteration.",
+				"Maryland area code → Maryland resident presumption.",
+				"2024 amendment added a polling/survey exemption.",
+				"Federal TCPA/TSR violations are also Maryland violations."
+			],
+			"sources": [
+				"https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gcl&section=14-4501&enactments=false"
+			]
+		},
+		{
+			"state": "Washington",
+			"law": "Commercial telephone solicitation act (RCW 19.158); robocall act (ESHB 1051, RCW 80.36.390–.400); CEMA (RCW 19.190)",
+			"citations": "RCW 19.158; RCW 80.36.390–.400; RCW 19.190",
+			"effective": "Robocall act July 23, 2023; CEMA amendments effective June 11, 2026 (ESHB 2274, 2026 ch. 135)",
+			"trigger": "Automatic dialing and announcing devices; “telephone solicitation” under RCW 19.158",
+			"consent": "ADAD calls require a live operator introduction before any recorded message (RCW 80.36.400)",
+			"hours": "8:00 a.m.–8:00 p.m.",
+			"frequency": "No statutory per-day cap; 30-second identification, disconnect within 10 seconds of request, one-year internal DNC",
+			"remedies": "Robocall act: $1,000-per-violation fines; private action of at least $1,000 per violation for repeated violations; RCW 19.158 PRA: actual damages + fees, or $500–$2,000 statutory damages. CEMA: unlawful marketing email/text damages cut from $500 to $100 (or actual) for suits filed on or after June 11, 2026",
+			"registration": "Commercial telephone solicitor endorsement to the master business license (~$82 per location); no bond",
+			"notes": [
+				"Spoofing ban tracks 47 U.S.C. § 227(e)(1).",
+				"“Assist in transmission” liability with a telecommunications safe harbor (RCW 80.36.400).",
+				"Federal DNC scrubbing required."
+			],
+			"sources": ["https://app.leg.wa.gov/rcw/default.aspx?cite=80.36.390&full=true"]
+		},
+		{
+			"state": "Texas",
+			"law": "Telemarketer registration (ch. 302); automatic dialing (Util. Code ch. 55); solicitation remedies (chs. 304–305); TRAIGA AI disclosure",
+			"citations": "Tex. Bus. & Com. Code chs. 302, 304, 305; Tex. Util. Code §§ 55.121–.127; Tex. Gov't Code ch. 552",
+			"effective": "SB 140 remedies effective September 1, 2025 (prospective only); TRAIGA effective January 1, 2026",
+			"trigger": "“Telephone solicitation” now includes calls, text and graphic messages, and images (SB 140, 2025 ch. 964)",
+			"consent": "ADAD rules in Util. Code ch. 55; consent-based text messaging does not require telemarketer registration (SOS guidance / AG letter opinion, 2026)",
+			"hours": "Federal window applies; no stricter general state window verified",
+			"frequency": "No state cap verified",
+			"remedies": "Ch. 305 PRA: $500 or actual damages per violation, trebled ($1,500) for knowing violations (§ 305.053); chs. 304/305 violations are DTPA violations with treble-damages exposure (§§ 304.2581, 305.054–.055); no multiple recoveries for the same conduct (§ 302.003(b))",
+			"registration": "Secretary of State registration: $200 fee (§ 302.106) + $10,000 security (§ 302.107)",
+			"notes": [
+				"TRAIGA (HB 149): clear and conspicuous disclosure when a consumer interacts with an AI system; enforceable exclusively by the AG; no private right of action."
+			],
+			"sources": [
+				"https://statutes.capitol.texas.gov/Docs/BC/htm/BC.305.htm",
+				"https://capitol.texas.gov/tlodocs/89R/billtext/pdf/SB00140F.pdf"
+			]
+		},
+		{
+			"state": "California",
+			"law": "Telephonic Sellers Act; PUC automatic dialing-announcing device rules; bot disclosure; AI Transparency Act",
+			"citations": "Cal. Bus. & Prof. Code §§ 17511–17511.12 (Art. 1.4), § 17941; Cal. Pub. Util. Code §§ 2871–2876; Penal Code §§ 632, 632.7",
+			"effective": "AB 2905 (PUC § 2874) January 1, 2025; SB 942 operative August 2, 2026 (delayed by AB 853, 2025 ch. 674); platform detection-tool duties January 1, 2027",
+			"trigger": "Telephonic sellers; prerecorded-message calls; bots used to incentivize a sale",
+			"consent": "PUC § 2873 consent for ADAD calls; § 2874: prerecorded-message calls must begin with a live natural-voice introduction (nature of the call, caller name, address, telephone number) and ask for consent",
+			"hours": "No calls between 9:00 p.m. and 8:00 a.m. (PUC § 2872)",
+			"frequency": "No state cap verified",
+			"remedies": "Telephonic Sellers Act enforcement; § 17941 bot-disclosure remedies; all-party recording consent with criminal and civil exposure (Penal Code §§ 632, 632.7)",
+			"registration": "Attorney General registration at least 10 days before doing business; $50 fee, quarterly updates, annual renewal; $100,000 bond",
+			"notes": [
+				"PUC § 2874 defines “artificial voice” to include AI-generated or significantly altered voices; § 2875 requires disclosing that such a voice is being used.",
+				"§ 17941 (operative July 1, 2019): a bot used to incentivize a sale must disclose that it is not human.",
+				"SB 942 (California AI Transparency Act) applies to large generative-AI providers — check its scope before relying on it as a caller obligation."
+			],
+			"sources": [
+				"https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=PUC&sectionNum=2874.",
+				"https://www.oag.ca.gov/consumers/general/telreg"
+			]
+		},
+		{
+			"state": "New York",
+			"law": "Automated telemarketing calls (GBL § 399-p); telemarketer registration (GBL § 399-pp)",
+			"citations": "N.Y. Gen. Bus. Law §§ 399-p, 399-pp",
+			"effective": "§ 10-b address-disclosure duty added by 2024 ch. 539 (signed November 25, 2024)",
+			"trigger": "Automated telemarketing calls; random or sequential number generation is banned outright (§ 399-p)",
+			"consent": "Mandatory disclosure at the start of automated telemarketing calls",
+			"hours": "8:00 a.m.–9:00 p.m. (§ 399-pp § 7(d))",
+			"frequency": "No per-day cap; no calls during declared states of emergency (§ 399-pp § 7(f))",
+			"remedies": "AG penalties $2,000 per call, up to $20,000 for violations within a 72-hour period; PRA: actual damages or $50 per violation (greater), trebled up to $1,000 for willful conduct; $1,000–$2,000 registration violations, concurrent district-attorney authority, criminal liability",
+			"registration": "Secretary of State: $500 per two years; $25,000 bond",
+			"notes": [
+				"30-second identity disclosure; internal DNC obligation; spoofing prohibition (§ 399-pp).",
+				"Telemarketers must disclose the client company's address on their website and in subsequent written communications (§ 10-b)."
+			],
+			"sources": [
+				"https://www.nysenate.gov/legislation/laws/GBL/399-P",
+				"https://www.nysenate.gov/legislation/laws/GBL/399-PP"
+			]
+		},
+		{
+			"state": "New Jersey",
+			"law": "Telemarketing registration and disclosure regime; Consumer Fraud Act backstop",
+			"citations": "N.J. Stat. Ann. C.56:8-119 to C.56:8-135; C.56:8-13; C.56:8-19",
+			"effective": "P.L.2023 c.58 (S921) approved May 15, 2023, effective December 1, 2023",
+			"trigger": "Unsolicited telephone solicitations; listed-number protection with a 3-month grace period for new listings",
+			"consent": "First-30-seconds disclosure: telemarketer name, the represented party's name and phone number, and the purpose — violation is a disorderly persons offense",
+			"hours": "No calls 9:00 p.m.–8:00 a.m. customer local time",
+			"frequency": "No state cap verified",
+			"remedies": "No telemarketing-specific statutory damages; CFA private action: treble actual damages + fees (C.56:8-19). Penalties $10,000 first / $20,000 subsequent (C.56:8-13), with a safe harbor for quarterly list purchases and written policies",
+			"registration": "Annual registration with the Division of Consumer Affairs (fee set by rule); state no-call list",
+			"notes": [
+				"Bans intentionally blocking or circumventing caller ID, including displaying any number or name not associated with the telemarketer or designed to misrepresent identity.",
+				"Inbound-contact exemption.",
+				"Mailing addresses of telemarketer and client required on the telemarketer's website and written communications."
+			],
+			"sources": ["https://www.njconsumeraffairs.gov/Statutes/Consumer-Fraud-Act.pdf"]
+		},
+		{
+			"state": "Indiana",
+			"law": "Live telephone solicitation rules (IC 24-4.7); automatic dialing machines (IC 24-5-14)",
+			"citations": "Ind. Code §§ 24-4.7-4-1 to -4-7; 24-5-14; registration 24-5-12-11",
+			"effective": "IC 24-4.7 last amended by P.L. 227-2015; no 2025–2026 amendments found",
+			"trigger": "ADAD: automated system that selects AND dials plus a prerecorded or synthesized voice",
+			"consent": "Live-operator, disconnect, and time restrictions for ADAD; immediate disclosure of the solicitor's true name, represented party, and employer for live solicitations",
+			"hours": "ADAD time restrictions under IC 24-5-14",
+			"frequency": "No state cap verified",
+			"remedies": "AG enforcement; deceptive-act treatment; control-person liability; misdemeanor penalties for deceptive ADAD acts",
+			"registration": "$50 telephone solicitor registration (IC 24-5-12-11); quarterly state no-call list",
+			"notes": [
+				"Bans selling or transferring listed numbers, transferring calls that violate the live-call rules, and “substantial assistance” to violators (telecom carve-out)."
+			],
+			"sources": ["https://iga.in.gov/laws/2026/ic/titles/24"]
+		},
+		{
+			"state": "Connecticut",
+			"law": "Telephone solicitation chapter rewritten by P.A. 23-98",
+			"citations": "Conn. Gen. Stat. ch. 743m (§§ 42-284, 42-288a, 42-289); CUTPA § 42-110b; private actions § 42-110g",
+			"effective": "October 1, 2023; mobile-call PEWC added by P.A. 24-75 § 2",
+			"trigger": "Automated dialing and announcing systems; “voice communication” includes artificial or prerecorded voices and voicemail drops; soundboards and over-the-top/text messaging defined",
+			"consent": "Prior express written consent (signed written agreement disclosing the means and number authorized) required for ALL solicitation — including mobile calls even when the number is off the registry",
+			"hours": "9:00 a.m.–8:00 p.m.",
+			"frequency": "10-second identity/purpose disclosure; must ask at the outset whether the consumer wants to continue, end, or be removed; call ends within 10 seconds of request",
+			"remedies": "Fines up to $20,000 per violation; federal TCPA/TSR/FCC-rule violations are per se state violations; CUTPA private actions (actual damages, punitives, fees)",
+			"registration": "None (conduct-based regulation; state list = National DNC Registry)",
+			"notes": [
+				"“Substantial assistance” ban where the assister knows or consciously avoids knowing, with telecom safe harbors (§ 42-289).",
+				"Connecticut area-code presumption.",
+				"Recording: criminal one-party consent, but civil all-party consent (§ 52-570d) with damages and fees — cured by recorded verbal notice or a 15-second beep tone."
+			],
+			"sources": ["https://www.cga.ct.gov/current/pub/chap_743m.htm"]
+		},
+		{
+			"state": "Louisiana",
+			"law": "Layered solicitation statutes — no FTSA-style private damages act",
+			"citations": "La. R.S. 45:844.11–.17; 45:810–817; 45:821–833; 45:844.31–.33; 51:1741.1–.5; LPSC General Order R-35852",
+			"effective": "Telephone Solicitation Relief Act 2001; LPSC DNC order March 2021",
+			"trigger": "ADAD use requires an LPSC permit plus a $10,000 bond; random/sequential dialing banned",
+			"consent": "Consent required for recorded messages (LPSC order)",
+			"hours": "8:00 a.m.–8:00 p.m. Monday–Saturday; NO Sunday or holiday calls (LPSC General Order R-35852)",
+			"frequency": "No per-day cap verified; 12-month call logs required",
+			"remedies": "No private damages remedy in the solicitation acts — $1,500 per violation ($3,000 where the recipient is 65+), $1,000 per unlawful call to the state, emergency-declaration bans ($1,500); the Caller ID Anti-Spoofing Act (R.S. 51:1741.1–.5) is one of the few state spoofing laws with a PRIVATE treble-damages action (plus AG penalties up to $10,000); consumers otherwise use the federal TCPA or LUTPA",
+			"registration": "Telephonic sellers: DOJ registration $150 + $50,000 bond, written contract and 3-day cancellation duties; separate LPSC DNC registration",
+			"notes": [
+				"Penalty and bond details rest substantially on a national TCPA practice guide — re-verify against the statutes before relying on exact figures."
+			],
+			"sources": ["https://www.legis.la.gov"]
+		},
+		{
+			"state": "Oregon",
+			"law": "Telephone solicitation + ADAD amendments (HB 3865)",
+			"citations": "ORS 646.561, 646.563, 646A.370–.374; remedies ORS 646.608",
+			"effective": "January 1, 2026 (2025 Or. Laws ch. 580)",
+			"trigger": "ADAD = “selects and dials” + prerecorded or synthesized voice OR text message; text messages are telephone solicitation",
+			"consent": "Unlawful to solicit with falsified identity or purpose; EBR is 18 months",
+			"hours": "8:00 a.m.–8:00 p.m. (changed from 9 a.m.–9 p.m.)",
+			"frequency": "No more than 3 separate solicitations per 24 hours absent an established business relationship; unlawful to solicit after a STOP",
+			"remedies": "Violations are unlawful practices under ORS 646.608 (AG + private remedies)",
+			"registration": "$400 initial registration fee; no bond",
+			"notes": [
+				"ADAD duties: disconnect within 10 seconds; opt-out within 10 seconds via a single DTMF digit or speech.",
+				"Spoofing ban plus caller-ID-provider liability for knowing or consciously-avoiding substantial assistance; common-carrier carve-out."
+			],
+			"sources": ["https://olis.oregonlegislature.gov/liz/2025R1/Measures/Overview/HB3865"]
+		},
+		{
+			"state": "Virginia",
+			"law": "Telemarketing statutes as amended by SB 1339",
+			"citations": "Va. Code §§ 59.1-510 to 59.1-517",
+			"effective": "January 1, 2026 (2025 Va. Acts ch. 626)",
+			"trigger": "“Telephone solicitation” now includes text messages to Virginia-area-code or Virginia-resident wireless phones, and false/misleading caller-ID conduct",
+			"consent": "Must transmit solicitor ID and an opt-out-capable number; reply STOP/UNSUBSCRIBE satisfies opt-out for texts (§ 59.1-513); prompt name disclosure (§ 59.1-512)",
+			"hours": "8:00 a.m.–9:00 p.m. (§ 59.1-511)",
+			"frequency": "Internal DNC requests must be honored for at least 10 YEARS (§ 59.1-514)",
+			"remedies": "PRA: $500 (first violation), $1,000 (second), $5,000 (subsequent), up to $5,000 for willful violations, plus fees (§ 59.1-515); AG/commonwealth's-attorney civil penalties up to $5,000 willful (§ 59.1-517)",
+			"registration": "None",
+			"notes": [
+				"“Responsible person” liability reaches both the solicitor and the seller, with a presumption (§ 59.1-514.1)."
+			],
+			"sources": ["https://law.lis.virginia.gov/vacodepopularnames/telemarketing/"]
+		},
+		{
+			"state": "Tennessee",
+			"law": "Robocall recordkeeping and volume cap (HB 2408); ELVIS Act",
+			"citations": "T.C.A. § 65-4-411 (Public Chapter 1029); ELVIS Act: T.C.A. § 47-25-1105 (Public Chapter 588, 2024)",
+			"effective": "Recordkeeping/cap effective July 1, 2026; TRA filings begin October 1, 2026; ELVIS Act effective July 1, 2024",
+			"trigger": "ATDS artificial/prerecorded-voice solicitations to Tennessee residential subscribers",
+			"consent": "Federal standards apply; ELVIS Act adds “voice” (actual or simulated) to the right of publicity — unauthorized AI voice replicas are actionable",
+			"hours": "Federal window applies",
+			"frequency": "CAP: no more than 10,000 such solicitations per month; monthly records required; callers making ≥500/month must file with the TRA at least every 6 months and on demand",
+			"remedies": "Violations are unfair/deceptive practices under the Tennessee Consumer Protection Act with a MANDATORY civil penalty of at least $1,000 per violation",
+			"registration": "$500/year DNC-registry access registration; no bond",
+			"notes": [
+				"The ELVIS Act reaches voice cloning of real people — relevant to any AI agent that imitates a real or celebrity voice."
+			],
+			"sources": [
+				"https://publications.tnsosfiles.com/acts/114/pub/pc1029.pdf",
+				"https://publications.tnsosfiles.com/acts/113/pub/pc0588.pdf"
+			]
+		},
+		{
+			"state": "Pennsylvania",
+			"law": "Telemarketer Registration Act rewritten by Act 47 of 2026 (SB 992)",
+			"citations": "Act 47 of 2026, P.L. 532 (PNA 1649); 18 Pa.C.S. §§ 5703–5725 (recording)",
+			"effective": "October 18, 2026",
+			"trigger": "“Telephone solicitation” covers calls, voicemails, RINGLESS voicemails, and text messages to residential, BUSINESS, and wireless subscribers",
+			"consent": "Prior express written consent required for robocalls (ATDS + prerecorded/artificial voice) to residential, business, or wireless lines (new § 5(a)(11))",
+			"hours": "9:00 a.m.–7:00 p.m.; NO Sunday calls",
+			"frequency": "EBR shortened to 12 months",
+			"remedies": "Federal-style opt-out keywords (stop/quit/end/revoke/opt out/cancel/unsubscribe) with an error-based safe harbor; bans deceptive consent-gathering and “synthetic or computer-generated messaging to defraud, deceive or mislead”",
+			"registration": "TRA registration (fee unverified); no bond requirement appears in the Act 47 text",
+			"notes": [
+				"Pennsylvania is an all-party recording-consent state (18 Pa.C.S. §§ 5703–5725)."
+			],
+			"sources": ["https://www.palegis.us/legislation/bills/text/HTM/2025/0/SB0992/PN1649"]
+		},
+		{
+			"state": "Utah",
+			"law": "AI consumer-disclosure chapter (SB 226, replacing the old AI Policy Act disclosure duty)",
+			"citations": "Utah Code §§ 13-77-101 to -106; CSPAct § 13-11-4(1); sunset § 63I-2-213",
+			"effective": "May 7, 2025 (2025 ch. 465); AI Policy Act sunset moved to July 1, 2027; HB 286 (2026 AI Transparency Act) failed March 6, 2026",
+			"trigger": "A supplier using generative AI in a consumer transaction",
+			"consent": "n/a — disclosure regime",
+			"hours": "n/a",
+			"frequency": "n/a",
+			"remedies": "Violations are deceptive acts under the Consumer Sales Practices Act; fines up to $2,500 per violation ($5,000 for order violations). Generative-AI use is not a defense to consumer-protection liability (§ 13-77-102)",
+			"registration": "None",
+			"notes": [
+				"Must disclose AI-not-human when the consumer clearly and unambiguously asks (§ 13-77-103(1)).",
+				"Regulated-occupation individuals must prominently disclose generative AI at the start of high-risk interactions (§ 13-77-103(2)).",
+				"Safe harbor where the AI clearly and conspicuously discloses at the outset AND throughout (§ 13-77-104).",
+				"Provision-level detail rests on the enrolled SB 226 text plus a secondary compilation — pull the chapter text before relying on pin cites."
+			],
+			"sources": ["https://le.utah.gov/Session/2025/bills/enrolled/SB0226.pdf"]
+		},
+		{
+			"state": "Minnesota",
+			"law": "ADAD statute; election deepfake ban",
+			"citations": "Minn. Stat. §§ 325E.26–.31 (ADAD); § 609.771 (deepfakes); private actions via § 8.31",
+			"effective": "ADAD long-standing; deepfake ban 2023 ch. 58, amended 2024 ch. 112",
+			"trigger": "ADAD statute expressly covers prerecorded OR SYNTHESIZED voice",
+			"consent": "Consent or live operator required before a recorded/synthesized message",
+			"hours": "9:00 a.m.–9:00 p.m.",
+			"frequency": "Disconnect within 10 seconds of request",
+			"remedies": "AG penalties up to $50,000; private action via Minn. Stat. § 8.31. Deepfake electioneering audio within 90 days of a convention or after absentee voting begins is criminal (up to 5 years for repeat offenses), with candidate forfeiture and injunctive relief (8th Cir. affirmed the law Feb. 9, 2026, Kohls v. Ellison, No. 25-1300)",
+			"registration": "None verified",
+			"notes": [
+				"Minnesota's synthesized-voice ADAD coverage is the clearest statutory hook for AI-voice regulation at the state level."
+			],
+			"sources": ["https://www.revisor.mn.gov/statutes/cite/609.771"]
+		}
+	],
+	"recordingConsent": {
+		"federal": "One-party consent (18 U.S.C. § 2511; civil action under § 2520).",
+		"allParty": [
+			"California — Penal Code §§ 632, 632.7 (cellular calls); CPUC General Order 107-B beep-tone rule",
+			"Florida — §§ 934.03, 934.10",
+			"Illinois — 720 ILCS 5/14-2 (generally)",
+			"Maryland — Cts. & Jud. Proc. §§ 10-402, 10-410",
+			"Massachusetts — c. 272 § 99",
+			"Montana — § 45-8-213",
+			"Nevada — telephone calls per Lane v. Allstate",
+			"New Hampshire — RSA 570-A:2",
+			"Pennsylvania — 18 Pa.C.S. §§ 5703–5725",
+			"Washington — RCW 9.73.030 (generally)"
+		],
+		"mixed": [
+			"Connecticut — criminal one-party (§ 53a-189) but civil all-party (§ 52-570d) with damages and fees; cured by recorded verbal notice or a 15-second beep tone",
+			"Michigan — § 750.539c; Sullivan v. Gray participant-recording doctrine",
+			"Oregon — telephone calls one-party (§ 165.540); in-person conversations all-party",
+			"Delaware — arguably all-party (11 Del. C. § 1335)"
+		],
+		"note": "All other states and the District of Columbia are one-party consent for telephone calls. For interstate calls, follow the stricter state's rule. Survey source: Justia 50-state survey (rev. Sept. 2024), cross-checked against codes."
+	},
+	"recentChanges": [
+		{
+			"date": "2025-01-01",
+			"state": "California",
+			"change": "Prerecorded-call disclosure regime effective; “artificial voice” defined to include AI-generated or significantly altered voices",
+			"authority": "AB 2905, Pub. Util. Code § 2874"
+		},
+		{
+			"date": "2025-05-07",
+			"state": "Utah",
+			"change": "Old AI Policy Act disclosure duty repealed; new AI consumer-disclosure chapter enacted",
+			"authority": "SB 226, 2025 ch. 465, Utah Code §§ 13-77-101 to -106"
+		},
+		{
+			"date": "2025-09-01",
+			"state": "Texas",
+			"change": "Texts and images added to “telephone solicitation”; DTPA-hooked private remedies with treble exposure; prospective only",
+			"authority": "SB 140, 2025 ch. 964"
+		},
+		{
+			"date": "2025-10-13",
+			"state": "California",
+			"change": "SB 942 (AI Transparency Act) operative date moved to August 2, 2026",
+			"authority": "AB 853, 2025 ch. 674"
+		},
+		{
+			"date": "2026-01-01",
+			"state": "Oregon",
+			"change": "Texts covered; ADAD includes synthesized voice; hours moved to 8 a.m.–8 p.m.; 3-per-24-hours cap; spoofing and caller-ID-provider liability",
+			"authority": "HB 3865, 2025 Or. Laws ch. 580"
+		},
+		{
+			"date": "2026-01-01",
+			"state": "Virginia",
+			"change": "Texts and spoofing conduct added; responsible-person liability (solicitor and seller); STOP honored at least 10 years; tiered private damages",
+			"authority": "SB 1339, 2025 Va. Acts ch. 626"
+		},
+		{
+			"date": "2026-01-01",
+			"state": "Texas",
+			"change": "TRAIGA AI-interaction disclosure effective; AG-exclusive enforcement, no private right",
+			"authority": "HB 149, Gov't Code ch. 552"
+		},
+		{
+			"date": "2026-06-11",
+			"state": "Washington",
+			"change": "CEMA recipient damages for unlawful marketing email/text cut from $500 to $100 for suits filed on or after this date",
+			"authority": "ESHB 2274, 2026 ch. 135"
+		},
+		{
+			"date": "2026-07-01",
+			"state": "Tennessee",
+			"change": "Robocall recordkeeping; TRA filings from Oct. 1, 2026 for callers ≥500/month; 10,000-per-month cap; mandatory ≥$1,000 penalties",
+			"authority": "HB 2408, Public Chapter 1029, T.C.A. § 65-4-411"
+		},
+		{
+			"date": "2026-10-18",
+			"state": "Pennsylvania",
+			"change": "TRA rewrite: ringless voicemail and texts covered, business lines included, 9 a.m.–7 p.m. with no Sundays, PEWC for robocalls, synthetic-message fraud ban, EBR shortened to 12 months",
+			"authority": "SB 992, Act 47 of 2026, P.L. 532"
+		}
+	]
+}

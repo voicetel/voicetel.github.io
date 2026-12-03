@@ -1,0 +1,154 @@
+---
+layout: layouts/article.njk
+title: "AI calling liability and enforcement"
+description: "Who pays when an AI calling program goes wrong — TCPA private damages math, FCC and FTC penalty tables, real 2024–2026 enforcement actions, vicarious liability, and the shared responsibility between callers and carriers."
+---
+
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/ai-agents/">AI agents</a> / Liability</p>
+<h1>Liability, penalties, and enforcement.</h1>
+<p class="lede">Automated-calling liability accrues per call, stacks across federal and state regimes, and — since 2024 — reaches the carriers that transmit traffic, not just the callers that originate it. This page quantifies the exposure, shows what regulators actually did in 2024–2026, and separates what you owe from what your carrier owes.</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="/support/ai-agents/checklist/">Next: readiness checklist</a>
+	<a class="btn btn-secondary" href="/support/ai-agents/state-laws/">Previous: state laws</a>
+</p>
+
+<aside class="caveat-block" aria-labelledby="liability-caveat-heading">
+	<h3 id="liability-caveat-heading">Educational reference, not legal advice</h3>
+	<p>Verified against primary sources as of {{ aiCallingCompliance.verifiedAsOfDisplay }}. {{ aiCallingCompliance.sourceNote }}</p>
+</aside>
+
+<section class="section-block">
+	<h2>Who is on the hook</h2>
+	<ul>
+		<li><strong>The caller.</strong> The person or entity on whose behalf the AI agent dials is the primary defendant in every regime on this page.</li>
+		<li><strong>The seller, through agency law.</strong> When a vendor runs the campaign, the seller can be vicariously liable under traditional agency principles — actual authority, apparent authority, or ratification (the framework the FCC articulated in its 2013 DISH Network ruling and courts still apply). Hiring a "compliant" dialer vendor does not transfer your liability.</li>
+		<li><strong>The telemarketer and the platform.</strong> TSR "assisting and facilitating" liability (16 C.F.R. § 310.3(b)) reaches anyone who provides substantial assistance while knowing — or consciously avoiding knowing — that the campaign violates the rule.</li>
+		<li><strong>The carrier.</strong> Transmission-layer duties — mitigation filings, authentication, traceback, blocking — carry their own forfeiture regime, covered below.</li>
+	</ul>
+	<p>One structural note since June 2025: in <em>McLaughlin Chiropractic v. McKesson</em>, the Supreme Court held that district courts are <strong>not bound</strong> by FCC interpretive rulings in private TCPA suits. FCC safe harbors remain persuasive and the FCC still enforces them — but a defense that rests purely on "the FCC said this was fine" is weaker than it was, which raises the value of rule-text compliance and contemporaneous evidence.</p>
+</section>
+
+<section class="section-block">
+	<h2>The damages math</h2>
+	<p>TCPA statutory damages are <strong>{{ aiCallingCompliance.federalRules.damages.perViolationDisplay }} per violating call</strong> — or actual monetary loss, whichever is greater — trebled to <strong>{{ aiCallingCompliance.federalRules.damages.willfulTrebleDisplay }}</strong> for willful or knowing violations. Every call is a separate violation, and class actions aggregate them:</p>
+	<div class="table-container">
+		<table class="data-table">
+			<thead>
+				<tr>
+					<th scope="col">Violating calls</th>
+					<th scope="col">Base exposure ({{ aiCallingCompliance.federalRules.damages.perViolationDisplay }}/call)</th>
+					<th scope="col">Willful/knowing exposure ({{ aiCallingCompliance.federalRules.damages.willfulTrebleDisplay }}/call)</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr><td>1,000</td><td>$500,000</td><td>$1,500,000</td></tr>
+				<tr><td>10,000</td><td>$5,000,000</td><td>$15,000,000</td></tr>
+				<tr><td>100,000</td><td>$50,000,000</td><td>$150,000,000</td></tr>
+			</tbody>
+		</table>
+	</div>
+	<p>Illustrative, before defenses, fees, or judicial discretion — but it is the correct order of magnitude, and it is why one consent bug at AI-calling volume is an existential event. State mini-TCPAs stack on top: Florida, Oklahoma, Maryland, and Texas each add $500-per-call private actions (several with trebling), Virginia tiers its damages up to $5,000 per violation, and Tennessee imposes mandatory civil penalties of at least $1,000 per violation. The same 10,000 calls into two mini-TCPA states can carry two independent statutory damage claims plus the federal one.</p>
+</section>
+
+<section class="section-block">
+	<h2>Government penalties</h2>
+	<div class="table-container">
+		<table class="data-table">
+			<thead>
+				<tr>
+					<th scope="col">Authority</th>
+					<th scope="col">Citation</th>
+					<th scope="col">Exposure</th>
+				</tr>
+			</thead>
+			<tbody>
+				{%- for p in aiCallingCompliance.penalties %}
+				<tr>
+					<td>{{ p.authority }}</td>
+					<td>{{ p.citation }}</td>
+					<td>{{ p.amount }}</td>
+				</tr>
+				{%- endfor %}
+			</tbody>
+		</table>
+	</div>
+	<p>The 2025 inflation-adjusted figures remain operative because the FCC cancelled its 2026 adjustment and the FTC made none — do not assume annual escalation when modeling exposure.</p>
+</section>
+
+<section class="section-block">
+	<h2>What enforcement actually looked like, 2024–2026</h2>
+	<ul>
+		{%- for e in aiCallingCompliance.enforcementExamples %}
+		<li><strong>{{ e.matter }}</strong> — {{ e.action }}</li>
+		{%- endfor %}
+	</ul>
+	<p>The pattern across these matters: AI-generated voice drew the first eight-figure proposals; carriers that transmit suspicious traffic now face forfeitures and removal in their own right; and private class actions keep settling in the millions on prerecorded/artificial-voice theories that a synthetic-voice agent satisfies by definition.</p>
+</section>
+
+<section class="section-block">
+	<h2>Shared responsibility: what your carrier owes</h2>
+	<p>You cannot consent your way out of the transmission layer, and your carrier cannot scrub your lists. The split matters when a campaign goes wrong — and when choosing where to run traffic. These are the obligations federal law places on voice service providers:</p>
+	<div class="table-container">
+		<table class="data-table">
+			<thead>
+				<tr>
+					<th scope="col">Obligation</th>
+					<th scope="col">Rule</th>
+					<th scope="col">What it requires</th>
+				</tr>
+			</thead>
+			<tbody>
+				{%- for o in aiCallingCompliance.carrierObligations %}
+				<tr>
+					<td>{{ o.obligation }}</td>
+					<td>{{ o.rule }}</td>
+					<td>{{ o.detail }}</td>
+				</tr>
+				{%- endfor %}
+			</tbody>
+		</table>
+	</div>
+	<p>The enforcement chain behind these duties is mechanical: a traceback or complaint produces a Notification of Suspected Illegal Traffic, a minimum 14-day response period, blocking of the identified and substantially similar traffic, and — after a Final Determination Order — network-wide downstream blocking 30 days later. For a customer, that chain looks like: your numbers stop completing, everywhere, quickly.</p>
+</section>
+
+<section class="section-block">
+	<h2>Attestation is not consent</h2>
+	<p>STIR/SHAKEN attestation authenticates <em>who placed the call</em>, not <em>whether the call is lawful</em>. The FCC has said explicitly that consumers mistakenly believe A-level attestation assures a call is lawful. The levels:</p>
+	<div class="table-container">
+		<table class="data-table">
+			<thead>
+				<tr>
+					<th scope="col">Attestation level</th>
+					<th scope="col">What it means</th>
+				</tr>
+			</thead>
+			<tbody>
+				{%- for a in aiCallingCompliance.attestationLevels %}
+				<tr>
+					<td>{{ a.level }}</td>
+					<td>{{ a.meaning }}</td>
+				</tr>
+				{%- endfor %}
+			</tbody>
+		</table>
+	</div>
+	<p>Two consequences for your program: an A-attested campaign with bad consent is still a TCPA case waiting to happen; and you only earn A-level attestation by using numbers your account is authorized to use — which is why caller ID rotation destroys both deliverability and your strongest authentication signal at once.</p>
+</section>
+
+<section class="section-block">
+	<h2>What this means operationally</h2>
+	<ul>
+		<li>Evidence beats interpretation: retain consent, scrub, revocation, and per-call records for {{ aiCallingCompliance.federalRules.tsrRecordkeepingYears }} years minimum.</li>
+		<li>Respond to VoiceTel and carrier notices fast — the traceback clock upstream is {{ aiCallingCompliance.federalRules.tracebackHours }} hours, and non-response escalates to blocking and database removal.</li>
+		<li>Suspend first, argue later: a paused campaign costs throughput; a defended one costs the numbers in the tables above. VoiceTel's <a href="/support/voice/compliance/">voice compliance policy</a> covers suspension, termination, and fine pass-through for violating traffic.</li>
+	</ul>
+</section>
+
+<aside class="cta-block" aria-labelledby="liability-cta-heading">
+	<h2 id="liability-cta-heading">Next: the readiness checklist</h2>
+	<p>Everything in this flow collapses into a single pre-launch checklist — classification, consent, hygiene, agent configuration, operations, state mapping, records, and monitoring. Run it before the first campaign and after every material change.</p>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/support/ai-agents/checklist/">Readiness checklist</a>
+		<a class="btn btn-secondary" href="/support/ai-agents/">Flow overview</a>
+	</p>
+</aside>

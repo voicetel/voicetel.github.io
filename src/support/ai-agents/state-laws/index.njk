@@ -1,0 +1,130 @@
+---
+layout: layouts/article.njk
+title: "State automated calling and AI-voice laws"
+description: "State mini-TCPAs and automated calling laws that tighten federal rules — Florida, Oklahoma, Maryland, Texas, California, New York, and more — with consent standards, calling windows, frequency caps, registration, private damages, and a verified 2025–2026 changelog."
+---
+
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/ai-agents/">AI agents</a> / State laws</p>
+<h1>State laws that tighten the federal rules.</h1>
+<p class="lede">The TCPA expressly does not preempt stricter state law (47 U.S.C. § 227(f)). Where a state mini-TCPA is tougher — and in 2025–2026 many got tougher — the state rule governs your campaign to that state's residents. This page covers the states with material differences for automated and AI-voice calling, verified against primary sources.</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="/support/ai-agents/liability-enforcement/">Next: liability</a>
+	<a class="btn btn-secondary" href="/support/ai-agents/inbound-flow/">Previous: inbound flow</a>
+</p>
+
+<aside class="caveat-block" aria-labelledby="states-caveat-heading">
+	<h3 id="states-caveat-heading">Educational reference, not legal advice — and not a 50-state opinion</h3>
+	<p>{{ aiCallingCompliance.sourceNote }} This page covers the states whose rules most often change the design of an automated calling program; it is not a complete survey. Every state's general consumer-protection statute still reaches deceptive calling. Where an entry below relies on secondary verification, the entry says so.</p>
+</aside>
+
+<section class="section-block">
+	<h2>How to use this page</h2>
+	<ul>
+		<li><strong>Determine where the called party is.</strong> Several states presume that a call to their area codes reaches their residents (Florida, Oklahoma, Maryland, Connecticut) — you cannot escape a mini-TCPA by dialing from elsewhere.</li>
+		<li><strong>Apply the strictest applicable rule.</strong> Segment campaigns by destination state, or hold the whole campaign to the strictest window, cap, and consent standard in your footprint.</li>
+		<li><strong>Registration is about where you do business, not just where you call.</strong> Telemarketer registration and bonding (California, Florida, New York, Texas, and others) attach before you solicit that state's residents at all.</li>
+		<li><strong>Watch the triggers.</strong> State autodialer definitions vary: Florida requires an automated system for selection <em>and</em> dialing; Oklahoma and Maryland use the broader <em>or</em>; Oregon and Minnesota expressly include synthesized voice; Pennsylvania now covers ringless voicemail and business lines.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>Quick reference</h2>
+	<div class="table-container">
+		<table class="data-table">
+			<thead>
+				<tr>
+					<th scope="col">State</th>
+					<th scope="col">Calling hours</th>
+					<th scope="col">Frequency limits</th>
+					<th scope="col">Registration / bonding</th>
+				</tr>
+			</thead>
+			<tbody>
+				{%- for s in aiCallingCompliance.stateLaws %}
+				<tr>
+					<td>{{ s.state }}</td>
+					<td>{{ s.hours }}</td>
+					<td>{{ s.frequency }}</td>
+					<td>{{ s.registration }}</td>
+				</tr>
+				{%- endfor %}
+			</tbody>
+		</table>
+	</div>
+</section>
+
+<section class="section-block">
+	<h2>What changed in 2025–2026</h2>
+	<p>The state landscape moved faster in these two years than in the previous five. If your compliance program predates 2025, re-check it against this changelog:</p>
+	<div class="table-container">
+		<table class="data-table">
+			<thead>
+				<tr>
+					<th scope="col">Date</th>
+					<th scope="col">State</th>
+					<th scope="col">Change</th>
+					<th scope="col">Authority</th>
+				</tr>
+			</thead>
+			<tbody>
+				{%- for c in aiCallingCompliance.recentChanges %}
+				<tr>
+					<td>{{ c.date }}</td>
+					<td>{{ c.state }}</td>
+					<td>{{ c.change }}</td>
+					<td>{{ c.authority }}</td>
+				</tr>
+				{%- endfor %}
+			</tbody>
+		</table>
+	</div>
+	<p>Bills that <strong>did not</strong> pass matter too: Florida's SB 134 died in March 2026 (the FTSA stands as amended in 2023), a West Virginia mini-TCPA died in March 2026, a Missouri business-line extension was not enacted, and Utah's frontier-model AI Transparency Act failed in March 2026. Pending: New York S6853 (emergency telemarketing ban) and New Jersey S1030 (caller-ID manipulation).</p>
+</section>
+
+<section class="section-block">
+	<h2>State detail</h2>
+	<p>Each entry below lists the operative statute, the current effective posture, the consent trigger, remedies, and registration — with the primary sources used for verification.</p>
+</section>
+
+{%- for s in aiCallingCompliance.stateLaws %}
+<section class="section-block">
+	<h2>{{ s.state }}</h2>
+	<p><strong>{{ s.law }}</strong><br>
+	{{ s.citations }}</p>
+	<div class="table-container">
+		<table class="data-table">
+			<tbody>
+				<tr><th scope="row">Effective posture</th><td>{{ s.effective }}</td></tr>
+				<tr><th scope="row">Trigger</th><td>{{ s.trigger }}</td></tr>
+				<tr><th scope="row">Consent standard</th><td>{{ s.consent }}</td></tr>
+				<tr><th scope="row">Calling hours</th><td>{{ s.hours }}</td></tr>
+				<tr><th scope="row">Frequency limits</th><td>{{ s.frequency }}</td></tr>
+				<tr><th scope="row">Remedies</th><td>{{ s.remedies }}</td></tr>
+				<tr><th scope="row">Registration / bonding</th><td>{{ s.registration }}</td></tr>
+			</tbody>
+		</table>
+	</div>
+	{%- if s.notes.length %}
+	<ul>
+		{%- for n in s.notes %}
+		<li>{{ n }}</li>
+		{%- endfor %}
+	</ul>
+	{%- endif %}
+	<p class="eyebrow">Sources verified {{ aiCallingCompliance.verifiedAsOfDisplay }}: {% for src in s.sources %}<a href="{{ src }}" rel="external">{{ src }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+</section>
+{%- endfor %}
+
+<section class="section-block">
+	<h2>Recording consent, state by state</h2>
+	<p>If your inbound or outbound agents record or transcribe calls, the all-party-consent map on the <a href="/support/ai-agents/inbound-flow/">inbound flow page</a> is part of your state-law analysis — ten states require all-party consent for telephone calls and several more run mixed regimes with civil exposure.</p>
+</section>
+
+<aside class="cta-block" aria-labelledby="states-cta-heading">
+	<h2 id="states-cta-heading">Next: liability and enforcement</h2>
+	<p>State private rights of action are why the exposure math on the next page starts at $500 per call in several jurisdictions at once. The liability page covers damages, penalties, real enforcement actions, and what carriers owe alongside you.</p>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/support/ai-agents/liability-enforcement/">Liability and enforcement</a>
+		<a class="btn btn-secondary" href="/support/ai-agents/checklist/">Readiness checklist</a>
+	</p>
+</aside>

@@ -1,0 +1,108 @@
+---
+layout: layouts/article.njk
+title: "Inbound AI agent calling flow"
+description: "Running an inbound AI voice agent lawfully — what changes when the customer calls you, call-recording consent by state, bot-disclosure laws, upsell limits, impersonation rules, and callback consent."
+---
+
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/ai-agents/">AI agents</a> / Inbound flow</p>
+<h1>Inbound AI agent flow.</h1>
+<p class="lede">When the customer calls you, the outbound telemarketing machinery — written consent, DNC scrubbing, calling windows — mostly falls away. What replaces it is shorter but not empty: recording consent, bot disclosure, upsell limits, and the rules that switch back on the moment your agent offers to call someone back.</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="/support/ai-agents/state-laws/">Next: state laws</a>
+	<a class="btn btn-secondary" href="/support/ai-agents/outbound-flow/">Previous: outbound flow</a>
+</p>
+
+<aside class="caveat-block" aria-labelledby="inbound-caveat-heading">
+	<h3 id="inbound-caveat-heading">Educational reference, not legal advice</h3>
+	<p>Verified against primary sources as of {{ aiCallingCompliance.verifiedAsOfDisplay }}. {{ aiCallingCompliance.sourceNote }}</p>
+</aside>
+
+<section class="section-block">
+	<h2>What changes when the customer calls you</h2>
+	<ul>
+		<li><strong>No consent precondition.</strong> An inbound call is not a telephone solicitation — the caller consented by dialing you.</li>
+		<li><strong>No calling-window or DNC obligations</strong> for purely inbound answering.</li>
+		<li><strong>TSR treatment.</strong> Inbound calls are generally exempt from the TSR — but not from its abusive-practice rules or its upselling provisions, and since December 2024 inbound <strong>technical support services</strong> are covered by the TSR outright (16 C.F.R. § 310.2(gg), added at 89 FR 99075). A support bot that handles tech-support offers sits inside FTC jurisdiction the way an outbound telemarketer does.</li>
+		<li><strong>Deception rules still apply.</strong> The agent may not misrepresent what it is, who it works for, or what it can do — the FTC Impersonation Rule (16 C.F.R. Part 461) reaches AI-generated impersonation of government agencies and businesses directly.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>Recording the call</h2>
+	<p>{{ aiCallingCompliance.recordingConsent.federal }} A growing list of states, however, require <strong>all-party consent</strong> — every participant must agree to the recording:</p>
+	<ul>
+		{%- for s in aiCallingCompliance.recordingConsent.allParty %}
+		<li>{{ s }}</li>
+		{%- endfor %}
+	</ul>
+	<p>Several states run mixed or contested regimes:</p>
+	<ul>
+		{%- for s in aiCallingCompliance.recordingConsent.mixed %}
+		<li>{{ s }}</li>
+		{%- endfor %}
+	</ul>
+	<p>{{ aiCallingCompliance.recordingConsent.note }}</p>
+	<p>Implementation for an AI agent that records or transcribes:</p>
+	<ul>
+		<li>Play an unambiguous recording disclosure at the top of every call ("this call is recorded") — in Connecticut the civil exposure is cured by recorded verbal notice or a beep tone, and disclosure-first is the cheapest nationwide posture.</li>
+		<li>If the caller objects to recording, route to a non-recorded path or end the call per your policy — and log the objection.</li>
+		<li>Treat transcripts like recordings: they capture the same conversation content, and the conservative reading of all-party statutes covers them.</li>
+		<li>Store recordings and transcripts under the retention schedule from the <a href="/support/ai-agents/outbound-flow/">outbound flow</a>, subject to privacy law.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>Disclosing the bot</h2>
+	<p>No general federal statute requires an inbound agent to announce that it is an AI — but state law increasingly does, in defined situations:</p>
+	<ul>
+		<li><strong>California</strong> — the bot-disclosure statute (B&amp;P Code § 17941): a bot used to incentivize a sale must disclose that it is not human. Separately, California's prerecorded-message rules (Pub. Util. Code §§ 2874–2875) define "artificial voice" to include AI-generated voices and require disclosure that one is being used.</li>
+		<li><strong>Texas</strong> — TRAIGA (Gov't Code ch. 552, effective January 1, 2026): clear and conspicuous disclosure when a consumer interacts with an AI system; enforced exclusively by the Attorney General.</li>
+		<li><strong>Utah</strong> — the AI consumer-disclosure chapter (Utah Code §§ 13-77-101 to -106): disclose that the interaction is AI and not human when the consumer clearly asks; prominent up-front disclosure for "high-risk interactions" in regulated occupations; a safe harbor for clear disclosure at the outset and throughout.</li>
+	</ul>
+	<p>The portable pattern that satisfies all three and reads well everywhere: the agent identifies the business, says it is an AI assistant, and offers a path to a human. It must never claim to be a person, a government agency, or another company.</p>
+</section>
+
+<section class="section-block">
+	<h2>Voice identity</h2>
+	<p>Do not let an inbound agent speak in a cloned or imitated real person's voice without documented authorization — Tennessee's ELVIS Act (T.C.A. § 47-25-1105) adds voice, actual or simulated, to the right of publicity, with injunctive and damages remedies. Synthetic-but-generic voices are fine; synthetic-and-somebody's is a separate legal problem.</p>
+</section>
+
+<section class="section-block">
+	<h2>Upselling on an inbound call</h2>
+	<p>The moment the agent pitches, the pitch is telemarketing:</p>
+	<ul>
+		<li>TSR upselling rules apply to inbound calls — required disclosures before the customer pays for the upsold offer, and no abusive conduct.</li>
+		<li>An offer delivered with an artificial voice to a wireless number needs its own consent analysis under the <a href="/support/ai-agents/consent/">consent matrix</a> — inbound contact alone is prior express consent for related informational follow-ups, not written consent for marketing.</li>
+		<li>Inbound tech-support services are fully TSR-covered since December 2024 — upsells layered onto support calls draw the whole rule set.</li>
+		<li>Keep the agent's scope tight in its instructions: an assistant told to "helpfully mention promotions" will generate solicitation content you have not consent-mapped.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>Callbacks and follow-ups</h2>
+	<p>An inbound contact creates a consent basis for a <strong>related</strong> callback: the caller voluntarily supplied their number in the context of the conversation, which is prior express consent for calls within that scope (the callback about the order they called about). It is not consent for anything else:</p>
+	<ul>
+		<li>A callback the agent promises ("we'll call you when the part ships") is inside scope — run it through the <a href="/support/ai-agents/outbound-flow/">outbound flow</a> anyway, because once your system dials out, the outbound machinery applies: identification, opt-out, windows, suppression checks.</li>
+		<li>A marketing callback to someone who called about support is outside scope and needs written consent on its own terms.</li>
+		<li>Log the inbound interaction that produced the consent, and store it with the callback record — that link is the evidence.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>Escalation to a human</h2>
+	<p>Federal law does not mandate a human escape hatch on inbound calls, but the surrounding regimes push toward one: Utah's disclosure safe harbor assumes an agent that answers when asked if it is AI; deception claims gather weight when a consumer is trapped in a loop with no way to reach a person; and several state regimes for solicitation calls require ending or transferring within seconds of a request. Build the escalation path, make it reachable by speech and keypress, and log every escalation and every refused one.</p>
+</section>
+
+<section class="section-block">
+	<h2>Wiring on VoiceTel</h2>
+	<p>An inbound AI agent on VoiceTel is call control plus an assistant: VoiceML handles the call, media, speech-to-text, and text-to-speech; your assistant handles reasoning, tools (suppression writes, escalation, callback scheduling), and knowledge. See the <a href="/voiceml/conversationrelay/">ConversationRelay guide</a>, the <a href="/docs/voiceml/">VoiceML docs</a>, and the <a href="/ai-agents/">AI Agents product pages</a> for the API surface. The compliance hooks — disclosure turns, opt-out tools, recording notices, escalation — are instructions and tool definitions in your assistant configuration, which makes them part of the archived campaign record.</p>
+</section>
+
+<aside class="cta-block" aria-labelledby="inbound-cta-heading">
+	<h2 id="inbound-cta-heading">Next: state laws</h2>
+	<p>Federal rules are the floor. The next page maps the states that raise it — mini-TCPAs with private damages, stricter windows and caps, registration and bonding, and the new AI-disclosure statutes — with a verified 2025–2026 changelog.</p>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/support/ai-agents/state-laws/">State laws</a>
+		<a class="btn btn-secondary" href="/support/ai-agents/checklist/">Readiness checklist</a>
+	</p>
+</aside>

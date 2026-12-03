@@ -1,0 +1,122 @@
+---
+layout: layouts/article.njk
+title: "AI calling law basics"
+description: "The federal and state authorities that govern AI voice agents on U.S. phone calls — TCPA, TSR, TRACED Act, Truth in Caller ID, Regulation F — and the court decisions that shape them."
+---
+
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/ai-agents/">AI agents</a> / Law basics</p>
+<h1>The laws that govern AI calling bots.</h1>
+<p class="lede">No statute says "AI agent." The rules attach to what the agent <em>does</em>: it dials automatically, and it speaks with a synthetic voice. Those two behaviors trigger two independent federal regimes — and a stack of state laws on top.</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="/support/ai-agents/consent/">Next: consent</a>
+	<a class="btn btn-secondary" href="/support/ai-agents/">Flow overview</a>
+</p>
+
+<aside class="caveat-block" aria-labelledby="law-caveat-heading">
+	<h3 id="law-caveat-heading">Educational reference, not legal advice</h3>
+	<p>Verified against primary sources as of {{ aiCallingCompliance.verifiedAsOfDisplay }}. {{ aiCallingCompliance.sourceNote }}</p>
+</aside>
+
+<section class="section-block">
+	<h2>Two independent federal triggers</h2>
+	<p>The core federal statute — the Telephone Consumer Protection Act, 47 U.S.C. § 227 — restricts calls made with either of two technologies. An AI voice agent typically trips the second one even when the first is arguable:</p>
+	<ul>
+		<li>
+			<strong>Trigger 1: an autodialer (ATDS).</strong> After <em>Facebook v. Duguid</em> (2021), equipment counts as an ATDS only if it can store or produce numbers using a <strong>random or sequential number generator</strong>. Dialing from a CRM, an API, or a purchased list does not automatically qualify — and every federal circuit to consider list-dialing theories since <em>Duguid</em> has rejected them.
+		</li>
+		<li>
+			<strong>Trigger 2: an artificial or prerecorded voice.</strong> This trigger does not care how the number was selected. The FCC ruled in February 2024 (FCC 24-17) that <strong>AI-generated voices are "artificial" voices</strong> under § 227(b). Real-time generation creates no exemption. Text-to-speech agents, voice cloning, conversational AI, soundboards, and prerecorded voicemail all fall inside this category.
+		</li>
+	</ul>
+	<p>The practical consequence for AI agents: <strong>a consented, hand-triggered callback to a wireless number using a TTS voice is still an artificial-voice call</strong> and needs the consent tier that comes with it. The <a href="/support/ai-agents/consent/">consent page</a> maps those tiers. Whether your dialer is an ATDS still matters — it changes the analysis for residential lines and some state statutes use broader dialer definitions — but you cannot design around the artificial-voice trigger.</p>
+</section>
+
+<section class="section-block">
+	<h2>The federal authorities</h2>
+	<p>These are the statutes and rule sets an AI calling program answers to. State law sits on top of all of them and is not preempted where stricter (47 U.S.C. § 227(f)) — see the <a href="/support/ai-agents/state-laws/">state laws page</a>.</p>
+	<div class="table-container">
+		<table class="data-table">
+			<thead>
+				<tr>
+					<th scope="col">Authority</th>
+					<th scope="col">Citation</th>
+					<th scope="col">What it covers</th>
+				</tr>
+			</thead>
+			<tbody>
+				{%- for a in aiCallingCompliance.federalAuthorities %}
+				<tr>
+					<td>{{ a.name }}</td>
+					<td>{% if a.url %}<a href="{{ a.url }}" rel="external">{{ a.citation }}</a>{% else %}{{ a.citation }}{% endif %}</td>
+					<td>{{ a.scope }}</td>
+				</tr>
+				{%- endfor %}
+			</tbody>
+		</table>
+	</div>
+	<p>The FCC and the FTC share telemarketing jurisdiction with overlapping rules: the FCC's § 64.1200 implements the TCPA for all callers, while the FTC's Telemarketing Sales Rule polices sales-call conduct, abandonment, recordkeeping, and — importantly for platforms and carriers — "assisting and facilitating" violations. The TSR does not preempt the TCPA; a program must satisfy both.</p>
+</section>
+
+<section class="section-block">
+	<h2>Who enforces, and what it costs</h2>
+	<ul>
+		<li><strong>Private plaintiffs and class actions.</strong> The TCPA's private right of action pays <strong>{{ aiCallingCompliance.federalRules.damages.perViolationDisplay }} per violating call</strong> (or actual monetary loss, if greater), trebled to <strong>{{ aiCallingCompliance.federalRules.damages.willfulTrebleDisplay }}</strong> for willful or knowing violations. This is where most of the money changes hands — see the <a href="/support/ai-agents/liability-enforcement/">liability page</a> for the math and recent settlements.</li>
+		<li><strong>The FCC.</strong> Forfeitures for spoofing, robocall violations, and failures to block or answer traceback, plus removal from the Robocall Mitigation Database for carriers.</li>
+		<li><strong>The FTC.</strong> Civil penalties of up to $53,088 per TSR violation, applied to callers and to providers that substantially assist them.</li>
+		<li><strong>State attorneys general.</strong> Suing in their own name under the TCPA and under state consumer-protection and mini-TCPA statutes.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>Three decisions that shape the current landscape</h2>
+	<div class="table-container">
+		<table class="data-table">
+			<thead>
+				<tr>
+					<th scope="col">Case</th>
+					<th scope="col">Citation</th>
+					<th scope="col">What it means for AI calling</th>
+				</tr>
+			</thead>
+			<tbody>
+				{%- for c in aiCallingCompliance.keyCases %}
+				<tr>
+					<td><a href="{{ c.url }}" rel="external">{{ c.name }}</a></td>
+					<td>{{ c.citation }}</td>
+					<td>{{ c.holding }}</td>
+				</tr>
+				{%- endfor %}
+			</tbody>
+		</table>
+	</div>
+	<p>The <em>McLaughlin</em> decision deserves a design note: because district courts no longer have to defer to FCC interpretations, an FCC-crafted safe harbor (reassigned numbers, revocation mechanics) is a strong defense but not a guaranteed one. Programs should follow the rule text and keep evidence, not just follow the FCC's gloss on it.</p>
+</section>
+
+<section class="section-block">
+	<h2>Proposed rules that are not law yet</h2>
+	<p>These federal items are frequently described in vendor marketing as if they were binding. As of {{ aiCallingCompliance.verifiedAsOfDisplay }}, they are proposals only — plan for them, but do not design a compliance program around them:</p>
+	<ul>
+		{%- for p in aiCallingCompliance.pendingFederal %}
+		<li><strong>{{ p.item }}</strong> — {{ p.status }}</li>
+		{%- endfor %}
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>Specialized overlays</h2>
+	<ul>
+		<li><strong>Debt collection.</strong> An AI collections agent answers to the FDCPA and Regulation F in addition to the TCPA — including the presumption that more than seven calls about one debt in seven days is harassing (12 C.F.R. § 1006.14). The rule text is in force and privately enforceable even though CFPB enforcement activity has slowed.</li>
+		<li><strong>Healthcare and finance.</strong> Conditional TCPA exemptions exist for some informational calls in these sectors, each with its own conditions; they are not blanket exemptions and should be confirmed per use case.</li>
+		<li><strong>Impersonation.</strong> The FTC's Impersonation Rule (16 C.F.R. Part 461, effective April 1, 2024) prohibits impersonating government agencies or businesses — including with AI-generated voices — and gives the FTC a direct civil-penalty route. Operation AI Comply, announced September 2024, is the FTC's ongoing sweep of deceptive AI claims.</li>
+		<li><strong>Voice cloning.</strong> Cloning a real person's voice implicates right-of-publicity law — Tennessee's ELVIS Act is the leading statute — on top of the impersonation rules.</li>
+	</ul>
+</section>
+
+<aside class="cta-block" aria-labelledby="law-basics-cta-heading">
+	<h2 id="law-basics-cta-heading">Next: consent</h2>
+	<p>With the authorities mapped, the next page turns the triggers into rules you can apply: which consent tier each call type needs, what a written consent record must contain, and how revocation works under the November 2026 architecture.</p>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/support/ai-agents/consent/">Consent requirements</a>
+		<a class="btn btn-secondary" href="/support/ai-agents/checklist/">Readiness checklist</a>
+	</p>
+</aside>

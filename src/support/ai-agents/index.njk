@@ -1,0 +1,89 @@
+---
+layout: layouts/article.njk
+title: "AI agent calling compliance"
+description: "Instructional process flow for running inbound and outbound AI voice agents lawfully in the United States — federal calling law, consent, calling restrictions, state mini-TCPAs, liability, and a pre-launch checklist."
+---
+
+<p class="eyebrow"><a href="/support/">Support</a> / AI agents</p>
+<h1>AI agent calling compliance.</h1>
+<p class="lede">An AI voice agent that dials or answers U.S. phone numbers is an automated calling system under federal law. This flow walks through the rules that apply to it — purpose classification, consent, calling windows, identification and opt-out, state overlays, and liability — in the order you need them to launch a lawful program.</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="/support/ai-agents/law-basics/">Start with the law basics</a>
+	<a class="btn btn-secondary" href="/support/ai-agents/checklist/">Jump to the checklist</a>
+</p>
+
+<aside class="caveat-block" aria-labelledby="legal-caveat-heading">
+	<h3 id="legal-caveat-heading">Educational reference, not legal advice</h3>
+	<p>{{ aiCallingCompliance.sourceNote }} Nothing in this flow creates an attorney-client relationship. Your calling program should be reviewed by qualified counsel for your specific use case, destinations, and jurisdictions.</p>
+</aside>
+
+<section class="section-block">
+	<h2>The flow, in order</h2>
+	<p>Each page builds on the ones before it. If you already know the federal landscape, jump to the page that matches your problem — every page assumes only the material ahead of it in this list.</p>
+	<ul class="features-grid">
+		<li class="feature">
+			<span class="feature-icon" aria-hidden="true">{% icon "book" %}</span>
+			<h3><a href="/support/ai-agents/law-basics/">1. Law basics</a></h3>
+			<p>Which statutes and regulators apply to an AI calling bot, why a text-to-speech voice is an "artificial voice," and the three court decisions that shape the current landscape.</p>
+		</li>
+		<li class="feature">
+			<span class="feature-icon" aria-hidden="true">{% icon "person-vcard" %}</span>
+			<h3><a href="/support/ai-agents/consent/">2. Consent</a></h3>
+			<p>The two federal consent tiers, a consent matrix by call type and line type, established business relationships, purchased leads, and the revocation architecture in effect since November 25, 2026.</p>
+		</li>
+		<li class="feature">
+			<span class="feature-icon" aria-hidden="true">{% icon "clock" %}</span>
+			<h3><a href="/support/ai-agents/calling-restrictions/">3. Calling restrictions</a></h3>
+			<p>Calling windows, do-not-call scrubbing, abandonment limits, on-call identification and opt-out duties, frequency caps, and ringless voicemail.</p>
+		</li>
+		<li class="feature">
+			<span class="feature-icon" aria-hidden="true">{% icon "telephone" %}</span>
+			<h3><a href="/support/ai-agents/outbound-flow/">4. Outbound flow</a></h3>
+			<p>The step-by-step process for a lawful outbound AI campaign, from purpose classification and list scrubbing to dialer behavior, recordkeeping, and monitoring.</p>
+		</li>
+		<li class="feature">
+			<span class="feature-icon" aria-hidden="true">{% icon "headset" %}</span>
+			<h3><a href="/support/ai-agents/inbound-flow/">5. Inbound flow</a></h3>
+			<p>Running an inbound AI agent: what changes when the customer calls you, call-recording consent, bot-disclosure laws, upsell limits, and callbacks.</p>
+		</li>
+		<li class="feature">
+			<span class="feature-icon" aria-hidden="true">{% icon "geo-alt" %}</span>
+			<h3><a href="/support/ai-agents/state-laws/">6. State laws</a></h3>
+			<p>The state statutes that tighten federal rules — mini-TCPAs, calling windows, frequency caps, registration and bonding, AI-disclosure laws — with a 2025–2026 changelog.</p>
+		</li>
+		<li class="feature">
+			<span class="feature-icon" aria-hidden="true">{% icon "shield-check" %}</span>
+			<h3><a href="/support/ai-agents/liability-enforcement/">7. Liability and enforcement</a></h3>
+			<p>Who pays when it goes wrong: private damages math, FCC and FTC penalties, real 2024–2026 enforcement actions, and the shared responsibility between callers and carriers.</p>
+		</li>
+		<li class="feature">
+			<span class="feature-icon" aria-hidden="true">{% icon "list-check" %}</span>
+			<h3><a href="/support/ai-agents/checklist/">8. Readiness checklist</a></h3>
+			<p>Pre-launch checklist covering classification, consent, list hygiene, agent configuration, calling operations, state-law mapping, recordkeeping, and monitoring.</p>
+		</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>Why AI agents get special attention</h2>
+	<p>Three things make an AI voice agent a higher-stakes calling system than a traditional IVR or a live-agent dialer:</p>
+	<ul>
+		<li><strong>A synthetic voice is an "artificial voice" under the TCPA.</strong> The FCC confirmed in 2024 that AI-generated voices fall squarely within the statute's artificial-voice restrictions. That trigger applies independently of how the number was dialed — even a one-off, hand-triggered call with a text-to-speech agent to a wireless number needs consent.</li>
+		<li><strong>Automation multiplies mistakes.</strong> Statutory damages accrue per call, at $500 each and up to $1,500 for willful or knowing violations. An agent that dials thousands of numbers a day turns a single consent or suppression bug into seven-figure exposure quickly.</li>
+		<li><strong>The rules moved recently.</strong> The FCC's revocation architecture changed effective November 25, 2026, a wave of state mini-TCPAs took effect across 2025–2026, and federal enforcement has shifted upstream onto the carriers that transmit traffic. Guidance written before 2025 is likely wrong on at least one point.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>What this flow is verified against</h2>
+	<p>Every citation, effective date, and dollar figure in these pages was checked against primary sources — the eCFR, the Federal Register, state legislature and code sites, and court records — as of <strong>{{ aiCallingCompliance.verifiedAsOfDisplay }}</strong>. Proposed rules that have not been adopted are labeled as proposals. Where a widely repeated claim could not be verified (for example, the vacated "one-to-one consent" rule), the pages say so explicitly.</p>
+</section>
+
+<aside class="cta-block" aria-labelledby="ai-agents-cta-heading">
+	<h2 id="ai-agents-cta-heading">Building a calling agent on VoiceTel?</h2>
+	<p>The <a href="/ai-agents/">AI Agents product pages</a> cover the Assistants API and ConversationRelay plumbing these rules attach to, and the <a href="/support/voiceml/">VoiceML examples</a> include complete call flows. If your use case sits in a gray zone — purchased leads, debt collection, political calling, voice cloning — open a ticket before you launch.</p>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/support/ai-agents/law-basics/">Read the law basics</a>
+		<a class="btn btn-secondary" href="/contact/">Contact us</a>
+	</p>
+</aside>

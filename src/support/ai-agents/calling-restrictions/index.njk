@@ -1,0 +1,119 @@
+---
+layout: layouts/article.njk
+title: "AI calling windows, DNC, and abandonment limits"
+description: "Calling-hour windows, national and internal do-not-call obligations, predictive-dialer abandonment safe harbors, on-call identification and opt-out duties, frequency caps, and ringless voicemail rules for AI voice agents."
+---
+
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/ai-agents/">AI agents</a> / Calling restrictions</p>
+<h1>Calling windows, do-not-call, and abandonment limits.</h1>
+<p class="lede">Consent decides whether the bot may call. This page decides when it may call, how often, how the dialer must behave when nobody answers, and what the agent must say and offer on every connected call.</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="/support/ai-agents/outbound-flow/">Next: outbound flow</a>
+	<a class="btn btn-secondary" href="/support/ai-agents/consent/">Previous: consent</a>
+</p>
+
+<aside class="caveat-block" aria-labelledby="restrictions-caveat-heading">
+	<h3 id="restrictions-caveat-heading">Educational reference, not legal advice</h3>
+	<p>Verified against primary sources as of {{ aiCallingCompliance.verifiedAsOfDisplay }}. {{ aiCallingCompliance.sourceNote }}</p>
+</aside>
+
+<section class="section-block">
+	<h2>Calling hours</h2>
+	<p>The federal window for telephone solicitations is <strong>{{ aiCallingCompliance.federalRules.callingHours }}</strong> — both the FCC rule (47 C.F.R. § 64.1200(c)(1)) and the TSR (16 C.F.R. § 310.4(c)) use it. Two operational points decide compliance in practice:</p>
+	<ul>
+		<li><strong>Local time is the called party's, not yours.</strong> A campaign from New York at 9:30 a.m. hits Los Angeles at 6:30 a.m. Schedule per destination time zone, and hold — do not dial — numbers whose time zone cannot be determined reliably.</li>
+		<li><strong>Many states close the window earlier.</strong> Florida, Oklahoma, Maryland, Oregon, Washington, and Louisiana end at 8:00 p.m.; Connecticut starts at 9:00 a.m.; Pennsylvania (from October 18, 2026) runs 9:00 a.m.–7:00 p.m. with no Sunday calls; Louisiana bars Sunday and holiday calls outright. The <a href="/support/ai-agents/state-laws/">state laws page</a> has the full map. If your footprint spans states, either segment by state or schedule to the strictest window in your footprint.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>Do-not-call obligations</h2>
+	<h3>National DNC Registry</h3>
+	<p>Telemarketing calls to residential subscribers must be screened against the National Do Not Call Registry. The operative federal numbers:</p>
+	<ul>
+		<li>Scrub covered lists against the registry at least every <strong>{{ aiCallingCompliance.federalRules.dncScrubDays }} days</strong> (§ 64.1200(c)(2)(i)(D)); keep dated scrub records.</li>
+		<li>Registry access is a paid subscription per area code, with an annual maximum; you must hold the subscription before pulling numbers.</li>
+		<li>Exceptions exist — the established business relationship windows ({{ aiCallingCompliance.federalRules.ebrTransactionMonths }} months post-transaction / {{ aiCallingCompliance.federalRules.ebrInquiryMonths }} months post-inquiry, see the <a href="/support/ai-agents/consent/">consent page</a>) and a signed written agreement with the consumer — but a consumer-specific opt-out always overrides them.</li>
+		<li>501(c)(3) nonprofit solicitations and political calls are not "telephone solicitations," so the registry rules do not reach them. Everything else commercial does.</li>
+	</ul>
+	<h3>Internal do-not-call list</h3>
+	<p>Separate from the registry, every caller must maintain its own suppression list (§ 64.1200(d)):</p>
+	<ul>
+		<li>Honor do-not-call requests within <strong>{{ aiCallingCompliance.federalRules.internalDncHonor }}</strong> of the request — operationally, an AI agent should suppress at the moment it hears the request.</li>
+		<li>Retain internal DNC records for <strong>{{ aiCallingCompliance.federalRules.internalDncRetentionYears }} years</strong>.</li>
+		<li>Maintain a written policy, train personnel (including the people who configure your agents), and record the request when a consumer asks not to be called.</li>
+		<li>Virginia raises the retention bar dramatically: internal DNC requests there must be honored for at least 10 years.</li>
+	</ul>
+	<p>The TSR gives callers who follow documented registry-purchase and written-policy practices a safe harbor for isolated errors — but it must be real: written procedures, training, and records.</p>
+</section>
+
+<section class="section-block">
+	<h2>Abandonment limits for predictive dialing</h2>
+	<p>If your dialer places more calls than it has agents available to handle — predictive or parallel dialing behind the AI agent — abandoned calls are separately regulated (§ 64.1200(a)(6)–(7)). A call is "abandoned" when a live agent (human or, in practice, your AI media stream) is not connected within <strong>{{ aiCallingCompliance.federalRules.abandonment.connectSeconds }} seconds</strong> of the recipient's completed greeting. The FCC safe harbor requires all of the following:</p>
+	<div class="table-container">
+		<table class="data-table">
+			<thead>
+				<tr>
+					<th scope="col">Control</th>
+					<th scope="col">Safe-harbor limit</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>Abandoned-call rate, per campaign</td>
+					<td>{{ aiCallingCompliance.federalRules.abandonment.capPercent }}% or fewer of answered calls</td>
+				</tr>
+				<tr>
+					<td>Ring time before disconnecting an unanswered call</td>
+					<td>{{ aiCallingCompliance.federalRules.abandonment.ringSeconds }} seconds or {{ aiCallingCompliance.federalRules.abandonment.ringCount }} rings</td>
+				</tr>
+				<tr>
+					<td>Connection once the recipient answers</td>
+					<td>Within {{ aiCallingCompliance.federalRules.abandonment.connectSeconds }} seconds of the completed greeting</td>
+				</tr>
+				<tr>
+					<td>Caller ID on every call</td>
+					<td>A number the caller is authorized to use, answerable during business hours</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<p>When a call is abandoned, a prerecorded identification-and-opt-out message must play and the number must be suppressed per your internal DNC rules. The TSR runs a parallel safe harbor with the same 3% / 15-second-or-4-ring numbers. Nonprofit callers are exempt from the FCC abandonment rules (§ 64.1200(a)(7)(iv)) — nobody else is.</p>
+</section>
+
+<section class="section-block">
+	<h2>Identification and opt-out on every call</h2>
+	<p>Every artificial- or prerecorded-voice call — including every AI agent call — must satisfy the identification duties of § 64.1200(b). Disclosures do not substitute for prior consent; they are additional:</p>
+	<ul>
+		<li><strong>Identity, up front.</strong> State the name of the responsible business, entity, or individual at the beginning of the call.</li>
+		<li><strong>Purpose.</strong> State why the call is being made.</li>
+		<li><strong>Callback.</strong> Provide a telephone number for the responsible party that is answerable during business hours.</li>
+		<li><strong>Interactive opt-out.</strong> Provide an automated interactive mechanism — keypress (DTMF) or voice — to opt out, honor it immediately, and disconnect.</li>
+		<li><strong>Toll-free automated opt-out where required.</strong> For prerecorded messages left without a live answer (including ringless voicemail), provide a toll-free number that connects directly to an automated opt-out mechanism.</li>
+	</ul>
+	<p>For an AI agent, "honor it immediately" is a build requirement, not a policy document: the opt-out path in your conversation flow must write to the same suppression store the dialer reads before the next campaign cycle.</p>
+</section>
+
+<section class="section-block">
+	<h2>Frequency and volume</h2>
+	<ul>
+		<li><strong>No universal federal cap.</strong> There is no federal calls-per-second or per-day volume limit for automated voice traffic as such. The real constraints are the state caps below, abandonment math, and your carrier agreement.</li>
+		<li><strong>State caps.</strong> Florida, Oklahoma, Maryland, and Oregon cap solicitations at 3 calls per 24 hours on the same subject. Tennessee (from July 1, 2026) caps ATDS artificial/prerecorded solicitations to Tennessee residential subscribers at 10,000 per month and requires monthly records, with filings to the state regulator for callers at 500+ calls per month.</li>
+		<li><strong>Debt collection.</strong> Regulation F presumes that more than 7 calls about a particular debt within 7 consecutive days — or any call within 7 days after a telephone conversation about that debt — is harassing (12 C.F.R. § 1006.14). The presumption is unchanged and privately enforceable.</li>
+		<li><strong>Harassment generally.</strong> Independent of numeric caps, repeated unwanted calls feed TCPA, TSR abusive-practice, and state consumer-protection claims. Rate-limit per called party as a product decision.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>Ringless voicemail is a call</h2>
+	<p>Dropping a prerecorded message directly into a wireless voicemail box — ringless voicemail — is a "call" using an artificial or prerecorded voice under § 227(b)(1)(A) (FCC 22-85, effective November 21, 2022). RVM to a wireless number therefore needs the consent tier matching its content (prior express written consent for telemarketing), plus the § 64.1200(b) identification duties including the toll-free automated opt-out number. Pennsylvania's Act 47 of 2026 explicitly lists ringless voicemails within "telephone solicitation."</p>
+</section>
+
+<aside class="cta-block" aria-labelledby="restrictions-cta-heading">
+	<h2 id="restrictions-cta-heading">Next: the outbound flow</h2>
+	<p>The next page assembles consent, windows, scrubbing, dialer behavior, and identification into a single step-by-step process you can hand to an engineering team.</p>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/support/ai-agents/outbound-flow/">Outbound flow</a>
+		<a class="btn btn-secondary" href="/support/ai-agents/state-laws/">State laws</a>
+	</p>
+</aside>

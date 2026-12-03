@@ -1,0 +1,134 @@
+---
+layout: layouts/article.njk
+title: "AI agent calling readiness checklist"
+description: "Pre-launch checklist for inbound and outbound AI voice agent campaigns — classification, consent, list hygiene, agent configuration, calling operations, state-law mapping, recordkeeping, and monitoring."
+---
+
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/ai-agents/">AI agents</a> / Checklist</p>
+<h1>AI agent calling readiness checklist.</h1>
+<p class="lede">Run this before your first AI agent campaign and after every material change to the script, the list, the offer, or the destinations. Every box should be checked. The rules behind each item are linked from the corresponding page of this flow.</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="/support/ai-agents/law-basics/">Start the flow</a>
+	<a class="btn btn-secondary" href="/support/ai-agents/outbound-flow/">Outbound flow</a>
+</p>
+
+<aside class="caveat-block" aria-labelledby="checklist-caveat-heading">
+	<h3 id="checklist-caveat-heading">Educational reference, not legal advice</h3>
+	<p>This checklist reflects federal and state requirements verified against primary sources as of <strong>{{ aiCallingCompliance.verifiedAsOfDisplay }}</strong>. {{ aiCallingCompliance.sourceNote }}</p>
+</aside>
+
+<section class="section-block">
+	<h2>Classification readiness</h2>
+	<ul>
+		<li>Every campaign is classified in writing: telemarketing, informational/transactional, exempt or specially regulated, or debt collection.</li>
+		<li>Mixed-purpose scripts (reminders that upsell, alerts that offer discounts) are classified as telemarketing.</li>
+		<li>Debt-collection campaigns are additionally checked against the FDCPA and Regulation F, including the 7-calls-in-7-days presumption per debt.</li>
+		<li>Healthcare and financial informational campaigns have their conditional exemptions confirmed for the specific use case.</li>
+		<li>"Emergency" classification is reserved for genuine emergencies affecting health or safety.</li>
+		<li>Political and nonprofit campaigns confirm which carve-outs actually apply (501(c)(3) only; political calls still need consent to wireless).</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>Consent readiness</h2>
+	<ul>
+		<li>Marketing calls to wireless and residential lines have prior express written consent for every destination number.</li>
+		<li>Each written consent record includes the signature (e-signature acceptable), the seller's name, the specific number, the clear and conspicuous disclosure, the date, and the exact disclosure text shown at signing.</li>
+		<li>Consent disclosures state that consent is not a condition of purchase.</li>
+		<li>Informational calls have prior express consent within the scope of the relationship that produced the number.</li>
+		<li>Purchased, rented, or affiliate lists are unused — or carry per-number consent evidence naming your business as the seller.</li>
+		<li>No campaign relies on an established business relationship as consent for prerecorded or AI-voice telemarketing.</li>
+		<li>No part of the program assumes the vacated "one-to-one consent" rule exists.</li>
+		<li>Consent evidence is retrievable per number, in the form it will be needed in litigation.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>List hygiene readiness</h2>
+	<ul>
+		<li>Residential telemarketing lists are scrubbed against the National DNC Registry within {{ aiCallingCompliance.federalRules.dncScrubDays }} days of the calling date, with dated scrub records.</li>
+		<li>The internal do-not-call list is checked before every campaign cycle.</li>
+		<li>Revocation requests are honored within {{ aiCallingCompliance.federalRules.internalDncHonor }} by rule — and suppressed immediately in the platform.</li>
+		<li>Internal DNC records are retained {{ aiCallingCompliance.federalRules.internalDncRetentionYears }} years (at least 10 years for Virginia numbers).</li>
+		<li>Where the reassigned-number safe harbor is relied on, RND queries run against the most recent reported numbering information and results are logged per number.</li>
+		<li>Unknown line types are treated conservatively — wireless/residential protections assumed.</li>
+		<li>Suppression is synchronized across voice and SMS channels where the same relationship feeds both.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>Agent configuration readiness</h2>
+	<ul>
+		<li>The agent states the responsible organization's name, the call's purpose, and an answerable callback number at the beginning of every connected call.</li>
+		<li>An interactive opt-out (speech and keypress) disconnects the call and writes the suppression record in the same transaction.</li>
+		<li>Revocation words (stop, quit, end, revoke, opt out, cancel, unsubscribe) are recognized, unless a designated exclusive method was clearly disclosed at consent time.</li>
+		<li>At most one confirmation message follows a revocation request, sent within 5 minutes of it.</li>
+		<li>Prerecorded messages and ringless voicemail drops include the toll-free automated opt-out number.</li>
+		<li>AI disclosure is configured where required — California, Texas, Utah — and considered everywhere else as best practice.</li>
+		<li>The agent's instructions forbid claiming to be human, a government agency, or another business.</li>
+		<li>No real person's cloned or imitated voice is used without documented authorization (Tennessee ELVIS Act and right-of-publicity exposure).</li>
+		<li>A recording disclosure plays at the top of recorded calls, and an objection path exists (all-party consent states).</li>
+		<li>A human escalation path exists, is reachable by speech and keypress, and is logged.</li>
+		<li>Script versions, AI configurations, and tool definitions are archived per campaign.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>Calling operations readiness</h2>
+	<ul>
+		<li>Scheduling resolves the called party's local time per number: {{ aiCallingCompliance.federalRules.callingHours }} federally.</li>
+		<li>Stricter state windows are applied — 8:00 p.m. closes in FL/OK/MD/OR/WA/LA; Connecticut starts at 9:00 a.m.; Pennsylvania 9:00 a.m.–7:00 p.m. with no Sunday calls; no Sunday or holiday calls in Louisiana.</li>
+		<li>Numbers with undeterminable time zone or destination state are held, not dialed.</li>
+		<li>Predictive/parallel dialing meets every abandonment safe-harbor condition: ≤{{ aiCallingCompliance.federalRules.abandonment.capPercent }}% abandonment per campaign, release at {{ aiCallingCompliance.federalRules.abandonment.ringSeconds }} seconds or {{ aiCallingCompliance.federalRules.abandonment.ringCount }} rings, connection within {{ aiCallingCompliance.federalRules.abandonment.connectSeconds }} seconds of the completed greeting.</li>
+		<li>Abandoned calls play the required identification-and-opt-out message.</li>
+		<li>State frequency caps are enforced: 3 calls per 24 hours on the same subject in FL/OK/MD/OR; the 10,000-per-month Tennessee cap; Regulation F's 7-in-7 for collections.</li>
+		<li>Caller ID is accurate, authorized, and stable — no rotation to evade labeling or blocking, no neighbor spoofing, no invalid numbers.</li>
+		<li>Concurrency and throughput respect the limits agreed with VoiceTel and terminating carriers.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>State-law readiness</h2>
+	<ul>
+		<li>Telemarketer registration and bonding are completed where required before soliciting those states (California, Florida, New York, Texas, Louisiana, Oklahoma, Oregon, Washington, Indiana, New Jersey, Tennessee, Pennsylvania).</li>
+		<li>Area-code presumptions are accounted for — calls to FL/OK/MD/CT numbers are presumed to reach those states' residents.</li>
+		<li>Mini-TCPA consent triggers are checked where broader than federal law ("selection <em>or</em> dialing" in OK/MD; synthesized voice in MD/OR/MN/CT; ringless voicemail and business lines in PA).</li>
+		<li>Mini-TCPA private-damages exposure is modeled for the destination footprint ($500–$1,500 per call in FL/OK/MD/TX; tiered to $5,000 in VA).</li>
+		<li>State AI-disclosure duties are mapped (CA § 17941 and PUC §§ 2874–2875; TX TRAIGA; UT §§ 13-77-101 to -106).</li>
+		<li>Recording-consent states are mapped for any recorded or transcribed call.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>Recordkeeping readiness</h2>
+	<ul>
+		<li>TSR-required records are retained {{ aiCallingCompliance.federalRules.tsrRecordkeepingYears }} years: per-call date/time, caller identity, number called, and consent evidence.</li>
+		<li>Call detail records, agent transcripts or logs, and outcomes are stored per call.</li>
+		<li>Consent artifacts, DNC scrub results, and RND query results are stored per number with timestamps.</li>
+		<li>Opt-out and revocation events are stored with the channel, the text heard or received, and the suppression timestamp.</li>
+		<li>Tennessee campaigns keep the monthly § 65-4-411 records and, at 500+ calls/month, file with the TRA at least every six months (from October 1, 2026).</li>
+		<li>The retention policy is reconciled with privacy obligations for recordings and transcripts.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>Launch and monitoring readiness</h2>
+	<ul>
+		<li>Test calls go only to internal, documented-consent numbers.</li>
+		<li>Complaint intake is monitored, and every complaint triggers a suppression review.</li>
+		<li>Answer-rate, call-duration, and opt-out-rate anomalies are reviewed per campaign, per cycle.</li>
+		<li>Traffic-pattern anomalies carriers will see are reviewed: sequential destination blocks, sudden volume steps, excessive unique destinations.</li>
+		<li>VoiceTel and carrier notices — including anything originating from a traceback request — get prompt, complete responses.</li>
+		<li>Campaigns under investigation are suspended immediately.</li>
+		<li>The checklist is re-run when the law changes: this flow was verified {{ aiCallingCompliance.verifiedAsOfDisplay }}, and pending federal proposals (universal revoke-all, AI-disclosure rules, KYC/KYUP expansion) would change items above if adopted.</li>
+	</ul>
+</section>
+
+<aside class="cta-block" aria-labelledby="ai-checklist-cta-heading">
+	<h2 id="ai-checklist-cta-heading">Stuck on a checklist item?</h2>
+	<p>If an item does not map cleanly to your campaign — consent artifacts from a lead vendor, a borderline classification, a multi-state footprint — open a ticket with the campaign details before you launch. We will walk through it with you.</p>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/contact/">Contact us</a>
+		<a class="btn btn-secondary" href="/support/opening-a-ticket/">How to open a ticket</a>
+	</p>
+</aside>

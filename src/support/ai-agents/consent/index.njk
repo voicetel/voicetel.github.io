@@ -1,0 +1,162 @@
+---
+layout: layouts/article.njk
+title: "AI calling consent requirements"
+description: "TCPA consent tiers for AI voice agents — prior express versus prior express written consent, a consent matrix by call type, EBR limits, purchased leads, revocation rules effective November 25, 2026, and the reassigned-numbers safe harbor."
+---
+
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/ai-agents/">AI agents</a> / Consent</p>
+<h1>Consent: what the bot needs before it dials.</h1>
+<p class="lede">Because an AI agent speaks with an artificial voice, consent is the load-bearing wall of every outbound program. This page defines the two federal consent tiers, maps them to call types, and covers the revocation architecture that took effect November 25, 2026.</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="/support/ai-agents/calling-restrictions/">Next: calling restrictions</a>
+	<a class="btn btn-secondary" href="/support/ai-agents/law-basics/">Previous: law basics</a>
+</p>
+
+<aside class="caveat-block" aria-labelledby="consent-caveat-heading">
+	<h3 id="consent-caveat-heading">Educational reference, not legal advice</h3>
+	<p>Verified against primary sources as of {{ aiCallingCompliance.verifiedAsOfDisplay }}. {{ aiCallingCompliance.sourceNote }}</p>
+</aside>
+
+<section class="section-block">
+	<h2>The two consent tiers</h2>
+	<h3>Prior express consent</h3>
+	<p>The lighter tier, used for informational and transactional calls with an artificial or prerecorded voice to wireless numbers. It typically arises when the called party <strong>voluntarily supplied the number in connection with an existing relationship</strong>, and the call stays within the scope of that context. It can be oral or written, but you must be able to prove it. Scope is the trap: a number given for delivery updates does not consent to a sales pitch.</p>
+	<h3>Prior express written consent (PEWC)</h3>
+	<p>Required for <strong>telemarketing</strong> calls made with an artificial or prerecorded voice or an autodialer — to wireless <em>and</em> residential lines. Under the current rule (47 C.F.R. § 64.1200(f)(9)), a valid written consent record contains all of the following:</p>
+	<ul>
+		<li>A signed written agreement (electronic or digital signature is sufficient).</li>
+		<li>Clear and conspicuous disclosure that the person authorizes the <strong>seller</strong> — identified by name — to deliver telemarketing messages using an automatic telephone dialing system or artificial/prerecorded voice.</li>
+		<li>The <strong>specific telephone number</strong> authorized.</li>
+		<li>Disclosure that consent is <strong>not a condition of purchasing any goods or services</strong>.</li>
+		<li>The date, the disclosure text actually shown, and the signing context preserved with the record.</li>
+	</ul>
+	<div class="alert alert-warning" role="note">
+		<p><strong>Do not build around the "one-to-one consent" rule — it is dead.</strong> The FCC's 2023 amendments requiring each consent to be "logically and topically related" to a single seller were vacated by the Eleventh Circuit in <em>Insurance Marketing Coalition Ltd. v. FCC</em> (Jan. 24, 2025) before taking effect, and the text was removed from the CFR at 90 FR 42137 (Aug. 29, 2025). No successor rule exists. That does not make shared lead-gen consent portable: the writing must still authorize <em>your</em> identified seller by name, so generic "and our marketing partners" language remains worthless to everyone it does not name.</p>
+	</div>
+</section>
+
+<section class="section-block">
+	<h2>Consent matrix by call type</h2>
+	<p>This matrix assumes artificial or prerecorded voice (every AI voice agent) or ATDS use. It is the federal baseline — <a href="/support/ai-agents/state-laws/">state mini-TCPAs can be stricter</a>, and several states apply written-consent standards to categories the federal rules treat more lightly.</p>
+	<div class="table-container">
+		<table class="data-table">
+			<thead>
+				<tr>
+					<th scope="col">Call type</th>
+					<th scope="col">Wireless destination</th>
+					<th scope="col">Residential landline</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>Emergency notifications</td>
+					<td>Generally exempt</td>
+					<td>Generally exempt</td>
+				</tr>
+				<tr>
+					<td>Informational / transactional (appointment, account, delivery)</td>
+					<td>Prior express consent, within the scope of the relationship that produced the number</td>
+					<td>Non-commercial prerecorded content is generally exempt from the federal prerecorded restriction; internal do-not-call requests must still be honored</td>
+				</tr>
+				<tr>
+					<td>Fraud / security alerts (financial institutions)</td>
+					<td>Conditional exemption for fraud and security alerts placed to numbers the customer identified from a reliable source (§ 64.1200(a)(9)(iii)(A), added by FCC 26-67)</td>
+					<td>Conditional exemption on the same terms</td>
+				</tr>
+				<tr>
+					<td>Payment reminders</td>
+					<td>Prior express consent; debt-collection calls additionally carry FDCPA / Regulation F overlays</td>
+					<td>Non-commercial reminders generally exempt from the prerecorded restriction; FDCPA still applies to collection content</td>
+				</tr>
+				<tr>
+					<td>Commercial marketing / AI sales</td>
+					<td><strong>Prior express written consent</strong></td>
+					<td><strong>Prior express written consent</strong> for prerecorded or autodialed telemarketing; national DNC rules also apply</td>
+				</tr>
+				<tr>
+					<td>Political calls</td>
+					<td>Prior express consent (non-written) for autodialed or prerecorded calls — the wireless restriction has no political exemption</td>
+					<td>Generally exempt (not a commercial purpose, and not a "telephone solicitation," so DNC rules do not apply)</td>
+				</tr>
+				<tr>
+					<td>501(c)(3) nonprofit solicitation</td>
+					<td>Prior express consent (non-written) for prerecorded telemarketing</td>
+					<td>Prerecorded telemarketing permitted up to 3 calls per 30 days with opt-out mechanics (§ 64.1200(a)(3)(iv)); DNC rules do not apply because (c)(3) solicitations are excluded from "telephone solicitation."</td>
+				</tr>
+				<tr>
+					<td>Surveys (genuine, non-commercial)</td>
+					<td>Prior express consent where autodialed or prerecorded</td>
+					<td>Generally exempt; a sales pitch dressed as a survey is telemarketing</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<p>Notes on the matrix: business-owned mobile numbers are <strong>not</strong> categorically exempt. Healthcare and financial informational calls have conditional exemptions with their own conditions — confirm each per use case. Only 501(c)(3) organizations get the solicitation exclusion; 501(c)(4) and (c)(6) nonprofits do not, and political campaigns get none of the nonprofit benefits.</p>
+</section>
+
+<section class="section-block">
+	<h2>Established business relationships</h2>
+	<p>An established business relationship (EBR) is an exception to <strong>do-not-call</strong> obligations for otherwise lawful live solicitations — it is <strong>not consent to prerecorded or AI-voice telemarketing</strong>. Under § 64.1200(f):</p>
+	<ul>
+		<li>The EBR lasts <strong>{{ aiCallingCompliance.federalRules.ebrTransactionMonths }} months</strong> after the customer's last purchase, delivery, payment, or transaction.</li>
+		<li>It lasts <strong>{{ aiCallingCompliance.federalRules.ebrInquiryMonths }} months</strong> after the customer's last inquiry or application.</li>
+		<li>A consumer-specific do-not-call request terminates the EBR exception for that consumer immediately — the relationship does not override an opt-out.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>Purchased, rented, and affiliate leads</h2>
+	<p>Buying numbers does not buy consent. For a purchased lead to support an AI marketing call, the lead record must include evidence of prior express written consent that <strong>names your business as the seller</strong>, with the signed disclosure, the specific number, and the date. If the vendor cannot produce that per number, the list is unusable for artificial-voice telemarketing — full stop. Retain the vendor's consent artifacts alongside your own records; in litigation, "we bought it from a reputable broker" is not a defense.</p>
+</section>
+
+<section class="section-block">
+	<h2>Revocation of consent: the current architecture</h2>
+	<p>Revocation rules changed twice in three years. This is how the rule reads today, after FCC 26-67 took effect on November 25, 2026 (91 FR 67214):</p>
+	<ul>
+		<li><strong>Honor revocations within {{ aiCallingCompliance.federalRules.internalDncHonor }}.</strong> A revoked number joins your internal do-not-call list, which must be maintained for {{ aiCallingCompliance.federalRules.internalDncRetentionYears }} years.</li>
+		<li><strong>Designated methods are allowed if clearly disclosed.</strong> Callers may specify exclusive revocation methods — an in-message interactive opt-out, reply words (stop, quit, end, revoke, opt out, cancel, unsubscribe), a website, or a telephone number — provided the designation is clearly disclosed to the consumer (§ 64.1200(a)(10)).</li>
+		<li><strong>Category-specific revocation applies to informational calls.</strong> For non-telemarketing calls, a consumer who opts out of one category (say, appointment reminders) need not be opted out of every category (account alerts) — but only if the caller offered clearly defined categories.</li>
+		<li><strong>Without a designated method, any reasonable means must be honored</strong> (§ 64.1200(a)(11)), with a rebuttable presumption of unreasonableness against callers who refuse certain common methods.</li>
+		<li><strong>One confirmation message is permitted</strong> after a revocation request; if it is sent within 5 minutes of the request, consent to receive it is presumed (§ 64.1200(a)(12)).</li>
+	</ul>
+	<h3>How the rules got here</h3>
+	<div class="table-container">
+		<table class="data-table">
+			<thead>
+				<tr>
+					<th scope="col">Date</th>
+					<th scope="col">What changed</th>
+				</tr>
+			</thead>
+			<tbody>
+				{%- for t in aiCallingCompliance.revocationTimeline %}
+				<tr>
+					<td>{{ t.date }}</td>
+					<td>{{ t.event }}</td>
+				</tr>
+				{%- endfor %}
+			</tbody>
+		</table>
+	</div>
+	<p>Design guidance: even where a designated exclusive method is lawful, accept revocations by any reasonable channel in practice. Post-<em>McLaughlin</em>, courts owe the FCC's revocation gloss no binding deference, and an agent that hears "stop calling me" and keeps dialing is the fact pattern that produces willful-violation findings.</p>
+</section>
+
+<section class="section-block">
+	<h2>Reassigned numbers</h2>
+	<p>Consent travels with the person, not the digits. When a number is disconnected and reassigned, the new holder's lack of consent controls. The FCC's Reassigned Numbers Database (RND) provides a safe harbor at § 64.1200(m): a caller is not liable for calling a reassigned number if, bearing the burden of proof, it shows that</p>
+	<ul>
+		<li>it had consent from the number's prior holder;</li>
+		<li>based on the most recent numbering information reported by carriers, it queried the RND and received a response of <strong>"no"</strong> — the number had not been permanently disconnected since the consent date; and</li>
+		<li>the call resulted from the database erroneously returning "no."</li>
+	</ul>
+	<p>The codified rule sets no fixed query-age window; the safe harbor turns on using the most recent reported information. Operationally, query close to the call date and log the response — an unverifiable query is an unusable safe harbor. Note that a dialed number's routing data (LRN lookups) tells you nothing about reassignment.</p>
+</section>
+
+<aside class="cta-block" aria-labelledby="consent-cta-heading">
+	<h2 id="consent-cta-heading">Next: calling restrictions</h2>
+	<p>Consent decides <em>whether</em> you may call. The next page decides <em>when, how often, and how the call must behave</em>: windows, do-not-call scrubbing, abandonment limits, identification, and opt-out mechanics.</p>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/support/ai-agents/calling-restrictions/">Calling restrictions</a>
+		<a class="btn btn-secondary" href="/support/ai-agents/outbound-flow/">Outbound flow</a>
+	</p>
+</aside>

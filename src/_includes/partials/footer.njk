@@ -52,7 +52,10 @@
 		</div>
 		<div class="footer__bottom">
 			<span>&copy; 1999&ndash;{% year %} <a href="/about/">{{ site.legalName }}</a>. All rights reserved.</span>
-			<a class="footer__status" href="/status/">POPs: {{ site.pops | join(" · ") }}</a>
+			<span class="footer__bottom-links">
+				<a href="/llms.txt">llms.txt</a>
+				<a class="footer__status" href="/status/">POPs: {{ site.pops | join(" · ") }}</a>
+			</span>
 		</div>
 	</div>
 </footer>

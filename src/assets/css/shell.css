@@ -697,6 +697,12 @@ header.header {
 	color: var(--blue);
 }
 
+.footer__bottom-links {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
 .footer__status {
 	font-family: var(--font-mono);
 }

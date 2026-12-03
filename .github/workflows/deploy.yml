@@ -39,6 +39,9 @@ jobs:
       - name: Build API docs
         run: npm run docs:api
 
+      - name: Build markdown page versions
+        run: npm run docs:md
+
       - name: Build site export
         run: npm run export
 

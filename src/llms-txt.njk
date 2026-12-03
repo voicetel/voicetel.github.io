@@ -1,0 +1,6 @@
+---
+permalink: /llms.txt
+eleventyExcludeFromCollections: true
+---
+{#- Root /llms.txt per the llmstxt.org v2.1 standard: a markdown index of every public page, linking the generated .md version of each. Built by the llmsTxt filter in eleventy.config.js. -#}
+{{- collections.all | llmsTxt(apiSpecs, site) | safe -}}

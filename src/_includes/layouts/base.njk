@@ -6,6 +6,12 @@
 		<title>{% if title %}{{ title }} — {{ site.brand }}{% else %}{{ site.brand }} — {{ site.tagline }}{% endif %}</title>
 		<meta name="description" content="{{ description or site.description }}">
 		<link rel="canonical" href="{{ site.url }}{{ page.url }}">
+		{#- llmstxt.org v2.1 discovery: this page's generated markdown version and the
+			root llms.txt covering it. The 404 gets no markdown version. -#}
+		{%- if page.url !== "/404.html" %}
+		<link rel="alternate" type="text/markdown" href="{{ page.url | markdownUrl }}">
+		<link rel="describedby" href="/llms.txt">
+		{%- endif %}
 		<meta property="og:title" content="{% if title %}{{ title }} — {{ site.brand }}{% else %}{{ site.brand }} — {{ site.tagline }}{% endif %}">
 		<meta property="og:description" content="{{ description or site.description }}">
 		<meta property="og:url" content="{{ site.url }}{{ page.url }}">

@@ -341,23 +341,33 @@ export default function (eleventyConfig) {
 		return groups;
 	});
 
-	// Index for the footer site search (assets/js/site-search.js), rendered to
-	// /search-index.json. Covers every indexable HTML page plus the Redoc API
-	// docs, which are not Eleventy collection members. Redirect stubs and the
-	// 404 are excluded; so is anything that opts out of collections.
-	eleventyConfig.addFilter("searchIndex", function (allPages, apiSpecs) {
+	// Every indexable HTML page plus the Redoc API docs, which are not Eleventy
+	// collection members. Redirect stubs and the 404 are excluded; so is
+	// anything that opts out of collections. Shared by searchIndex and llmsTxt.
+	function collectPageEntries(allPages, apiSpecs) {
 		const entries = [];
 		const seen = new Set();
+		// Front matter is HTML-escaped for meta tags; decode the named entities
+		// so JSON and plain-text consumers (search index, llms.txt) get readable
+		// characters. &amp; goes last so "&amp;lt;" decodes to "&lt;", not "<".
+		const decode = (value) =>
+			value
+				.replace(/&lt;/g, "<")
+				.replace(/&gt;/g, ">")
+				.replace(/&quot;/g, '"')
+				.replace(/&#39;/g, "'")
+				.replace(/&amp;/g, "&");
 		const push = (title, url, description) => {
 			if (!title || !url || seen.has(url)) return;
 			seen.add(url);
 			entries.push({
-				title: String(title).replace(/\s+/g, " ").trim(),
+				title: decode(String(title).replace(/\s+/g, " ").trim()),
 				url,
-				description: String(description || "")
-					.replace(/\s+/g, " ")
-					.trim()
-					.slice(0, 200),
+				description: decode(
+					String(description || "")
+						.replace(/\s+/g, " ")
+						.trim()
+				).slice(0, 200),
 			});
 		};
 		for (const p of allPages || []) {
@@ -375,7 +385,163 @@ export default function (eleventyConfig) {
 			);
 		}
 		entries.sort((a, b) => a.title.localeCompare(b.title));
-		return JSON.stringify(entries);
+		return entries;
+	}
+
+	// Index for the footer site search (assets/js/site-search.js), rendered to
+	// /search-index.json.
+	eleventyConfig.addFilter("searchIndex", function (allPages, apiSpecs) {
+		return JSON.stringify(collectPageEntries(allPages, apiSpecs));
+	});
+
+	// URL of a page's generated markdown version (llmstxt.org v2.1): directory
+	// URLs append index.md, .html URLs swap the extension. Written beside every
+	// public page by tools/build-markdown-versions.mjs after the build.
+	function markdownUrl(url) {
+		if (!url) return url;
+		if (url.endsWith("/")) return `${url}index.md`;
+		if (url.endsWith(".html")) return `${url.slice(0, -".html".length)}.md`;
+		return `${url}.md`;
+	}
+	eleventyConfig.addFilter("markdownUrl", markdownUrl);
+
+	// Root /llms.txt per the llmstxt.org v2.1 standard: H1 site name, blockquote
+	// summary, Base URL line, then H2 sections whose file lists link the
+	// markdown version of every public page. Sections match in order — first
+	// match wins — so narrower prefixes (/docs/api/) precede wider (/docs/).
+	eleventyConfig.addFilter("llmsTxt", function (allPages, apiSpecs, site) {
+		const startsWithAny = (url, prefixes) => prefixes.some((prefix) => url.startsWith(prefix));
+		const sections = [
+			{
+				heading: "Products",
+				summary:
+					"Programmable voice, SIP trunking, messaging, numbers, lookups, hosted PBX, calling applications, and the SDN appliance.",
+				match: (url) =>
+					startsWithAny(url, [
+						"/voice/",
+						"/messaging/",
+						"/numbers/",
+						"/sip-trunking/",
+						"/conversations/",
+						"/ai-agents/",
+						"/pbx/",
+						"/caller-lookup/",
+						"/carrier-lookup/",
+						"/phone/",
+						"/sdn/",
+					]),
+			},
+			{
+				heading: "VoiceML",
+				summary:
+					"VoiceML is VoiceTel's XML-based programmable voice markup, with a runtime compatible with Twilio's voice markup. Language reference, migration guide, compatibility matrix, dashboard, studio, validator, and calculator.",
+				match: (url) => url.startsWith("/voiceml/"),
+			},
+			{
+				heading: "API reference",
+				summary:
+					"Versioned REST API references rendered from OpenAPI specifications. The markdown versions are summaries; the raw specifications follow in the next section.",
+				match: (url) => url.startsWith("/docs/api/"),
+			},
+			{
+				heading: "OpenAPI specifications",
+				summary: "The raw OpenAPI (JSON) sources for the API references above.",
+				// Linked as-is rather than through .md versions: the JSON spec is
+				// already the LLM-friendly artifact for these pages.
+				items: Object.values(apiSpecs || {})
+					.sort((a, b) => a.name.localeCompare(b.name))
+					.map((spec) => ({
+						title: [spec.title, spec.version].filter(Boolean).join(" "),
+						link: `/api-specs/${spec.name}.json`,
+						description: (spec.description || `${spec.operationCount} operations`)
+							.replace(/\s+/g, " ")
+							.trim()
+							.slice(0, 200),
+					})),
+			},
+			{
+				heading: "Documentation",
+				summary:
+					"Developer guides and references for VoiceML, voice, messaging, E911, and SDKs.",
+				match: (url) => url.startsWith("/docs/") || url.startsWith("/developers/"),
+			},
+			{
+				heading: "Support: voice and SIP trunking",
+				summary:
+					"Setup and troubleshooting guides for SIP trunking, PBX and endpoint integration, codecs, NAT, and network configuration.",
+				match: (url) => url.startsWith("/support/voice/"),
+			},
+			{
+				heading: "Support: VoiceML",
+				summary: "Guides for building and debugging VoiceML applications.",
+				match: (url) => url.startsWith("/support/voiceml/"),
+			},
+			{
+				heading: "Support: AI agent calling compliance",
+				summary:
+					"The AI agent calling compliance flow: law basics, consent, calling restrictions, outbound and inbound flows, state laws, liability, and a checklist. Informational, not legal advice.",
+				match: (url) => url.startsWith("/support/ai-agents/"),
+			},
+			{
+				heading: "Support: messaging",
+				summary:
+					"A2P 10DLC registration, opt-in and opt-out compliance, and messaging setup guides.",
+				match: (url) => url.startsWith("/support/messaging/"),
+			},
+			{
+				heading: "Support",
+				summary: "Support hub and ticketing.",
+				match: (url) => url.startsWith("/support/"),
+			},
+			{
+				heading: "Enterprise, integrators, and infrastructure",
+				summary:
+					"Wholesale voice programs, migration services, integrator offerings, and network infrastructure.",
+				match: (url) =>
+					startsWithAny(url, ["/enterprise/", "/integrators/", "/infrastructure/"]),
+			},
+			{
+				heading: "Pricing and company",
+				summary:
+					"Rates, FAQ, legal, company information, network status, changelog, and account pages.",
+				match: () => true,
+			},
+		];
+		const entries = collectPageEntries(allPages, apiSpecs);
+		// First matching section wins; the catch-all takes the remainder.
+		const buckets = sections.map((section) => (section.items ? [...section.items] : []));
+		for (const entry of entries) {
+			const index = sections.findIndex(
+				(section) => !section.items && section.match(entry.url)
+			);
+			if (index !== -1) buckets[index].push(entry);
+		}
+		const out = [
+			`# ${site.brand}`,
+			"",
+			`> ${site.tagline}. ${site.description}`,
+			"",
+			`Base URL: ${String(site.url).replace(/\/+$/, "")}/`,
+			"",
+			"Every page on this site has a markdown version generated beside its HTML, and the links below point at those .md files; the human HTML page sits at the same URL without the markdown suffix (index.md for directory URLs). Key entry points:",
+			"",
+			`- Home page: [${site.brand} home](${markdownUrl("/")})`,
+			"- Machine-readable index of every page: [/search-index.json](/search-index.json)",
+			"- Sitemap: [/sitemap.xml](/sitemap.xml)",
+		];
+		sections.forEach((section, index) => {
+			const items = buckets[index];
+			if (items.length === 0) return;
+			out.push("", `## ${section.heading}`, "");
+			if (section.summary) out.push(section.summary, "");
+			for (const entry of items) {
+				const link = entry.link || markdownUrl(entry.url);
+				out.push(
+					`- [${entry.title}](${link})${entry.description ? `: ${entry.description}` : ""}`
+				);
+			}
+		});
+		return `${out.join("\n")}\n`;
 	});
 
 	eleventyConfig.addShortcode("breadcrumbsJsonLd", function (pageUrl, allPages, siteUrl) {

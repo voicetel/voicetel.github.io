@@ -47,6 +47,28 @@ description: "Contact VoiceTel for sales, support, billing, porting, partnership
 <!-- FreeScout chat widget — floats bottom-right on this page only. -->
 <script>var FreeScoutW={s:{"color":"#2c3e50","position":"br","locale":"en","id":3852066026}};(function(d,e,s){if(d.getElementById("freescout-w"))return;a=d.createElement(e);m=d.getElementsByTagName(e)[0];a.async=1;a.id="freescout-w";a.src=s;m.parentNode.insertBefore(a, m)})(document,"script","https://desk.support.voicetel.com/modules/enduserportal/js/widget.js?v=2437");</script>
 
+<!-- The widget appends its launcher and its "powered by" line to <body>,
+     outside the page landmarks. Each moves into a landmark as it appears: the
+     fixed-position launcher into <main>, and the line into the footer, where
+     it renders in the same place. The widget finds its elements by id, so it
+     keeps working. -->
+<script>
+	(() => {
+		const landmarkFor = new Map([
+			["fsw-btn", "main"],
+			["fsw-powered", "footer.footer"],
+		]);
+		new MutationObserver((records) => {
+			for (const { addedNodes } of records) {
+				for (const node of addedNodes) {
+					const landmark = landmarkFor.get(node.id);
+					if (landmark) document.querySelector(landmark).append(node);
+				}
+			}
+		}).observe(document.body, { childList: true });
+	})();
+</script>
+
 <!-- Hero "Email support" CTA opens the FreeScout widget by clicking its
      launcher (#fsw-btn). Polls briefly because the widget script is
      async; gives up after ~3s. -->

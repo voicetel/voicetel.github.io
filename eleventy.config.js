@@ -589,6 +589,23 @@ export default function (eleventyConfig) {
 		return content.replace(TM_SKIP, (match) => (match[0] === "<" ? match : TM_TWILIO));
 	});
 
+	// A scroll container has to be keyboard-focusable: arrow keys scroll the
+	// focused element, and a keyboard user has no other way to reach the lines
+	// that overflow a code block or the columns that overflow a wide table.
+	// The syntax-highlight plugin sets tabindex on the <pre> elements it
+	// renders; this covers the hand-written ones and the table wrappers, so a
+	// template never has to remember it. Markup built by a script (see
+	// src/assets/js) sets tabindex itself.
+	eleventyConfig.addTransform("scrollableRegions", function (content, outputPath) {
+		if (!outputPath || !outputPath.endsWith(".html")) return content;
+		return content.replace(/<(pre|div)\b([^>]*)>/g, (tag, name, attrs) => {
+			const scrollable = name === "pre" || /\bclass="table-container"/.test(attrs);
+			return scrollable && !/\stabindex=/.test(attrs)
+				? `<${name}${attrs} tabindex="0">`
+				: tag;
+		});
+	});
+
 	return {
 		dir: {
 			input: "src",

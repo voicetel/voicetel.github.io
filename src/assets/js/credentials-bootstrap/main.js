@@ -123,7 +123,9 @@ function renderPending(target) {
 function renderError(target, message, detail, elapsedMs) {
 	const elapsed =
 		elapsedMs !== undefined ? ` <span class="form-note">(${elapsedMs} ms)</span>` : "";
-	const detailHtml = detail ? `<pre class="code-block"><code>${escape(detail)}</code></pre>` : "";
+	const detailHtml = detail
+		? `<pre class="code-block" tabindex="0"><code>${escape(detail)}</code></pre>`
+		: "";
 	target.innerHTML = `
 		<div class="alert alert-error" role="alert">
 			<strong>Could not retrieve key.</strong>${elapsed}

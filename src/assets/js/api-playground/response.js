@@ -60,10 +60,10 @@ function renderBody(result) {
 	}
 	if (result.bodyJson !== undefined && result.bodyJson !== null) {
 		const pretty = JSON.stringify(result.bodyJson, null, 2);
-		return `<pre class="code-block" data-lang="json"><code>${escapeText(pretty)}</code></pre>`;
+		return `<pre class="code-block" data-lang="json" tabindex="0"><code>${escapeText(pretty)}</code></pre>`;
 	}
 	if (result.bodyText) {
-		return `<pre class="code-block"><code>${escapeText(result.bodyText)}</code></pre>`;
+		return `<pre class="code-block" tabindex="0"><code>${escapeText(result.bodyText)}</code></pre>`;
 	}
 	return `<p class="playground-empty">Empty response body.</p>`;
 }

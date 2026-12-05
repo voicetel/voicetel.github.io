@@ -27,7 +27,7 @@ eleventyComputed:
 			</header>
 			<p class="oss-card__description">{{ sdk.description }}</p>
 			<p class="oss-card__install">
-				{% if sdk.installLabel %}<span class="oss-card__install-label">{{ sdk.installLabel }}</span>{% endif %}<code>{{ sdk.install }}</code>
+				{% if sdk.installLabel %}<span class="oss-card__install-label">{{ sdk.installLabel }}</span>{% endif %}<code tabindex="0">{{ sdk.install }}</code>
 			</p>
 			<p class="oss-card__url"><a href="{{ sdk.repo }}">{{ sdk.repo | replace("https://", "") }}</a></p>
 		</article>

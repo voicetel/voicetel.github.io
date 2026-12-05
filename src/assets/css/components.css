@@ -21,20 +21,31 @@
 
 /* ─── Alert ─── */
 
+/* Mirrors the callout layout in article.css: an icon column beside a column
+   in which every child stacks. Keep the two in step. */
 .alert {
 	padding: var(--space-3) var(--space-4);
 	border-radius: var(--radius-sm);
 	margin-bottom: var(--space-4);
 	border: 1px solid transparent;
-	display: flex;
-	align-items: flex-start;
-	gap: var(--space-2);
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	align-items: start;
+	row-gap: var(--space-2);
 }
 
 .alert::before {
-	flex-shrink: 0;
+	grid-column: 1;
+
+	/* Spacing on the icon rather than a column-gap: an .alert with no
+	   modifier has no icon, and its text then starts on the left edge. */
+	padding-right: var(--space-2);
 	font-weight: var(--weight-bold);
 	line-height: 1.4;
+}
+
+.alert > * {
+	grid-column: 2;
 }
 
 .alert-success {

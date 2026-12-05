@@ -178,6 +178,8 @@ section.section--white {
 
 /* ─── Typography helpers ─── */
 
+/* Wraps onto another line when its items do not fit, instead of running
+   past the viewport. */
 .eyebrow {
 	font-family: var(--font-mono);
 	font-size: 11.5px;
@@ -187,6 +189,7 @@ section.section--white {
 	color: var(--muted);
 	display: inline-flex;
 	align-items: center;
+	flex-wrap: wrap;
 	gap: 10px;
 	margin: 0;
 }

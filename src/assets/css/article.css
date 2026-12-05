@@ -129,6 +129,17 @@
 	border-radius: var(--r-1);
 }
 
+/* A long URL, path, or command wraps instead of widening the page. A table
+   keeps its columns and scrolls inside its wrapper. */
+.article a,
+.article code {
+	overflow-wrap: anywhere;
+}
+
+.article .table-container code {
+	overflow-wrap: normal;
+}
+
 .article blockquote {
 	padding: 4px 0 4px 18px;
 	border-left: 3px solid var(--border-strong);
@@ -478,11 +489,6 @@
 .article .data-table p,
 .article .data-table li {
 	max-width: none;
-}
-
-/* Long email addresses and URLs wrap instead of widening the table on phones. */
-.article .data-table td a {
-	overflow-wrap: anywhere;
 }
 
 @media (width <= 560px) {

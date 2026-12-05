@@ -530,7 +530,11 @@ textarea {
 	border-top: 2px solid var(--btn-secondary-border);
 }
 
+/* The wrapper is the containing block of the absolutely positioned hidden
+   labels in the table, so they scroll and clip with it instead of widening
+   the page. */
 .pricing-calc-wrapper {
+	position: relative;
 	overflow-x: auto;
 	margin: var(--space-5) 0;
 }

@@ -431,6 +431,14 @@ header.header {
 	transform: translateX(2px);
 }
 
+/* A long label wraps rather than running past the viewport on narrow phones. */
+@media (width <= 360px) {
+	.btn {
+		line-height: 1.3;
+		white-space: normal;
+	}
+}
+
 .btn--primary,
 .btn-primary {
 	background: var(--blue);

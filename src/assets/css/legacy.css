@@ -72,6 +72,17 @@ code {
 	border-radius: var(--radius-sm);
 }
 
+/* Mirrors article.css: a long URL, path, or command wraps instead of widening
+   the page. A table keeps its columns and scrolls inside its wrapper. */
+a,
+code {
+	overflow-wrap: anywhere;
+}
+
+.table-container code {
+	overflow-wrap: normal;
+}
+
 pre {
 	font-family: var(--font-mono);
 	font-size: var(--text-sm);

@@ -71,12 +71,40 @@ if (form) {
 			}
 
 			const data = await response.json();
+			const reason = rejectionReason(data);
+			if (reason) {
+				throw new Error(reason);
+			}
 			renderResult(data);
 		} catch (error) {
 			submitBtn.disabled = false;
 			submitBtn.textContent = originalLabel;
+			// Turnstile tokens are single-use, so a retry needs a fresh challenge.
+			if ("turnstile" in window) {
+				window.turnstile.reset();
+			}
 			showError(error.message);
 		}
+	}
+
+	// The portal answers a rejected signup with HTTP 200 and the reason in the
+	// password field; only a numeric username with a password is a new account.
+	function rejectionReason(data) {
+		if (!data || typeof data !== "object") {
+			return "The portal returned an unexpected response.";
+		}
+		if (data.password === "Captcha") {
+			return "The security check couldn't be verified. Please complete it again.";
+		}
+		if (data.password === "Email") {
+			return "That email address isn't valid.";
+		}
+		if (data.password === "Already Exists") {
+			return "An account with this email already exists.";
+		}
+		const created =
+			typeof data.username === "number" && typeof data.password === "string" && data.password;
+		return created ? "" : "The portal returned an unexpected response.";
 	}
 
 	function renderResult(data) {

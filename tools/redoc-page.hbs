@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf8" />
+  <title>{{title}}</title>
+  <!-- needed for adaptive design -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      padding: 0;
+      margin: 0;
+    }
+  </style>
+  {{{redocHead}}}
+  <style>
+    /* Contrast for the colors Redoc hard-codes, or draws on two different
+       backgrounds from one value. tools/redocly.yaml covers the rest. */
+    #redoc h5 {
+      color: #606568;
+    }
+
+    /* Inline code in prose and tables, and bare inline code set directly on
+       its Markdown container. Sample code lives under .redoc-json and keeps
+       its own color. */
+    #redoc :is(p, li, td, th, [html]) > code {
+      color: #c91e1a;
+    }
+
+    /* Response tabs: the unselected tab is tabTextColor on the dark panel,
+       the selected tab the same color on white. */
+    #redoc li.react-tabs__tab--selected.tab-success {
+      color: #1d8127;
+    }
+
+    #redoc li.react-tabs__tab--selected.tab-error {
+      color: #d41f1c;
+    }
+
+    #redoc li.react-tabs__tab--selected.tab-redirect {
+      color: #935f00;
+    }
+
+    #redoc li.react-tabs__tab--selected.tab-info {
+      color: #1b7ca4;
+    }
+  </style>
+  {{#unless disableGoogleFont}}<link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,700|Roboto:300,400,700" rel="stylesheet">{{/unless}}
+</head>
+
+<body>
+  <!-- Redoc renders the whole reference, its menu included, inside #redoc. -->
+  <main>
+    {{{redocHTML}}}
+  </main>
+</body>
+
+</html>

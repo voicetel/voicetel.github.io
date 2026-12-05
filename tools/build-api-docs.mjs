@@ -81,7 +81,16 @@ for (const spec of specs) {
 	process.stdout.write(`  ${name === mm ? mm : `${mm}/${name}`} `);
 	const start = Date.now();
 	try {
-		await exec("npx", ["--no-install", "redocly", "build-docs", specPath, "--output", outFile]);
+		await exec("npx", [
+			"--no-install",
+			"redocly",
+			"build-docs",
+			specPath,
+			"--output",
+			outFile,
+			"--config",
+			resolve(ROOT, "tools/redocly.yaml"),
+		]);
 		const isConsolidated = name === mm;
 		const urlPath = isConsolidated ? `/docs/api/${mm}/` : `/docs/api/${mm}/${name}/`;
 		const title = `${parsed.info?.title || name} — ${SITE_BRAND}`;

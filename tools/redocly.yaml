@@ -1,0 +1,28 @@
+# Redoc options for `npm run docs:api` (tools/build-api-docs.mjs). Anything
+# not listed keeps the Redoc default.
+theme:
+  openapi:
+    htmlTemplate: ./redoc-page.hbs
+    theme:
+      colors:
+        # Redoc's defaults miss WCAG 2.1 AA contrast (4.5:1): it derives
+        # secondary text by lightening #333 (2.9:1 on white), and the success
+        # and error tab labels are 3.6:1 and 3.5:1 on the dark response panel.
+        # Each value is the nearest shade of the same hue that clears 4.5:1
+        # wherever it is used. Secondary text is drawn at 90% opacity in the
+        # schema tables, which sets its limit.
+        text:
+          secondary: "#606568"
+        warning:
+          # White on the warning orange (the "Deprecated" badge) is 2:1.
+          contrastText: "#263238"
+        responses:
+          success:
+            tabTextColor: "#22962d"
+          error:
+            tabTextColor: "#e74a48"
+          redirect:
+            # The 302 description is set in this color on a light tint of
+            # itself; the tab on the dark panel keeps the original orange.
+            color: "#935f00"
+            tabTextColor: "#ffa500"

@@ -4,9 +4,9 @@
 // version via rel="alternate" type="text/markdown".
 //
 // Run after `eleventy` and `docs:api` (npm run docs:md) so Redoc-rendered
-// API pages are covered too. Pages whose <main> carries little text —
-// client-rendered shells like the API reference and the studio — get a
-// title + description stub instead of an empty conversion. Redirect
+// API pages are covered too. Redoc pages and pages whose <main> carries
+// little text — client-rendered shells like the studio — get a title +
+// description stub instead of an empty or unusable conversion. Redirect
 // stubs and the 404 page are skipped.
 
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -90,10 +90,11 @@ for (const file of htmlFiles(SITE_DIR)) {
 		skipped += 1;
 		continue;
 	}
-	// Redoc API pages are client-rendered shells with no <main>; they, and any
-	// page whose converted text is too thin to be useful, fall back to a
-	// title + description stub. Pages with neither content nor title are skipped.
-	const main = extractMain(html);
+	// A Redoc API page is a reference interface rather than an article: it
+	// gets a title + description stub, not a conversion of its navigation and
+	// panels. So does any page whose converted text is too thin to be useful.
+	// Pages with neither content nor title are skipped.
+	const main = html.includes('id="redoc"') ? null : extractMain(html);
 	let md = main === null ? "" : turndown.turndown(main).trim();
 	if (md.replace(/\s+/g, " ").length < MIN_CONVERTED_LENGTH) {
 		const title = titleOf(html);

@@ -14,3 +14,5 @@ src/assets/js/phone-web-provisioning-remote.js
 src/assets/js/phone-web-agent-commands.js
 src/assets/css/phone-web.css
 src/phone/applications/web/index.njk
+# Prettier's Handlebars printer drops the doctype from this template.
+tools/redoc-page.hbs

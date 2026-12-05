@@ -16,14 +16,11 @@ description: "Create a VoiceTel account for voice, messaging, numbers, SIP trunk
 		<h3 id="kyc-heading">KYC required for activation</h3>
 		<p>Creating an account does not enable service. After phone and email verification and acceptance of the Terms, the portal immediately redirects you to a third-party identity verification provider, which handles the identity verification in its own hosted flow. Be prepared to provide:</p>
 		<ul>
-			<li>A valid state-issued driver's license or government-issued photo ID.</li>
+			<li>A valid state-issued driver's license or government-issued photo ID. You must be a US or Canadian resident.</li>
 			<li>A recent utility bill or mobile telephone bill for proof-of-address verification.</li>
 			<li>Passive liveness and face-match checks, plus AML screening, in the provider's flow.</li>
 			<li>A separate VoiceTel certification, submitted electronically after the provider returns you to the portal, confirming that the documents are valid and describing the nature of the traffic you intend to send.</li>
-			<li>You must be a US or Canadian resident.</li>
 		</ul>
-		<p>The verification provider collects the identity and address materials in its hosted flow. VoiceTel retains the provider's identity decision JSON, including extracted identity and AML fields and returned short-lived media links, in an internal restricted KYC ticket note. The restricted KYC ticket also records operational verification references and status plus the certification hash, submission timestamp, and IP address. ID images, selfies, and address documents themselves are not uploaded to VoiceTel support.</p>
-		<p>Review the <a href="/legal/#privacy">VoiceTel Privacy Policy</a>. VoiceTel staff reviews the completed packet and makes the final activation decision; verification or certification submission never enables service automatically.</p>
 	</aside>
 
 	<form id="signup-form" action="{{ site.portalUrl }}{{ site.formEndpoints.signup }}" data-fallback-url="{{ site.portalUrl }}/signup.html" method="post" class="form-grid full-width">
@@ -56,13 +53,11 @@ description: "Create a VoiceTel account for voice, messaging, numbers, SIP trunk
 			<h2 id="signup-confirm-title">Before you continue</h2>
 			<p>Account activation is conditional on completing identity verification, VoiceTel traffic certification, and staff review. Please confirm you are prepared to complete each of the following:</p>
 			<ul>
-				<li>Identity verification hosted by a third-party provider, using a valid government-issued photo ID</li>
+				<li>Identity verification hosted by a third-party provider, using a valid government-issued photo ID; you must be a US or Canadian resident</li>
 				<li>Passive liveness, face match, and AML screening through the verification provider</li>
 				<li>Proof of address using a recent utility or mobile-telephone bill through the verification provider</li>
 				<li>A separate electronic VoiceTel certification of document validity and intended traffic after the provider returns you to the portal</li>
-				<li>Residency in the United States or Canada</li>
 			</ul>
-			<p>The verification provider collects the ID images, liveness capture, and proof-of-address document in its hosted flow. VoiceTel retains the provider's identity decision response in an internal restricted KYC ticket note; ID images, selfies, and address documents themselves are not uploaded to VoiceTel support.</p>
 			<p>Accounts that cannot complete verification and certification will not be activated. Submitting either step does not automatically enable service: VoiceTel staff reviews the packet and makes the final decision.</p>
 			<div class="quote-dialog__actions">
 				<button type="button" class="btn btn-warning" data-signup-cancel>Not yet</button>

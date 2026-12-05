@@ -362,10 +362,14 @@
 
 /* ─── Callouts ─── */
 
+/* An icon column beside a content column. Alerts are not limited to one
+   paragraph: the signup result, the tool status banners, and some notes add
+   <strong>, <p>, <ul>, and <dl> children, which stack in the content column. */
 .article .alert {
-	display: flex;
-	align-items: flex-start;
-	gap: 10px;
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	align-items: start;
+	row-gap: 8px;
 	margin: 16px 0 20px;
 	padding: 14px 18px;
 	border: 1px solid var(--border);
@@ -377,9 +381,17 @@
 }
 
 .article .alert::before {
-	flex-shrink: 0;
+	grid-column: 1;
+
+	/* Spacing on the icon rather than a column-gap: an .alert with no
+	   modifier has no icon, and its text then starts on the left edge. */
+	padding-right: 10px;
 	font-weight: 700;
 	line-height: 1.5;
+}
+
+.article .alert > * {
+	grid-column: 2;
 }
 
 .article .alert p,
@@ -389,10 +401,6 @@
 .article .alert-error p {
 	margin: 0;
 	max-width: none;
-}
-
-.article .alert p + p {
-	margin-top: 8px;
 }
 
 .article .alert-info::before {

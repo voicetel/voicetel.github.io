@@ -14,14 +14,16 @@ description: "Create a VoiceTel account for voice, messaging, numbers, SIP trunk
 
 	<aside class="caveat-block" aria-labelledby="kyc-heading">
 		<h3 id="kyc-heading">KYC required for activation</h3>
-		<p>Full Know Your Customer verification is required by law before service is enabled. After signup you will be asked to provide:</p>
+		<p>Creating an account does not enable service. After phone and email verification and acceptance of the Terms, the portal immediately redirects you to a third-party identity verification provider, which handles the identity verification in its own hosted flow. Be prepared to provide:</p>
 		<ul>
 			<li>A valid state-issued driver's license or government-issued photo ID.</li>
-			<li>Address verification via a recent utility bill or mobile telephone bill.</li>
-			<li>A photo of yourself holding the same ID for verification purposes.</li>
-			<li>A signed certification that the documents are valid, including a statement describing the nature of the traffic you intend to send.</li>
+			<li>A recent utility bill or mobile telephone bill for proof-of-address verification.</li>
+			<li>Passive liveness and face-match checks, plus AML screening, in the provider's flow.</li>
+			<li>A separate VoiceTel certification, submitted electronically after the provider returns you to the portal, confirming that the documents are valid and describing the nature of the traffic you intend to send.</li>
 			<li>You must be a US or Canadian resident.</li>
 		</ul>
+		<p>The verification provider collects the identity and address materials in its hosted flow. VoiceTel retains the provider's identity decision JSON, including extracted identity and AML fields and returned short-lived media links, in an internal restricted KYC ticket note. The restricted KYC ticket also records operational verification references and status plus the certification hash, submission timestamp, and IP address. ID images, selfies, and address documents themselves are not uploaded to VoiceTel support.</p>
+		<p>Review the <a href="/legal/#privacy">VoiceTel Privacy Policy</a>. VoiceTel staff reviews the completed packet and makes the final activation decision; verification or certification submission never enables service automatically.</p>
 	</aside>
 
 	<form id="signup-form" action="{{ site.portalUrl }}{{ site.formEndpoints.signup }}" data-fallback-url="{{ site.portalUrl }}/signup.html" method="post" class="form-grid full-width">
@@ -46,21 +48,22 @@ description: "Create a VoiceTel account for voice, messaging, numbers, SIP trunk
 	<div id="signup-result" class="alert alert-success" hidden role="status" aria-live="polite">
 		<p><strong>Check your email.</strong> Your activation link is on the way.</p>
 		<dl class="signup-credentials"></dl>
-		<p>Once activated, sign in to the <a href="{{ site.loginUrl }}">portal</a> to add billing, configure services, and provision numbers.</p>
+		<p>Follow the activation link and portal prompts to complete the verification and certification steps below. VoiceTel staff reviews the completed packet before activating service.</p>
 	</div>
 
 	<dialog class="quote-dialog quote-dialog--wide" data-signup-dialog aria-labelledby="signup-confirm-title">
 		<form method="dialog" data-signup-confirm-form>
 			<h2 id="signup-confirm-title">Before you continue</h2>
-			<p>Account activation is conditional on completing Know Your Customer (KYC) verification. Please confirm you are prepared to provide each of the following:</p>
+			<p>Account activation is conditional on completing identity verification, VoiceTel traffic certification, and staff review. Please confirm you are prepared to complete each of the following:</p>
 			<ul>
-				<li>A valid government-issued photo ID</li>
-				<li>A recent utility or mobile-telephone bill for address verification</li>
-				<li>A photo of yourself holding the same ID</li>
-				<li>A signed certification of document validity and intended traffic</li>
+				<li>Identity verification hosted by a third-party provider, using a valid government-issued photo ID</li>
+				<li>Passive liveness, face match, and AML screening through the verification provider</li>
+				<li>Proof of address using a recent utility or mobile-telephone bill through the verification provider</li>
+				<li>A separate electronic VoiceTel certification of document validity and intended traffic after the provider returns you to the portal</li>
 				<li>Residency in the United States or Canada</li>
 			</ul>
-			<p>Accounts that cannot complete verification will not be activated. If you are not in a position to submit these materials, we'd rather not waste your time.</p>
+			<p>The verification provider collects the ID images, liveness capture, and proof-of-address document in its hosted flow. VoiceTel retains the provider's identity decision response in an internal restricted KYC ticket note; ID images, selfies, and address documents themselves are not uploaded to VoiceTel support.</p>
+			<p>Accounts that cannot complete verification and certification will not be activated. Submitting either step does not automatically enable service: VoiceTel staff reviews the packet and makes the final decision.</p>
 			<div class="quote-dialog__actions">
 				<button type="button" class="btn btn-warning" data-signup-cancel>Not yet</button>
 				<button type="submit" class="btn btn-primary" data-signup-confirm>I'm ready — create my account</button>
@@ -74,7 +77,9 @@ description: "Create a VoiceTel account for voice, messaging, numbers, SIP trunk
 	<ol>
 		<li><strong>Verify your phone number.</strong> A one-time PIN is sent by SMS; enter it to confirm the number is yours.</li>
 		<li><strong>Verify your email.</strong> Check your inbox for an activation link from VoiceTel and click through to confirm.</li>
-		<li><strong>Complete KYC.</strong> Submit your government-issued photo ID, address-verification bill, ID-holding selfie, and signed nature-of-traffic certification for review.</li>
-		<li><strong>Start building.</strong> Use API keys, SIP credentials, or VoiceTel apps to make your first call or send your first message.</li>
+		<li><strong>Accept the Terms.</strong> Review and accept the VoiceTel Terms after phone and email verification. The portal then immediately redirects you to the third-party identity verification provider.</li>
+		<li><strong>Complete third-party identity verification.</strong> Use the provider's hosted flow for government-issued ID verification, passive liveness, face match, AML screening, and proof of address. The provider returns you to VoiceTel afterward.</li>
+		<li><strong>Submit the VoiceTel traffic certification.</strong> Complete the separate certification of document validity and intended traffic. Direct electronic submission automatically sends the verification and certification packet to the VoiceTel staff review queue.</li>
+		<li><strong>Wait for staff activation.</strong> VoiceTel staff reviews the packet and makes the final activation decision at its discretion. Service is never enabled automatically. After staff activation, you can configure services and start building.</li>
 	</ol>
 </section>

@@ -7,7 +7,7 @@ description: "VoiceTel terms and conditions, acceptable use policy, child safety
 <p class="eyebrow">Legal</p>
 <h1>Terms, policies, and service agreements.</h1>
 <p class="lede">These terms govern use of VoiceTel services. Customer's use of any Service constitutes acceptance of all applicable agreements below.</p>
-<p class="caveat-note"><strong>Last updated:</strong> 2026-11-24.</p>
+<p class="caveat-note"><strong>Last updated:</strong> 2026-12-05.</p>
 
 <section class="section-block">
 	<h2>Contents</h2>
@@ -238,11 +238,16 @@ description: "VoiceTel terms and conditions, acceptable use policy, child safety
 	<h3>2. Information We Collect</h3>
 	<p>Data is collected only for lawful, disclosed purposes:</p>
 	<ul>
-		<li><strong>Account and billing data.</strong> Names, business details, email addresses, postal addresses, telephone numbers, payment and prepaid-balance information, tax identifiers, KYC and compliance documentation, and correspondence with sales, support, or compliance teams.</li>
+		<li><strong>Account and billing data.</strong> Names, business details, email addresses, postal addresses, telephone numbers, payment and prepaid-balance information, tax identifiers, KYC and compliance records, and correspondence with sales, support, or compliance teams.</li>
 		<li><strong>Service usage data.</strong> Call detail records, SIP signaling metadata, message logs and delivery reports, number and campaign registration data, lookups requested through the API or portal, and recordings or transcripts where the customer has enabled those features.</li>
 		<li><strong>Technical data.</strong> IP addresses, API credential metadata, portal session data, and server logs used for security, billing, and troubleshooting.</li>
 		<li><strong>Website data.</strong> Information submitted through forms on this site, such as signup, contact, and porting requests.</li>
 	</ul>
+	<h3>2A. Identity Verification and Traffic Certification</h3>
+	<p>After phone and email verification and acceptance of the Terms, the portal immediately redirects the applicant to a third-party identity verification provider's hosted flow. The provider collects government-issued identity documents and data, liveness or selfie captures, and proof-of-address documents and data to perform the configured ID verification, passive liveness, face match, AML screening, and proof-of-address checks. The provider's own notices, presented in its hosted flow, govern its collection, processing, and retention practices.</p>
+	<p>VoiceTel receives and retains the provider's full identity decision JSON in an internal restricted KYC ticket note in the existing FreeScout staff queue. This record includes extracted identity and AML fields, verification decision data, and returned short-lived media links; it is not limited to a verification status. ID images, selfies, and address documents themselves are not uploaded to VoiceTel support.</p>
+	<p>The restricted KYC ticket also records operational verification references and status plus the traffic-certification hash, submission timestamp, and IP address. After the provider returns the applicant to VoiceTel, the applicant completes the separate VoiceTel traffic certification. Direct electronic submission automatically sends the verification and certification packet to the existing FreeScout staff queue. VoiceTel staff reviews the packet and makes the final activation decision at its discretion. Neither a provider result nor certification submission enables service automatically.</p>
+	<p>Applicants must be US or Canadian residents and provide the identity, address, business, commercial-presence, authority, and regulatory evidence required for their account type. The VoiceTel traffic certification includes confirmation of document validity, a description of intended traffic, and the required certification concerning adverse final determinations for violating state or federal robocall rules. Meeting the documentation requirements does not guarantee activation.</p>
 	<h3>3. Legal Bases for Processing</h3>
 	<p>We process personal data based on: (a) performance of the contract with the customer; (b) compliance with legal and regulatory obligations, including telecommunications, tax, law-enforcement, and lawful-intercept requirements; (c) consent, where required, such as for marketing communications; and (d) legitimate interests in operating, securing, billing, and improving the Services and preventing fraud and abuse.</p>
 	<h3>4. Cookies and Tracking</h3>
@@ -256,7 +261,7 @@ description: "VoiceTel terms and conditions, acceptable use policy, child safety
 	<h3>6. Exercising Your Rights</h3>
 	<p>Requests must be submitted through designated channels: email <a href="mailto:{{ site.webEmails.compliance }}">{{ site.webEmails.compliance }}</a>, or write to United Internet Services, LLC d/b/a VoiceTel at the postal address listed on the <a href="/contact/">contact page</a>. We verify the identity of each requester before responding and respond within the timeframe required by applicable law. Individuals whose data we process on behalf of a VoiceTel customer — for example, parties to a call or recipients of a message — should direct requests to that customer in the first instance.</p>
 	<h3>7. Retention</h3>
-	<p>Personal data is retained for the duration of the customer relationship and thereafter only as long as necessary for billing and collections, contractual, tax, telecommunications recordkeeping, lawful-intercept, and other legal obligations, or to establish, exercise, or defend legal claims. When data is no longer required, it is deleted or irreversibly anonymized.</p>
+	<p>VoiceTel personal data is retained for the duration of the customer relationship and thereafter only as long as necessary for billing and collections, contractual, tax, telecommunications recordkeeping, lawful-intercept, identity-verification, compliance, fraud-prevention, and other legal obligations, or to establish, exercise, or defend legal claims. This VoiceTel retention standard applies to the provider's identity decision JSON and returned media links retained in restricted KYC ticket notes, and to VoiceTel's operational verification and certification records. The verification provider's hosted verification data and media are subject to the provider's own current notices and retention settings, presented in its hosted flow; this policy does not specify the provider's retention period. When VoiceTel data is no longer required, VoiceTel deletes or irreversibly anonymizes it.</p>
 	<h3>8. Security</h3>
 	<p>VoiceTel applies appropriate technical and organizational measures to safeguard data, including access controls, least-privilege personnel access, and protections for data in transit between customers and the Services.</p>
 	<h3>9. Disclosure and International Transfers</h3>

@@ -449,6 +449,17 @@
 	font-size: 14.5px;
 }
 
+/* A caveat that opens a page is titled with an h2, after the h1; one that
+   follows a section heading is titled with an h3. It looks the same either
+   way, at the h3 size. */
+.article .caveat-block :is(h2, h3) {
+	font-size: 19px;
+	line-height: 1.35;
+	letter-spacing: -0.015em;
+	margin: 32px 0 10px;
+	max-width: none;
+}
+
 .article .caveat-block p:last-child {
 	margin-bottom: 0;
 }

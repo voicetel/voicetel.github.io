@@ -1794,6 +1794,13 @@ textarea {
 	margin: var(--space-5) 0;
 }
 
+/* Mirrors article.css: the caveat title is an h2 or an h3 depending on where
+   the caveat sits, and takes the h3 size in both cases. */
+.caveat-block h2 {
+	font-size: var(--text-lg);
+	margin-top: var(--space-5);
+}
+
 /* FAQ search */
 
 .faq-search {

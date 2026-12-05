@@ -13,7 +13,7 @@ description: "Configure FreeSWITCH as an SBC for VoiceTel SIP trunking — Sofia
 </p>
 
 <aside class="caveat-block" aria-labelledby="freeswitch-fromuser-heading">
-	<h3 id="freeswitch-fromuser-heading">Critical: <code>from-user</code> must be the SIP account username, not the caller ID</h3>
+	<h2 id="freeswitch-fromuser-heading">Critical: <code>from-user</code> must be the SIP account username, not the caller ID</h2>
 	<p>The most common SIP integration mistake on FreeSWITCH is putting the caller-ID number in the SIP <code>From:</code> header username (the <code>$fU</code> channel variable). VoiceTel's termination side uses the From username for trunk identification and STIR/SHAKEN attestation; it must equal the SIP account username on every outbound call.</p>
 	<p>Set caller ID via the dialplan with <code>effective_caller_id_number</code> / <code>effective_caller_id_name</code> channel variables (which become P-Asserted-Identity and the From display-name) — never via <code>caller-id-in-from</code> on the gateway. See <a href="https://desk.support.voicetel.com/hc/1878557642/6/termination-fromtag">termination From-tag handling</a> for the full rationale.</p>
 </aside>

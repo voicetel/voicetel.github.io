@@ -27,32 +27,34 @@ description: "How SIP authentication type and DID routing interact on a VoiceTel
 <section class="section-block">
 	<h2>Authentication types</h2>
 	<p>VoiceTel supports four authentication type settings:</p>
-	<table>
-		<thead>
-			<tr>
-				<th>Authentication type</th>
-				<th>Behavior</th>
-			</tr>
-		</thead>
-		<tbody>
-			<tr>
-				<td><strong>Digest</strong></td>
-				<td>Standard SIP Digest authentication. The PBX authenticates with a SIP username and password.</td>
-			</tr>
-			<tr>
-				<td><strong>Lax (Digest &#124; IP)</strong></td>
-				<td>Allows SIP traffic that matches either valid Digest authentication or an approved source IP address. IP-based acceptance depends on the configured IP address list.</td>
-			</tr>
-			<tr>
-				<td><strong>IP</strong></td>
-				<td>Source-IP authentication. The source IP address must match an approved IP address in the account configuration.</td>
-			</tr>
-			<tr>
-				<td><strong>Strict (Digest + IP)</strong></td>
-				<td>Requires both valid SIP Digest authentication <em>and</em> a matching approved source IP address.</td>
-			</tr>
-		</tbody>
-	</table>
+	<div class="table-container">
+		<table class="data-table">
+			<thead>
+				<tr>
+					<th scope="col">Authentication type</th>
+					<th scope="col">Behavior</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td><strong>Digest</strong></td>
+					<td>Standard SIP Digest authentication. The PBX authenticates with a SIP username and password.</td>
+				</tr>
+				<tr>
+					<td><strong>Lax (Digest &#124; IP)</strong></td>
+					<td>Allows SIP traffic that matches either valid Digest authentication or an approved source IP address. IP-based acceptance depends on the configured IP address list.</td>
+				</tr>
+				<tr>
+					<td><strong>IP</strong></td>
+					<td>Source-IP authentication. The source IP address must match an approved IP address in the account configuration.</td>
+				</tr>
+				<tr>
+					<td><strong>Strict (Digest + IP)</strong></td>
+					<td>Requires both valid SIP Digest authentication <em>and</em> a matching approved source IP address.</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
 	<p>The correct authentication type depends on the customer's PBX, SBC, firewall, network design, and routing requirements. VoiceTel does not recommend a single authentication type for every deployment — the customer selects and configures the option that matches their infrastructure.</p>
 </section>
 
@@ -118,32 +120,34 @@ description: "How SIP authentication type and DID routing interact on a VoiceTel
 <section class="section-block">
 	<h2>Route destination options</h2>
 	<p>When adding or modifying DID routing, the routing type determines how calls are presented or where they are delivered.</p>
-	<table>
-		<thead>
-			<tr>
-				<th>Routing type</th>
-				<th>Behavior</th>
-			</tr>
-		</thead>
-		<tbody>
-			<tr>
-				<td><strong>User</strong></td>
-				<td>Calls to the DID appear as the username.</td>
-			</tr>
-			<tr>
-				<td><strong>DID</strong></td>
-				<td>Calls to the DID appear as the DID.</td>
-			</tr>
-			<tr>
-				<td><strong>Platform-specific product</strong></td>
-				<td>Calls route to a selected VoiceTel platform product or service.</td>
-			</tr>
-			<tr>
-				<td><strong>Route destination</strong></td>
-				<td>Calls route to a configured IP address, hostname, SIP URI, or destination.</td>
-			</tr>
-		</tbody>
-	</table>
+	<div class="table-container">
+		<table class="data-table">
+			<thead>
+				<tr>
+					<th scope="col">Routing type</th>
+					<th scope="col">Behavior</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td><strong>User</strong></td>
+					<td>Calls to the DID appear as the username.</td>
+				</tr>
+				<tr>
+					<td><strong>DID</strong></td>
+					<td>Calls to the DID appear as the DID.</td>
+				</tr>
+				<tr>
+					<td><strong>Platform-specific product</strong></td>
+					<td>Calls route to a selected VoiceTel platform product or service.</td>
+				</tr>
+				<tr>
+					<td><strong>Route destination</strong></td>
+					<td>Calls route to a configured IP address, hostname, SIP URI, or destination.</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
 	<p>Select the routing type that matches how the PBX, SBC, application, or VoiceTel platform service expects to receive calls.</p>
 </section>
 

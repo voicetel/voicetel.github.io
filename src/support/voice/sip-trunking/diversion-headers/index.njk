@@ -1,0 +1,188 @@
+---
+layout: layouts/article.njk
+title: "Diversion headers (RFC 5806)"
+description: "How VoiceTel handles SIP Diversion headers for forwarded calls, with FreeSWITCH and Asterisk configuration examples for receiving and propagating the original caller identity."
+---
+
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/voice/">Voice</a> / <a href="/support/voice/sip-trunking/">SIP Trunking</a> / Diversion headers (RFC 5806)</p>
+<h1>Diversion headers (RFC 5806).</h1>
+<p class="lede">When a call is forwarded — by a PBX, a carrier, or a SIP redirect server — the <code>Diversion</code> header (RFC 5806) carries the identity of the party that originally initiated the forward. VoiceTel reads this header on inbound calls and surfaces the originating number so your application knows who placed the call before it was redirected.</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="/signup/">Free trial</a>
+	<a class="btn btn-secondary" href="/contact/">Contact us</a>
+</p>
+
+<section class="section-block">
+	<h2>What the Diversion header carries</h2>
+	<p>RFC 5806 defines the <code>Diversion</code> SIP header for conveying call-forwarding information. It is added by the forwarding entity — the PBX, SBC, or carrier that redirects the call — and includes:</p>
+	<ul>
+		<li>The <strong>SIP URI or telephone number</strong> of the party that was called before the forward occurred (the diverting user).</li>
+		<li>A <strong>reason</strong> parameter indicating why the call was forwarded: <code>unknown</code>, <code>user-busy</code>, <code>no-answer</code>, <code>unconditional</code>, <code>deflection</code>, <code>unavailable</code>, or <code>time-of-day</code>.</li>
+		<li>An optional <strong>counter</strong> parameter tracking the number of forwards the call has undergone.</li>
+		<li>An optional <strong>privacy</strong> parameter (<code>full</code>, <code>uri</code>, <code>name</code>, or <code>off</code>).</li>
+	</ul>
+	<p>A typical <code>Diversion</code> header looks like this:</p>
+	<pre class="code-block" data-lang="text"><code>Diversion: &lt;sip:+12125551000@example.com&gt;;reason=user-busy;counter=1;privacy=off</code></pre>
+	<p>VoiceTel reads the URI in the <code>Diversion</code> header on inbound calls and makes the number available as the forwarded-from identity. If multiple <code>Diversion</code> headers are present, the outermost (first added) is used — that is the original caller before any forwarding occurred.</p>
+</section>
+
+<section class="section-block">
+	<h2>When VoiceTel reads the Diversion header</h2>
+	<p>VoiceTel inspects the <code>Diversion</code> header on inbound calls to a VoiceTel DID. When present, the diverted-from number populates:</p>
+	<ul>
+		<li><strong>VoiceML webhooks</strong> — the <code>ForwardedFrom</code> parameter on the initial voice request.</li>
+		<li><strong>REST Call resource</strong> — the <code>forwarded_from</code> field on the Call object.</li>
+	</ul>
+	<p>This lets your application distinguish a direct call from a forwarded one and route or greet the caller accordingly — for example, showing the original called number to an agent who answers a forwarded queue call.</p>
+	<p>VoiceTel does not add, modify, or remove <code>Diversion</code> headers on outbound calls. The header is read on the inbound leg only.</p>
+</section>
+
+<div class="alert alert-info" role="note">
+	<p>VoiceTel also reads the <code>History-Info</code> header (RFC 7044) as an alternative forwarding indicator. If both <code>Diversion</code> and <code>History-Info</code> are present on the same call, <code>Diversion</code> takes precedence.</p>
+</div>
+
+<section class="section-block">
+	<h2>FreeSWITCH configuration</h2>
+	<p>FreeSWITCH reads incoming <code>Diversion</code> headers automatically and exposes them as channel variables. The configuration below covers receiving forwarded calls from an upstream carrier and propagating diversion information when FreeSWITCH itself forwards a call.</p>
+
+	<h3>Reading the Diversion header on inbound calls</h3>
+	<p>FreeSWITCH populates these channel variables from an inbound <code>Diversion</code> header:</p>
+	<div class="table-container">
+		<table class="data-table">
+			<thead>
+				<tr>
+					<th scope="col">Channel variable</th>
+					<th scope="col">Contents</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr><td><code>sip_h_Diversion</code></td><td>Raw Diversion header value</td></tr>
+				<tr><td><code>sip_redirected_by</code></td><td>The URI from the Diversion header (Sofia sets this)</td></tr>
+				<tr><td><code>redirected_by</code></td><td>Same, without the <code>sip_</code> prefix</td></tr>
+			</tbody>
+		</table>
+	</div>
+	<p>Access them in the dialplan:</p>
+	<pre class="code-block" data-lang="xml"><code>&lt;extension name="check-diversion"&gt;
+  &lt;condition field="${sip_h_Diversion}" expression="^.+$" break="never"&gt;
+    &lt;action application="log" data="INFO Call was forwarded: ${sip_h_Diversion}"/&gt;
+    &lt;action application="set" data="original_called=${sip_redirected_by}"/&gt;
+    &lt;anti-action application="log" data="INFO Direct call — no diversion"/&gt;
+  &lt;/condition&gt;
+&lt;/extension&gt;</code></pre>
+
+	<h3>Adding a Diversion header when FreeSWITCH forwards a call</h3>
+	<p>When FreeSWITCH itself forwards a call (for example, from a SIP phone with call-forwarding enabled, or via a dialplan <code>transfer</code>), add the <code>Diversion</code> header to the outbound INVITE so the downstream carrier or PBX sees the forwarding chain:</p>
+	<pre class="code-block" data-lang="xml"><code>&lt;extension name="forward-to-mobile"&gt;
+  &lt;condition field="destination_number" expression="^forward_(.+)$"&gt;
+    &lt;!-- Set the diversion to the original called party --&gt;
+    &lt;action application="export" data="sip_h_Diversion=&lt;sip:${destination_number}@${domain}&gt;;reason=unconditional;counter=1"/&gt;
+    &lt;action application="bridge" data="sofia/gateway/voicetel/$1"/&gt;
+  &lt;/condition&gt;
+&lt;/extension&gt;</code></pre>
+	<p>The key points:</p>
+	<ul>
+		<li><code>export</code> (not <code>set</code>) — the variable must survive the channel bridge to appear on the outbound leg.</li>
+		<li>The URI in the <code>Diversion</code> header should be the number that was originally dialed, in SIP URI format.</li>
+		<li>Include the <code>reason</code> parameter so downstream systems know why the forward occurred.</li>
+		<li>If the call has already been forwarded once, increment the <code>counter</code> parameter rather than overwriting the existing header. Read <code>${sip_h_Diversion}</code> first to check.</li>
+	</ul>
+
+	<h3>Propagating an existing Diversion through a bridge</h3>
+	<p>If you receive a call with a <code>Diversion</code> header and bridge it to another destination (for example, an agent phone or a downstream PBX), the header is <strong>not</strong> automatically forwarded by Sofia. Export it explicitly:</p>
+	<pre class="code-block" data-lang="xml"><code>&lt;extension name="bridge-with-diversion"&gt;
+  &lt;condition field="destination_number" expression="^(1?\d{10})$"&gt;
+    &lt;action application="export" data="sip_h_Diversion=${sip_h_Diversion}"/&gt;
+    &lt;action application="bridge" data="sofia/gateway/voicetel/$1"/&gt;
+  &lt;/condition&gt;
+&lt;/extension&gt;</code></pre>
+
+	<h3>Verifying the header on outbound calls</h3>
+	<p>Enable SIP tracing to confirm the <code>Diversion</code> header appears on the outbound INVITE:</p>
+	<pre class="code-block" data-lang="bash"><code>fs_cli&gt; sofia loglevel all 9
+# Place the forwarded call, then grep the trace output.
+# Expected:  Diversion: &lt;sip:+12125551000@yourdomain&gt;;reason=unconditional;counter=1</code></pre>
+</section>
+
+<section class="section-block">
+	<h2>Asterisk configuration</h2>
+	<p>Asterisk's PJSIP stack reads <code>Diversion</code> headers and makes them available through channel variables and dialplan functions. The configuration below covers both receiving forwarded calls and adding diversion information on outbound forwards.</p>
+
+	<h3>Reading the Diversion header on inbound calls</h3>
+	<p>PJSIP exposes the <code>Diversion</code> header through the <code>PJSIP_HEADER</code> dialplan function:</p>
+	<pre class="code-block" data-lang="bash"><code>; In extensions.conf or a dialplan context:
+[voicetel-inbound]
+exten =&gt; _+X.,1,NoOp(Inbound call to ${EXTEN})
+
+; Read the Diversion header from the inbound INVITE
+same  =&gt; n,Set(DIVERSION=${PJSIP_HEADER(read,Diversion)})
+same  =&gt; n,GotoIf($["${DIVERSION}" = ""]?direct)
+same  =&gt; n,NoOp(Call was forwarded — Diversion: ${DIVERSION})
+same  =&gt; n,Set(FORWARDED_FROM=${CUT(CUT(DIVERSION,&lt;,2),&gt;,1)})
+same  =&gt; n,Goto(handle-forwarded)
+same  =&gt; n(direct),NoOp(Direct call — no diversion header)
+same  =&gt; n,Goto(handle-direct)
+
+same  =&gt; n(handle-forwarded),Queue(sales)
+same  =&gt; n,Hangup()
+
+same  =&gt; n(handle-direct),Queue(sales)
+same  =&gt; n,Hangup()</code></pre>
+
+	<h3>Adding a Diversion header when Asterisk forwards a call</h3>
+	<p>Use <code>PJSIP_HEADER</code> with the <code>add</code> operation before the outbound <code>Dial</code>:</p>
+	<pre class="code-block" data-lang="bash"><code>; Forward a call to an external number through the VoiceTel trunk
+exten =&gt; _forward.,1,NoOp(Forwarding call)
+
+; Add the Diversion header — must be set before Dial
+same  =&gt; n,Set(PJSIP_HEADER(add,Diversion)=&lt;sip:${EXTEN:8}@${SIPDOMAIN}&gt;;reason=unconditional;counter=1)
+
+; Dial out through the VoiceTel PJSIP endpoint
+same  =&gt; n,Dial(PJSIP/${EXTEN:8}@voicetel-trunk)
+same  =&gt; n,Hangup()</code></pre>
+	<p>The <code>PJSIP_HEADER(add,...)</code> function must be called <strong>before</strong> <code>Dial</code> — headers set after the channel is created are not included in the outbound INVITE.</p>
+
+	<h3>Propagating an existing Diversion through a bridge</h3>
+	<p>If Asterisk receives a call with a <code>Diversion</code> header and bridges it onward, the header is not automatically forwarded. Copy it to the outbound channel:</p>
+	<pre class="code-block" data-lang="bash"><code>exten =&gt; _+X.,1,NoOp(Bridging call)
+
+; Preserve any inbound Diversion header on the outbound leg
+same  =&gt; n,Set(INBOUND_DIVERSION=${PJSIP_HEADER(read,Diversion)})
+same  =&gt; n,ExecIf($["${INBOUND_DIVERSION}" != ""]?Set(PJSIP_HEADER(add,Diversion)=${INBOUND_DIVERSION}))
+
+same  =&gt; n,Dial(PJSIP/${EXTEN}@voicetel-trunk)
+same  =&gt; n,Hangup()</code></pre>
+
+	<h3>Verification on Asterisk</h3>
+	<p>Enable PJSIP logging to confirm the header on outbound calls:</p>
+	<pre class="code-block" data-lang="bash"><code>asterisk -rx 'pjsip set logger on'
+asterisk -rx 'pjsip set logger host &lt;voicetel-sip-host&gt;'
+# Place the forwarded call, watch the console output.
+# Expected in the outbound INVITE:  Diversion: &lt;sip:+12125551000@...&gt;;reason=...</code></pre>
+</section>
+
+<section class="section-block">
+	<h2>Multiple forwards and counter limits</h2>
+	<p>RFC 5806 recommends a maximum forward count of 70 to prevent forwarding loops, but most carriers and SBCs enforce a much lower limit — typically between 5 and 15. VoiceTel does not itself enforce a diversion-counter limit; the upstream carrier or your own PBX should stop loops before they reach the network.</p>
+
+	<p>When a call has been forwarded more than once, the <code>Diversion</code> header list appears in order. The first header is the original called party; the last is the most recent forwarder. VoiceTel reads the outermost (first) header for the forwarded-from identity, which is the number your caller originally dialed.</p>
+</section>
+
+<section class="section-block">
+	<h2>Diversion and caller ID</h2>
+	<p>The <code>Diversion</code> header does not replace or override the caller ID in the <code>From</code> header or <code>P-Asserted-Identity</code>. Those headers continue to identify the calling party. The <code>Diversion</code> header identifies the called party that initiated the forward — it answers "who was originally called," not "who is calling."</p>
+	<p>VoiceTel presents both identities on forwarded calls: the caller in <code>From</code>/<code>Caller</code> and the original called number in <code>ForwardedFrom</code>. Your application can use both to build a complete picture of the call path.</p>
+</section>
+
+<div class="alert alert-warning" role="note">
+	<p><strong>Not all carriers forward the Diversion header.</strong> Some carriers strip it, some replace it with <code>History-Info</code> (RFC 7044), and some drop forwarding information entirely. If you rely on forwarded-from identity for call routing or billing, test the full call path — from the originating carrier through VoiceTel to your PBX — with a real forwarded call before deploying to production.</p>
+</div>
+
+<aside class="cta-block" aria-labelledby="diversion-cta-heading">
+	<h2 id="diversion-cta-heading">Need help with forwarded-call handling?</h2>
+	<p>Open a ticket with a SIP trace showing the <code>Diversion</code> or <code>History-Info</code> header your PBX is sending, the VoiceTel DID the call arrives on, and the behavior you expect.</p>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/contact/">Contact us</a>
+		<a class="btn btn-secondary" href="/support/opening-a-ticket/">How to open a ticket</a>
+	</p>
+</aside>

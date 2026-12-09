@@ -1,0 +1,340 @@
+---
+layout: layouts/article.njk
+title: "Integrate Salesforce with VoiceML"
+description: "Connect Salesforce Service Cloud Voice and messaging to VoiceML: a WebRTC softphone for agents, Voice Call records, recording playback, transcription events, and SMS/MMS conversations, from the open-source voiceml-salesforce connector."
+---
+{%- set repo = "https://github.com/voicetel/voiceml-salesforce" %}
+
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/voiceml/">VoiceML examples</a> / Integrate Salesforce with VoiceML</p>
+<h1>Integrate Salesforce with VoiceML.</h1>
+<p class="lede">The open-source <a href="{{ repo }}">voiceml-salesforce</a> connector puts VoiceML calls and messaging inside Salesforce Service Cloud Voice. Agents work in Salesforce&rsquo;s standard softphone and messaging interfaces: click-to-dial, inbound ringing, answer, decline, mute, hold, and DTMF, with call audio traveling directly between the agent&rsquo;s browser and VoiceML over SIP/WebSocket and WebRTC. Voice Call records, recording playback, transcription events, and SMS/MMS conversations ride the same Twilio-compatible REST resources VoiceML already serves.</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="{{ repo }}">View the connector on GitHub</a>
+	<a class="btn btn-secondary" href="/signup/">Free trial</a>
+</p>
+
+<div class="alert alert-warning" role="note">
+	<p><strong>An initial vertical slice.</strong> The repository describes itself that way: the connector, backend, SIP adapter, tests, production build, and Salesforce metadata are in place, and live verification against a real Salesforce org and PSTN calls is still required before a production rollout. Transfer, ad hoc conference, supervisor listen/barge, and queue management are not implemented and are disabled in capabilities. The walkthrough below was reviewed 2026-12-08 against the repository&rsquo;s README and docs; the connector changes, so check the repository before you deploy.</p>
+</div>
+
+<section class="section-block">
+	<h2>What you get</h2>
+	<ul class="features-grid">
+		<li class="feature">
+			<span class="feature-icon" aria-hidden="true">{% icon "telephone" %}</span>
+			<h3>A real softphone in Salesforce</h3>
+			<p>Per-agent SIP registration over secure WebSocket, microphone capture only on dial or answer, and mute, hold, and DTMF on the live call.</p>
+		</li>
+		<li class="feature">
+			<span class="feature-icon" aria-hidden="true">{% icon "list-check" %}</span>
+			<h3>Voice Call records</h3>
+			<p>Salesforce Voice Calls are created before outbound dialing and on inbound INVITE, and updated through completion, decline, and far-end hangup, with after-call work.</p>
+		</li>
+		<li class="feature">
+			<span class="feature-icon" aria-hidden="true">{% icon "record-circle" %}</span>
+			<h3>Recording playback</h3>
+			<p>Recording callbacks update the Voice Call&rsquo;s recording location and duration, and Salesforce plays the audio through short-lived signed links with seeking.</p>
+		</li>
+		<li class="feature">
+			<span class="feature-icon" aria-hidden="true">{% icon "chat-square-text" %}</span>
+			<h3>Transcription events</h3>
+			<p>Final utterances appear once per track as Voice Call messages; interim events arrive over Salesforce&rsquo;s realtime channel instead of duplicating finals.</p>
+		</li>
+		<li class="feature">
+			<span class="feature-icon" aria-hidden="true">{% icon "chat-text" %}</span>
+			<h3>SMS and MMS conversations</h3>
+			<p>Send text and attachments through VoiceML Messages, with contact threads, delivery status, attachment previews, and STOP/START opt-out handling.</p>
+		</li>
+		<li class="feature">
+			<span class="feature-icon" aria-hidden="true">{% icon "plug" %}</span>
+			<h3>Salesforce BYO CCaaS messaging</h3>
+			<p>An optional bridge turns inbound SMS/MMS into Salesforce interactions and AgentWork, and sends agent replies back through VoiceML.</p>
+		</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>How the pieces fit</h2>
+	<p>The connector keeps three planes separate. Replacing Salesforce&rsquo;s SCRT API with VoiceML REST calls, or replacing VoiceML media with Salesforce events, does not produce a working connector.</p>
+	<div class="table-container">
+		<table class="data-table">
+			<caption>The three integration planes</caption>
+			<thead>
+				<tr>
+					<th scope="col">Plane</th>
+					<th scope="col">What it carries</th>
+					<th scope="col">Where it runs</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr><td>Salesforce connector protocol</td><td>The official <code>@salesforce/scv-connector-base</code> package, consumed unmodified; the connector extends its <code>VendorConnector</code> and <code>TelephonyConnector</code>.</td><td>The agent&rsquo;s browser, inside Salesforce</td></tr>
+				<tr><td>VoiceML media and resources</td><td>Each agent&rsquo;s softphone registers with VoiceML over SIP/WebSocket and carries call audio over WebRTC; the backend calls VoiceML REST for recording resources and SIP-domain configuration.</td><td>The browser and the connector backend</td></tr>
+				<tr><td>Salesforce control plane</td><td>The backend signs SCRT requests with the org&rsquo;s telephony-integration private key and creates or updates Voice Calls, recording locations, and transcript messages.</td><td>The connector backend</td></tr>
+			</tbody>
+		</table>
+	</div>
+	<p>The connector keeps each identifier separate and maps them explicitly, so a callback that arrives without a browser session can still find its call. The four that appear in this walkthrough:</p>
+	<div class="table-container">
+		<table class="data-table">
+			<caption>Identifiers the connector maps</caption>
+			<thead>
+				<tr>
+					<th scope="col">Identifier</th>
+					<th scope="col">Owner</th>
+					<th scope="col">Used for</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr><td><code>voiceCallId</code> (<code>0LQ&hellip;</code>)</td><td>Salesforce</td><td>SCRT Voice Call updates</td></tr>
+				<tr><td><code>vendorCallKey</code> (<code>scv-&hellip;</code>)</td><td>The connector</td><td>Transcript and realtime-event paths</td></tr>
+				<tr><td>VoiceML Call SID (<code>CA&hellip;</code>)</td><td>VoiceML</td><td>Recording resources and callback correlation</td></tr>
+				<tr><td>Recording SID (<code>RE&hellip;</code>)</td><td>VoiceML</td><td>Recording metadata and signed playback</td></tr>
+			</tbody>
+		</table>
+	</div>
+</section>
+
+<section class="section-block">
+	<h2>What you need</h2>
+	<div class="table-container">
+		<table class="data-table">
+			<caption>Requirements, by side</caption>
+			<thead>
+				<tr>
+					<th scope="col">Side</th>
+					<th scope="col">Requirement</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr><td>Connector host</td><td>Node.js 22 or newer; HTTPS in every Salesforce deployment; a stable public connector origin such as <code>https://salesforce-connector.example.com</code>; outbound access to VoiceML REST, VoiceML SIP WSS, and Salesforce SCRT.</td></tr>
+				<tr><td>VoiceML</td><td>An account SID and tenant API key; one distinct, revocable SIP username and password per agent; a SIP domain, normally <code>&lt;tenant-label&gt;.vml.voice.tel</code>, with each agent&rsquo;s credential mapped through Auth/Registrations; real E.164 test numbers your account can call.</td></tr>
+				<tr><td>Salesforce</td><td>An org with Service Cloud Voice Partner Telephony enabled; the Salesforce CLI (<code>sf</code>) and a Dev Hub for scratch-org work; permission to configure Contact Centers, CSP trusted sites, Omni-Channel, and agent permission sets; an RSA private key and matching X.509 certificate for SCRT JWTs.</td></tr>
+			</tbody>
+		</table>
+	</div>
+</section>
+
+<section class="section-block">
+	<h2>Step 1: Install and configure the connector</h2>
+	<p>Clone the repository, install, and run the checks:</p>
+	<pre class="code-block" data-lang="bash"><code>git clone {{ repo }}
+cd voiceml-salesforce
+npm install
+cp .env.example .env
+npm run check</code></pre>
+	<p><code>npm run check</code> runs ESLint, the test suite, and the production build. A minimal local <code>.env</code> looks like this:</p>
+	<p class="code-block-header">.env (local development)</p>
+	<pre class="code-block" data-lang="ini"><code>HOST=127.0.0.1
+PORT=3030
+PUBLIC_BASE_URL=https://salesforce-connector.example.com
+
+SCV_PRIVATE_KEY_FILE=/absolute/path/to/.secrets/scv-private-key.pem
+SCV_ALLOWED_ORG_IDS=00D000000000000AAA
+SCV_PROVIDER_NAME=voiceml
+
+VOICEML_ALLOWED_BASE_URLS=https://voiceml.voicetel.com
+RECORDING_LINK_SECRET=paste-the-openssl-random-value-here
+RECORDING_LINK_TTL_SECONDS=300
+SESSION_TTL_SECONDS=28800
+
+SCV_ALLOW_INSECURE_DEV=false</code></pre>
+	<p><code>PUBLIC_BASE_URL</code> must be the exact HTTPS origin Salesforce and VoiceML can reach; it affects callback signature validation and recording URLs. Start with <code>npm run dev</code> (Express on port 3030, the browser connector on 8080) for local development, or <code>npm run build &amp;&amp; npm start</code> to serve the built client and the API together for Salesforce. The variables you are most likely to change:</p>
+	<div class="table-container">
+		<table class="data-table">
+			<caption>Configuration variables used in this walkthrough</caption>
+			<thead>
+				<tr>
+					<th scope="col">Variable</th>
+					<th scope="col">Purpose</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr><td><code>PUBLIC_BASE_URL</code></td><td>The public HTTPS origin, used in callbacks and recording URLs. Set it in production.</td></tr>
+				<tr><td><code>SCV_PRIVATE_KEY_FILE</code></td><td>Path to the RSA private key that signs SCRT calls.</td></tr>
+				<tr><td><code>SCV_ALLOWED_ORG_IDS</code></td><td>Salesforce org ID allowlist. SCRT calls are refused until this or <code>SCV_ORG_ID</code> is set.</td></tr>
+				<tr><td><code>SCV_SCRT_BASE_URL</code> / <code>SCV_ORG_ID</code> / <code>SCV_CALL_CENTER_NAME</code></td><td>Fix the Salesforce side on the server so no agent chooses where the SCV key is used.</td></tr>
+				<tr><td><code>SCV_PROVIDER_NAME</code></td><td>The <code>Telephony-Provider-Name</code> header on SCRT calls (default <code>voiceml</code>).</td></tr>
+				<tr><td><code>VOICEML_ALLOWED_BASE_URLS</code></td><td>VoiceML HTTPS origins allowed (default <code>https://voiceml.voicetel.com</code>).</td></tr>
+				<tr><td><code>VOICEML_ALLOWED_ACCOUNT_SIDS</code></td><td>VoiceML accounts allowed to sign in. Empty allows any account that can reach the allowed hosts; set it in production.</td></tr>
+				<tr><td><code>RECORDING_LINK_SECRET</code></td><td>Independent random secret of at least 32 characters for recording playback grants.</td></tr>
+				<tr><td><code>RECORDING_LINK_TTL_SECONDS</code></td><td>Playback grant lifetime in seconds (default 300).</td></tr>
+				<tr><td><code>SESSION_TTL_SECONDS</code></td><td>Agent session lifetime (default 28800, eight hours).</td></tr>
+				<tr><td><code>TRUST_PROXY</code></td><td>Reverse-proxy hop count or address range, so sign-in limits see real client addresses.</td></tr>
+				<tr><td><code>ICE_SERVERS</code> / <code>TURN_CLOUDFLARE_KEY_ID</code> + <code>TURN_CLOUDFLARE_API_TOKEN</code></td><td>Optional TURN configuration for agents on restrictive networks; the default list is public STUN only.</td></tr>
+				<tr><td><code>SCV_ALLOW_INSECURE_DEV</code></td><td>Loopback HTTP SCRT for local emulation. Never enable it in production.</td></tr>
+			</tbody>
+		</table>
+	</div>
+	<p>The README documents every variable, including the messaging-bridge set covered in step 8.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 2: Generate the secrets</h2>
+	<p>The connector needs two unrelated secrets: the SCRT signing key pair and an independent secret for recording playback links.</p>
+	<pre class="code-block" data-lang="bash"><code>mkdir -p .secrets
+openssl genrsa -out .secrets/scv-private-key.pem 2048
+openssl req -new -x509 \
+  -key .secrets/scv-private-key.pem \
+  -out .secrets/scv-public-certificate.pem \
+  -days 365 \
+  -subj "/CN=VoiceML SCV Development"
+
+openssl rand -base64 48</code></pre>
+	<p>Keep <code>.secrets/</code> outside source control, paste the random value into <code>RECORDING_LINK_SECRET</code>, and use different keys for production and non-production. The public certificate goes into <code>config/contact-center.xml</code> in step 4.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 3: Provision VoiceML and each agent</h2>
+	<p>Repeat this for every Salesforce agent; do not register multiple agents under the same SIP identity.</p>
+	<ol>
+		<li><strong>Create the agent&rsquo;s SIP credential.</strong> Use a unique username and a revocable password.</li>
+		<li><strong>Map it through Auth/Registrations.</strong> A base credential-list mapping alone is not the registration association.</li>
+		<li><strong>Confirm the SIP domain and WebSocket endpoint.</strong> Existing VoiceML browser clients use the address of record <code>sip:&lt;username&gt;@&lt;tenant-label&gt;.vml.voice.tel</code>, the registrar <code>sip:&lt;tenant-label&gt;.vml.voice.tel</code>, and WSS at <code>wss://&lt;tenant-label&gt;.vml.voice.tel:8443</code>.</li>
+		<li><strong>Assign an authorized caller ID.</strong> Use an account-owned or verified E.164 number.</li>
+		<li><strong>Issue the tenant REST credential server-side.</strong> VoiceML uses <code>Authorization: Basic base64(AccountSid:ApiKey)</code>. Tenant source-CIDR policy must permit the connector host&rsquo;s stable egress IP.</li>
+		<li><strong>Choose the recording model for the call path.</strong> Calls owned by FreeSWITCH, REST, or voice markup may use live recording controls; direct registered-device calls do not pass through FreeSWITCH, so enable recording on the SIP domain instead.</li>
+		<li><strong>Configure the agent&rsquo;s callback URL</strong> as described in step 6.</li>
+	</ol>
+</section>
+
+<section class="section-block">
+	<h2>Step 4: Deploy into Salesforce</h2>
+	<p>Replace <code>REPLACE_WITH_PUBLIC_CERTIFICATE_PEM</code> in <code>config/contact-center.xml</code> with the public certificate from step 2, and keep the internal contact-center name (<code>VoiceML_Contact_Center</code>) consistent with the running connector&rsquo;s SCRT configuration. Then replace the development URLs in <code>force-app/main/default/ConversationVendorInformation/voiceML.ConversationVendorInformation-meta.xml</code> with the public HTTPS origin, keeping <code>/login.html</code> on the same origin:</p>
+	<pre class="code-block" data-lang="xml"><code>&lt;connectorUrl&gt;https://salesforce-connector.example.com&lt;/connectorUrl&gt;
+&lt;customLoginUrl&gt;https://salesforce-connector.example.com/login.html&lt;/customLoginUrl&gt;</code></pre>
+	<p>With a scratch org and a Dev Hub:</p>
+	<pre class="code-block" data-lang="bash"><code>sf org create scratch \
+  --definition-file config/project-scratch-def.json \
+  --alias voiceml-scv \
+  --set-default
+
+sf project deploy validate \
+  --source-dir force-app \
+  --target-org voiceml-scv
+
+sf project deploy start \
+  --source-dir force-app \
+  --target-org voiceml-scv</code></pre>
+	<p>Then import the contact center through Contact Center setup, assign the Service Cloud Voice and Omni-Channel permissions, presence statuses, queues and routing the org requires, add the connector origin to the CSP trusted-site configuration, and allow microphone access in the browser and in Salesforce&rsquo;s iframe delegation. The repository&rsquo;s <a href="{{ repo }}/tree/main/docs">docs</a> walk through the Salesforce-side steps with screenshots of where each setting lives.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 5: Make a call</h2>
+	<ol>
+		<li>Open the VoiceML contact-center softphone in Salesforce, complete the login if prompted, and wait for it to report that it is registered.</li>
+		<li>Set the Salesforce presence status to the intended available state.</li>
+		<li><strong>Outbound:</strong> open a Contact, Lead, or Account and click its number, or use the embedded dialpad. Use a complete E.164 destination. The connector creates the SCRT Voice Call first, then starts the SIP INVITE.</li>
+		<li><strong>During the call:</strong> mute disables your outbound audio track, hold sends a hold re-INVITE, the dialpad sends DTMF, and hang up terminates the SIP dialog and completes the Voice Call. Finish after-call work in Salesforce.</li>
+		<li><strong>Inbound:</strong> an INVITE creates a ringing Voice Call; choose answer to accept media or decline to reject. Far-end hangup also completes the record and starts after-call work.</li>
+	</ol>
+	<p>A second initial call while one is active is refused with <code>486 Busy Here</code> rather than creating a second Voice Call. Recording events update the Voice Call&rsquo;s recording location and duration; when Salesforce requests playback, the connector issues a short-lived signed URL and forwards seek operations to VoiceML as HTTP Range requests.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 6: Configure recording and transcription callbacks</h2>
+	<p>After a successful login, the page displays a callback URL of this form:</p>
+	<pre class="code-block" data-lang="text"><code>https://salesforce-connector.example.com/api/public/voiceml/events/&lt;random-webhook-id&gt;</code></pre>
+	<p>Use it on the VoiceML application or voice markup workflow that owns the agent&rsquo;s call: <code>statusCallbackUrl</code> on <code>&lt;Transcription&gt;</code>, <code>recordingStatusCallback</code> on <code>&lt;Dial&gt;</code>, or <code>RecordingStatusCallback</code> when creating a recording over REST. For example, replacing both placeholders with the agent&rsquo;s actual values and a real E.164 test destination:</p>
+	<p class="code-block-header">callback.xml</p>
+	<pre class="code-block" data-lang="xml"><code>&lt;Response&gt;
+  &lt;Start&gt;
+    &lt;Transcription
+      track="both_tracks"
+      statusCallbackUrl="https://salesforce-connector.example.com/api/public/voiceml/events/REPLACE_WITH_AGENT_WEBHOOK_ID" /&gt;
+  &lt;/Start&gt;
+  &lt;Dial
+    record="record-from-answer-dual"
+    recordingStatusCallback="https://salesforce-connector.example.com/api/public/voiceml/events/REPLACE_WITH_AGENT_WEBHOOK_ID"&gt;
+    &lt;Number&gt;REPLACE_WITH_TEST_DESTINATION&lt;/Number&gt;
+  &lt;/Dial&gt;
+&lt;/Response&gt;</code></pre>
+	<p>The callback&rsquo;s exact external URL matters: VoiceML&rsquo;s signature covers that URL plus the sorted form parameters. If a reverse proxy changes the public host, scheme, or path, callback verification fails.</p>
+	<p>For a direct registered-device call, configure recording on the SIP domain instead of relying on the FreeSWITCH live-call controls. The connector exposes authenticated helpers for it; with the agent&rsquo;s session tokens:</p>
+	<pre class="code-block" data-lang="bash"><code>curl -X POST \
+  "$CONNECTOR_ORIGIN/api/voiceml/sip-domains/$VOICEML_DOMAIN_SID/recording" \
+  -H "Authorization: Bearer $SESSION_TOKEN" \
+  -H "X-CSRF-Token: $CSRF_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"mode":"record-from-answer-dual","trim":"trim-silence"}'</code></pre>
+</section>
+
+<section class="section-block">
+	<h2>Step 7: Configure SMS and MMS</h2>
+	<ol>
+		<li>Set the test number&rsquo;s inbound SMS webhook to the same per-agent callback URL. Number, Application, and Messaging Service routing precedence stays VoiceML&rsquo;s normal behavior.</li>
+		<li>Every outbound message sends its <code>StatusCallback</code> to that URL; the connector does this automatically for UI sends.</li>
+		<li>Use the immediate explicit-<code>From</code> path, which enforces STOP/START handling synchronously.</li>
+		<li>Allow the connector host&rsquo;s stable egress IP in tenant source-CIDR policy.</li>
+		<li>Open <code>/messages</code> in the connector, choose <strong>New message</strong>, and send text or an attachment. Body is optional when media is present.</li>
+		<li>Keep uploads within the default 1 MiB per file. Allowed types are JPEG, PNG, GIF, PDF, plain text, MP3/WAV audio, MP4 video, and vCard.</li>
+		<li>Verify the actual callback signatures. A missing signature is a failure, not a successful callback.</li>
+	</ol>
+	<p>The backend sends a form like this (media URLs are repeated, not indexed, and the values shown are placeholders):</p>
+	<pre class="code-block" data-lang="text"><code>To=REPLACE_WITH_TEST_DESTINATION
+From=REPLACE_WITH_AUTHORIZED_SENDER
+Body=Photo caption
+MediaUrl=https://salesforce-connector.example.com/api/public/recordings/REPLACE_WITH_MEDIA_GRANT/content?expires=...&amp;signature=...
+StatusCallback=https://salesforce-connector.example.com/api/public/voiceml/events/REPLACE_WITH_AGENT_WEBHOOK_ID
+ValidityPeriod=36000</code></pre>
+	<p>Delivery receipts move each message through queued, sent, delivered, failed, or undelivered; a receipt arriving before the REST response is held until the message exists. STOP blocks later sends with Twilio error 21610 until START re-enables the recipient; HELP does not change the block state.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 8: Salesforce BYO CCaaS messaging (optional)</h2>
+	<p>This bridge is independent of the voice connector&rsquo;s metadata and requires a Salesforce <code>ConversationChannelDefinition</code>, a <code>MessagingChannel</code> with <code>MessageType=Custom</code>, a matching <code>ContactCenterChannel</code>, and a Connected App for OAuth JWT Bearer. Leave <code>SFDC_MESSAGING_ENABLED=false</code> until every value below is configured; on startup the backend subscribes to the configured Pub/Sub topic.</p>
+	<div class="table-container">
+		<table class="data-table">
+			<caption>Messaging-bridge variables</caption>
+			<thead>
+				<tr>
+					<th scope="col">Variable</th>
+					<th scope="col">Purpose</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr><td><code>SFDC_MESSAGING_ENABLED</code></td><td>Enables the interaction bridge and Pub/Sub listener.</td></tr>
+				<tr><td><code>SFDC_CONSUMER_KEY</code> / <code>SFDC_SUBJECT</code></td><td>Connected App consumer key and the integration username for the OAuth JWT assertion.</td></tr>
+				<tr><td><code>SFDC_PRIVATE_KEY_FILE</code></td><td>Private key for the OAuth assertion; falls back to the SCV key settings.</td></tr>
+				<tr><td><code>SFDC_AUDIENCE</code> / <code>SFDC_AUTH_ENDPOINT</code></td><td>OAuth audience and token endpoint for production or sandbox.</td></tr>
+				<tr><td><code>SFDC_SCRT_INSTANCE_URL</code> / <code>SFDC_INSTANCE_URL</code> / <code>SFDC_ORG_ID</code></td><td>The org&rsquo;s SCRT origin, core instance URL, and org ID.</td></tr>
+				<tr><td><code>SFDC_AUTHORIZATION_CONTEXT</code> / <code>SFDC_PUB_SUB_TOPIC</code></td><td>The ConversationChannelDefinition DeveloperName and its custom platform event (normally <code>/event/&lt;name&gt;</code>).</td></tr>
+				<tr><td><code>CHANNEL_ADDRESS_IDENTIFIER</code></td><td>The VoiceML E.164 sender mapped to the Salesforce custom channel; inbound <code>From</code> becomes the end-user client identifier.</td></tr>
+				<tr><td><code>ROUTING_OWNER</code> / <code>AUTO_CREATE_AGENT_WORK</code> / <code>USER_ID</code> / <code>CAPACITY_WEIGHT</code></td><td>For partner-owned routing: <code>Partner</code> plus AgentWork creation once per work item, not once per message.</td></tr>
+				<tr><td><code>SFDC_VOICEML_ACCOUNT_SID</code></td><td>Set it whenever agents from more than one VoiceML account can sign in to the same connector.</td></tr>
+			</tbody>
+		</table>
+	</div>
+	<p>Inbound SMS becomes a text <code>EntryInteraction</code> and each MMS attachment an <code>AttachmentInteraction</code> with real bytes; agent replies arrive through Pub/Sub, are deduplicated, and are sent back through VoiceML Messages. Delivery is acknowledged only for <code>delivered</code> — never for <code>sent</code>, <code>failed</code>, or <code>undelivered</code>, and no read receipt is synthesized.</p>
+</section>
+
+<section class="section-block">
+	<h2>Limits of this design</h2>
+	<ul>
+		<li><strong>Single process.</strong> Agent sessions, recording grants, and callback queues are in-memory. Run one connector replica, expect sessions and queues to be lost on restart, and do not run rolling multi-replica deployments until a durable store exists.</li>
+		<li><strong>Not implemented:</strong> transfer, ad hoc conference, supervisor listen/barge, MOS, HID controls, queue management, and WhatsApp/RCS. They are disabled in capabilities, so the connector does not advertise controls it cannot perform.</li>
+		<li><strong>Direct registered-device calls bypass FreeSWITCH.</strong> Recording must be enabled on the SIP domain, and offline transcription for those recordings is a remaining milestone.</li>
+		<li><strong>Conversation correlation is an in-memory cache,</strong> not a durable system of record; a shared durable mapping is required before running multiple replicas or expecting restart-safe replay.</li>
+		<li><strong>Per-agent SIP identity is a manual onboarding step.</strong> Creating and mapping each agent&rsquo;s credential is administrative, not automated in the repository.</li>
+		<li><strong>TURN is not bundled.</strong> The default ICE list is public STUN. For agents on restrictive networks, configure Cloudflare TURN or a static TURN entry; the connector generates short-lived credentials server-side and hands them only to signed-in sessions.</li>
+		<li><strong>Keep signature verification on.</strong> VoiceML signs outbound message status callbacks, and the connector verifies that signature on every callback. Disabling it breaks the security model rather than fixing a misconfiguration.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>References</h2>
+	<ul>
+		<li><strong>The connector:</strong> <a href="{{ repo }}">{{ repo }}</a>, with the <a href="{{ repo }}/tree/main/docs">architecture, Salesforce setup, and verification guides</a> and the full <a href="{{ repo }}#http-api-reference">HTTP API reference</a>.</li>
+		<li><strong>VoiceML side:</strong> the <a href="{{ site.voicemlPortalUrl }}">VoiceML Portal</a> for SIP domains, credential lists, and API keys, and the <a href="{{ site.voicemlReferenceUrl }}">VoiceML reference</a> for the verbs used in the callback markup.</li>
+		<li><strong>More examples:</strong> the <a href="/support/voiceml/">VoiceML examples</a> index.</li>
+	</ul>
+	<p><small>Salesforce, Service Cloud Voice, Omni-Channel, and their marks belong to Salesforce, Inc. VoiceTel is not affiliated with Salesforce, and this guide does not imply endorsement by Salesforce.</small></p>
+</section>
+
+<aside class="cta-block" aria-labelledby="salesforce-cta-heading">
+	<h2 id="salesforce-cta-heading">Put your Salesforce agents on VoiceML.</h2>
+	<p>Need a hand wiring the connector to your org, or a second look before you roll it out? Tell us how your agents work today.</p>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/contact/">Contact us</a>
+		<a class="btn btn-secondary" href="/support/voiceml/">More VoiceML examples</a>
+	</p>
+</aside>

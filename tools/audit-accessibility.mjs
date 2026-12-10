@@ -6,7 +6,9 @@
 //
 // Serves _site itself, so no web server is needed. Requests to third parties
 // are blocked, apart from the static CDNs the site loads code and fonts from,
-// so the result does not depend on a chat widget or a CAPTCHA loading.
+// so the result does not depend on a chat widget or a CAPTCHA loading. What
+// those would render is not audited here; check it on the live page, a few
+// pages at a time, since the host rate-limits a sustained run.
 //
 // Usage: node tools/audit-accessibility.mjs [--widths 375,768,1280]
 //        [--only <regex>] [--concurrency 6]

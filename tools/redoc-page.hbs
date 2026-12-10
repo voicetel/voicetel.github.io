@@ -53,6 +53,128 @@
   <main>
     {{{redocHTML}}}
   </main>
+  <script>
+    // Redoc 2.2.0 leaves a few accessibility defects in the interface it
+    // renders: response samples that scroll cannot be focused, dropdowns set
+    // in descriptions have no name, the nested lists of a grouped menu have
+    // no role, and an operation's h5 headings skip a level. Repair them once
+    // it has rendered, again for whatever it renders later, and on resize for
+    // anything that starts or stops scrolling.
+    (() => {
+      const root = document.getElementById("redoc");
+      const focusable = "a[href], button, input, select, textarea, [tabindex]";
+      const madeFocusable = new Set();
+
+      const within = (scope, selector) => [
+        ...(scope.matches(selector) ? [scope] : []),
+        ...scope.querySelectorAll(selector),
+      ];
+
+      const labelDropdowns = (scope) => {
+        for (const select of within(
+          scope,
+          "select:not([aria-label]):not([aria-labelledby])"
+        )) {
+          select.setAttribute("aria-label", "Options");
+        }
+      };
+
+      // A group of the menu is a menu item that opens a list of its own. That
+      // list has no role, so its items are announced outside any menu.
+      const groupMenuLists = (scope) => {
+        for (const list of within(scope, '[role="menu"] ul:not([role])')) {
+          list.setAttribute("role", "menu");
+        }
+      };
+
+      // A heading that skips a level is announced one level below the heading
+      // before it, so an operation's h5 reads as a section of that operation
+      // rather than of the whole page. Headings of one kind that follow each
+      // other stay at one level: each is placed under the nearest heading above
+      // it that is not of its own kind.
+      const levelHeadings = () => {
+        const ancestors = [];
+        for (const heading of root.querySelectorAll("h1, h2, h3, h4, h5, h6")) {
+          const own = Number(heading.tagName[1]);
+          while (ancestors.length && ancestors[ancestors.length - 1][0] >= own) {
+            ancestors.pop();
+          }
+          const level = ancestors.length
+            ? ancestors[ancestors.length - 1][1] + 1
+            : own;
+          ancestors.push([own, level]);
+          if (level === own) {
+            heading.removeAttribute("aria-level");
+          } else {
+            heading.setAttribute("aria-level", String(level));
+          }
+        }
+      };
+
+      const scrolls = (element) => {
+        if (
+          element.scrollWidth <= element.clientWidth &&
+          element.scrollHeight <= element.clientHeight
+        ) {
+          return false;
+        }
+        const style = getComputedStyle(element);
+        return (
+          (/auto|scroll/.test(style.overflowX) &&
+            element.scrollWidth > element.clientWidth) ||
+          (/auto|scroll/.test(style.overflowY) &&
+            element.scrollHeight > element.clientHeight)
+        );
+      };
+
+      // Only what a keyboard can reach counts as focusable content: a hidden
+      // or disabled control, or anything taken out of the tab order, does not.
+      const tabbable = (element) =>
+        element.tabIndex >= 0 && element.getClientRects().length > 0;
+
+      // A scroll container that holds nothing tabbable gets a tab stop of its
+      // own, so arrow keys can reach what is scrolled out of view.
+      const focusScrollables = (scope) => {
+        for (const element of within(scope, "*")) {
+          if (element === root) continue;
+          if (scrolls(element)) {
+            const holdsTabbable =
+              (element.matches(focusable) && tabbable(element)) ||
+              Array.from(element.querySelectorAll(focusable)).some(tabbable);
+            if (!holdsTabbable) {
+              element.setAttribute("tabindex", "0");
+              madeFocusable.add(element);
+            }
+          } else if (madeFocusable.delete(element)) {
+            element.removeAttribute("tabindex");
+          }
+        }
+      };
+
+      const repair = (scope) => {
+        labelDropdowns(scope);
+        groupMenuLists(scope);
+        focusScrollables(scope);
+        levelHeadings();
+      };
+
+      new MutationObserver((records) => {
+        for (const { addedNodes } of records) {
+          for (const node of addedNodes) {
+            if (node.nodeType === Node.ELEMENT_NODE) repair(node);
+          }
+        }
+      }).observe(root, { childList: true, subtree: true });
+
+      let resizeTimer;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => focusScrollables(root), 150);
+      });
+
+      repair(root);
+    })();
+  </script>
 </body>
 
 </html>

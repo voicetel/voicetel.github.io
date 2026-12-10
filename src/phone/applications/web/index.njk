@@ -197,7 +197,7 @@ eleventyExcludeFromCollections: true
 
 
 					<div class="form-group">
-						<label>
+						<label for="username">
 							Username
 							<small style="color: var(--text-hint)"
 								>Must be exactly 10 digits (your phone
@@ -225,7 +225,7 @@ eleventyExcludeFromCollections: true
 					</div>
 
 					<div class="form-group">
-						<label>Password</label>
+						<label for="password">Password</label>
 						<input
 							type="password"
 							id="password"
@@ -237,7 +237,7 @@ eleventyExcludeFromCollections: true
 					</div>
 
 					<div class="form-group">
-						<label>Display Name</label>
+						<label for="displayName">Display Name</label>
 						<input
 							type="text"
 							id="displayName"
@@ -246,7 +246,7 @@ eleventyExcludeFromCollections: true
 					</div>
 
 					<div class="form-group">
-						<label>
+						<label for="callerID">
 							Caller ID Number
 							<small style="color: var(--text-hint)"
 								>Optional — international (E.164, e.g.
@@ -593,6 +593,7 @@ eleventyExcludeFromCollections: true
 							type="text"
 							id="callNumber"
 							placeholder="Enter number to dial / DTMF during call"
+							aria-label="Number to dial"
 							inputmode="numeric"
 						/>
 					</div>
@@ -825,6 +826,7 @@ eleventyExcludeFromCollections: true
 							type="text"
 							id="contactSearch"
 							placeholder="🔍 Search contacts..."
+							aria-label="Search contacts"
 							class="input-field"
 							oninput="filterContacts()"
 						/>

@@ -44,6 +44,20 @@ a:hover {
 	color: var(--blue-2);
 }
 
+/* A link inside running text is underlined: colour alone does not tell it
+   apart from the words around it. The header, the footer, breadcrumbs and
+   rows of buttons keep their own link styles, and a component takes its link
+   out again with any class of its own. */
+:where(p, dd, dt, td, th) a:where(:not(.btn)) {
+	text-decoration: underline;
+	text-decoration-color: color-mix(in sRGB, currentColor 40%, transparent);
+	text-underline-offset: 0.18em;
+}
+
+:where(header, footer, nav, .eyebrow, .hero-actions) a {
+	text-decoration: none;
+}
+
 :focus-visible {
 	outline: 2px solid var(--blue);
 	outline-offset: 2px;

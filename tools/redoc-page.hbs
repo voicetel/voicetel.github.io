@@ -44,6 +44,15 @@
     #redoc li.react-tabs__tab--selected.tab-info {
       color: #1b7ca4;
     }
+
+    /* Links in running text are underlined; colour alone does not set them
+       apart from the words around them. */
+    #redoc :is(p, li, td, th, dd, dt) a,
+    #redoc [html] > a {
+      text-decoration: underline;
+      text-decoration-color: color-mix(in sRGB, currentColor 45%, transparent);
+      text-underline-offset: 0.14em;
+    }
   </style>
   {{#unless disableGoogleFont}}<link href="https://fonts.googleapis.com/css?family=Montserrat:300,400,700|Roboto:300,400,700" rel="stylesheet">{{/unless}}
 </head>

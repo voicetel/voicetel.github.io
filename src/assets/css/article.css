@@ -120,6 +120,22 @@
 	text-underline-offset: 0.18em;
 }
 
+/* List items in the body take the underline the base sheet gives links in
+   running text. The category rail, breadcrumbs, rows of buttons, a card's
+   repository line and the permalink under an answer are links that stand on
+   their own and keep none. */
+:where(.article :is(ul, ol):not(.features-grid) > li) a {
+	text-decoration: underline;
+	text-decoration-color: color-mix(in sRGB, currentColor 40%, transparent);
+	text-underline-offset: 0.18em;
+}
+
+.article :is(nav, .eyebrow, .hero-actions) a,
+.article .oss-card__url a,
+.article .faq-item__permalink a {
+	text-decoration: none;
+}
+
 .article code {
 	font-family: var(--font-mono);
 	font-size: 0.92em;

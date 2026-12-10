@@ -1664,6 +1664,18 @@ button.tab:hover {
 	text-underline-offset: 0.18em;
 }
 
+/* List items in prose take the underline the base sheet gives links in
+   running text. A feature card's own link stands alone and keeps none. */
+:where(.prose :is(ul, ol) > li, .prose-card :is(ul, ol) > li) a {
+	text-decoration: underline;
+	text-decoration-color: color-mix(in sRGB, currentColor 40%, transparent);
+	text-underline-offset: 0.18em;
+}
+
+.feature__link a {
+	text-decoration: none;
+}
+
 .prose small {
 	font-size: 13px;
 	color: var(--muted);

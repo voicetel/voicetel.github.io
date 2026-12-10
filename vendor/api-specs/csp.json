@@ -4194,7 +4194,7 @@
             }
           },
           "400": {
-            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at <a href=\"mailto:support@campaignregistry.com\">support@campaignregistry.com</a>.</li></ul>"
+            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at `support@campaignregistry.com`.</li></ul>"
           },
           "401": {
             "description": "Unauthorized access. Check your API credentials."
@@ -4238,7 +4238,7 @@
             }
           },
           "400": {
-            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at <a href=\"mailto:support@campaignregistry.com\">support@campaignregistry.com</a>.</li></ul>"
+            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at `support@campaignregistry.com`.</li></ul>"
           },
           "401": {
             "description": "Unauthorized access. Check your API credentials."
@@ -4483,7 +4483,7 @@
             }
           },
           "400": {
-            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at <a href=\"mailto:support@campaignregistry.com\">support@campaignregistry.com</a>.</li></ul>"
+            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at `support@campaignregistry.com`.</li></ul>"
           },
           "401": {
             "description": "Unauthorized access. Check your API credentials."
@@ -4637,7 +4637,7 @@
             }
           },
           "400": {
-            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at <a href=\"mailto:support@campaignregistry.com\">support@campaignregistry.com</a>.</li></ul>"
+            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at `support@campaignregistry.com`.</li></ul>"
           },
           "401": {
             "description": "Unauthorized access. Check your API credentials."
@@ -4760,7 +4760,7 @@
             }
           },
           "400": {
-            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at <a href=\"mailto:support@campaignregistry.com\">support@campaignregistry.com</a>.</li></ul>"
+            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at `support@campaignregistry.com`.</li></ul>"
           },
           "401": {
             "description": "Unauthorized access. Check your API credentials."
@@ -4887,7 +4887,7 @@
             }
           },
           "400": {
-            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at <a href=\"mailto:support@campaignregistry.com\">support@campaignregistry.com</a>.</li></ul>"
+            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at `support@campaignregistry.com`.</li></ul>"
           },
           "401": {
             "description": "Unauthorized access. Check your API credentials."
@@ -5085,7 +5085,7 @@
             }
           },
           "400": {
-            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at <a href=\"mailto:support@campaignregistry.com\">support@campaignregistry.com</a>.</li></ul>"
+            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at `support@campaignregistry.com`.</li></ul>"
           },
           "401": {
             "description": "Unauthorized access. Check your API credentials."
@@ -5212,7 +5212,7 @@
             }
           },
           "400": {
-            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at <a href=\"mailto:support@campaignregistry.com\">support@campaignregistry.com</a>.</li></ul>"
+            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at `support@campaignregistry.com`.</li></ul>"
           },
           "401": {
             "description": "Unauthorized access. Check your API credentials."
@@ -5430,7 +5430,7 @@
             }
           },
           "400": {
-            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at <a href=\"mailto:support@campaignregistry.com\">support@campaignregistry.com</a>.</li></ul>"
+            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at `support@campaignregistry.com`.</li></ul>"
           },
           "401": {
             "description": "Unauthorized access. Check your API credentials."
@@ -7537,7 +7537,7 @@
             }
           },
           "400": {
-            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at <a href=\"mailto:support@campaignregistry.com\">support@campaignregistry.com</a>.</li></ul>",
+            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at `support@campaignregistry.com`.</li></ul>",
             "content": {
               "application/json": {
                 "schema": {
@@ -7600,7 +7600,7 @@
             }
           },
           "400": {
-            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at <a href=\"mailto:support@campaignregistry.com\">support@campaignregistry.com</a>.</li></ul>",
+            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at `support@campaignregistry.com`.</li></ul>",
             "content": {
               "application/json": {
                 "schema": {
@@ -7666,7 +7666,7 @@
             "description": "Success"
           },
           "400": {
-            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at <a href=\"mailto:support@campaignregistry.com\">support@campaignregistry.com</a>.</li></ul>",
+            "description": "Request failed. Refer to the included TCR error code and message for more information.<ul><li>590: TCR internal system error. Please contact TCR support at `support@campaignregistry.com`.</li></ul>",
             "content": {
               "application/json": {
                 "schema": {

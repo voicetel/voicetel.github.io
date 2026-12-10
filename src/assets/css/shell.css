@@ -715,6 +715,13 @@ header.header {
 	font-family: var(--font-mono);
 }
 
+/* The chat widget on the contact page closes with a sentence that holds a
+   link, and the page moves that line into the footer. */
+#fsw-powered a {
+	text-decoration: underline;
+	text-underline-offset: 0.18em;
+}
+
 /* Footer site search — typeahead over the build-time /search-index.json. */
 
 .footer-search {

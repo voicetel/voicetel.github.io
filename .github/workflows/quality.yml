@@ -70,3 +70,9 @@ jobs:
 
       - name: Run pa11y
         run: npm run a11y
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Audit every page at phone, tablet, and desktop widths
+        run: npm run a11y:pages

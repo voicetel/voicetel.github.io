@@ -2,13 +2,13 @@
 layout: layouts/article.njk
 permalink: /voiceml/vs-telnyx/
 comparisonProvider: Telnyx
-title: "VoiceML vs. Telnyx TeXML for Twilio migration"
-description: "Considering Telnyx TeXML for a Twilio voice agent? See how VoiceML combines wholesale calling, your speech providers and ConversationRelay reconnects."
+title: "Telnyx Alternative: VoiceML vs. TeXML Compared"
+description: "Looking for a Telnyx alternative? Compare TeXML with VoiceML: one Twilio-compatible API, wholesale voice rates, your own speech providers, S3 recordings."
 ---
 
 <p class="eyebrow">Programmable voice / Twilio alternatives</p>
-<h1>VoiceML vs. Telnyx TeXML for Twilio migration</h1>
-<p class="lede">If you’re evaluating Telnyx TeXML for a Twilio voice agent, try your busiest call flow on VoiceML first. Keep your ConversationRelay application, bring your speech providers and pay VoiceTel’s wholesale voice rates without an additional per-minute platform fee.</p>
+<h1>Telnyx alternative for Twilio voice apps: VoiceML vs. TeXML</h1>
+<p class="lede">Looking for a Telnyx alternative your Twilio application can move to without a rewrite? VoiceML keeps one Twilio-compatible API surface, wholesale voice rates with no separate per-minute platform fee, and speech providers you bring yourself. Here is how it compares with Telnyx TeXML — including the paradigm split Telnyx’s own documentation warns about.</p>
 {% include "partials/voiceml-migration-actions.njk" %}
 
 <section class="section-block">
@@ -107,6 +107,57 @@ description: "Considering Telnyx TeXML for a Twilio voice agent? See how VoiceML
 		<p>The REST Streams <code>Track</code> parameter is accepted but not applied — test your audio before relying on speaker separation. Card capture through the payment verb is enabled per account. Number provisioning runs through VoiceTel’s number workflows, not the compatible voice API. Everything else is itemized in the <a href="/voiceml/compatibility/">compatibility matrix</a> — no silent gaps discovered mid-migration.</p>
 	</aside>
 </section>
+
+{%- set faqs = [
+	{
+		q: "Is TeXML compatible with Twilio’s voice markup?",
+		a: "<p>Partially. TeXML is Telnyx’s Twilio-style markup, but Telnyx’s own compatibility documentation lists unsupported nouns — including <code>&lt;Client&gt;</code> — and <a href=\"https://support.telnyx.com/en/articles/8118086-texml-and-telnyx-voice-api-compatibility\">warns against mixing TeXML with native Call Control</a> commands in the same application. VoiceML implements the Twilio-compatible REST and XML surface as its only paradigm, with every supported verb and attribute published in the <a href=\"/voiceml/compatibility/\">compatibility matrix</a>.</p>",
+		plain: "Partially. TeXML is Telnyx's Twilio-style markup, but Telnyx's own compatibility documentation lists unsupported nouns, including Client, and warns against mixing TeXML with native Call Control commands in the same application. VoiceML implements the Twilio-compatible REST and XML surface as its only paradigm, with every supported verb and attribute published in the compatibility matrix."
+	},
+	{
+		q: "Does Telnyx support ConversationRelay?",
+		a: "<p>Yes — TeXML documents <code>&lt;Connect&gt;&lt;ConversationRelay&gt;</code>. <a href=\"/voiceml/conversationrelay/#protocol\">VoiceML</a> supports the same prompt-and-reply model and adds <code>applicationReconnect</code>, which resumes the same session after a dropped WebSocket, plus partial prompts, mid-session <code>config</code> updates and <code>handoffData</code> on the action callback.</p>",
+		plain: "Yes — TeXML documents Connect/ConversationRelay. VoiceML supports the same prompt-and-reply model and adds applicationReconnect, which resumes the same session after a dropped WebSocket, plus partial prompts, mid-session config updates and handoffData on the action callback."
+	},
+	{
+		q: "Is VoiceML a good Telnyx alternative for Twilio applications?",
+		a: "<p>If your priority is moving a Twilio application with minimal changes: VoiceML keeps Twilio-style account SIDs, resource paths, form-encoded webhooks and <code>X-Twilio-Signature</code> verification, so existing verifier code and <a href=\"/voiceml/migrate/#sdk-examples\">SDK host overrides</a> carry over. Telnyx requires its own SDKs and API keys, and anything beyond TeXML means a second, incompatible call-control paradigm. Compare your actual workload in the <a href=\"/pricing/\">pricing calculator</a> before deciding.</p>",
+		plain: "If your priority is moving a Twilio application with minimal changes: VoiceML keeps Twilio-style account SIDs, resource paths, form-encoded webhooks and X-Twilio-Signature verification, so existing verifier code and SDK host overrides carry over. Telnyx requires its own SDKs and API keys, and anything beyond TeXML means a second, incompatible call-control paradigm. Compare your actual workload in the pricing calculator before deciding."
+	},
+	{
+		q: "Can I try VoiceML before leaving Telnyx or Twilio?",
+		a: "<p>Yes. <a href=\"/signup/\">Sign up</a>, point one test number at your existing webhook through the VoiceML host, and compare behavior and per-call billing line by line. Enterprise operators can also negotiate VoiceTel as a <a href=\"/voiceml/vs-twilio/#continuity\">redundant second network</a> rather than a replacement.</p>",
+		plain: "Yes. Sign up, point one test number at your existing webhook through the VoiceML host, and compare behavior and per-call billing line by line. Enterprise operators can also negotiate VoiceTel as a redundant second network rather than a replacement."
+	}
+] %}
+<section class="section-block faq-block" id="faq">
+	<h2>Telnyx alternative: frequently asked questions</h2>
+	{%- for f in faqs %}
+	<details class="faq-item">
+		<summary>{{ f.q }}</summary>
+		{{ f.a | safe }}
+	</details>
+	{%- endfor %}
+</section>
+
+<script type="application/ld+json">
+{
+	"@context": "https://schema.org",
+	"@type": "FAQPage",
+	"mainEntity": [
+		{%- for f in faqs %}
+		{
+			"@type": "Question",
+			"name": {{ f.q | dump | safe }},
+			"acceptedAnswer": {
+				"@type": "Answer",
+				"text": {{ f.plain | dump | safe }}
+			}
+		}{% if not loop.last %},{% endif %}
+		{%- endfor %}
+	]
+}
+</script>
 
 <section class="section-block">
 	<h2>Sources and scope</h2>

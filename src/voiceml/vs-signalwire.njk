@@ -2,13 +2,13 @@
 layout: layouts/article.njk
 permalink: /voiceml/vs-signalwire/
 comparisonProvider: SignalWire
-title: "VoiceML vs. SignalWire Compatibility API for Twilio apps"
-description: "Compare VoiceML with SignalWire cXML. Keep Twilio webhook verification, run ConversationRelay agents and store recordings in your own S3 bucket."
+title: "SignalWire Alternative: VoiceML vs. cXML Compared"
+description: "Evaluating SignalWire alternatives? Compare the Compatibility API with VoiceML: keep your Twilio webhook verifier, run ConversationRelay, own your recordings."
 ---
 
 <p class="eyebrow">Programmable voice / Twilio alternatives</p>
-<h1>VoiceML vs. SignalWire Compatibility API for Twilio apps</h1>
-<p class="lede">Choose VoiceML if your Twilio application already verifies signed webhooks and runs a ConversationRelay agent. You can keep the verification code and the agent’s prompt-and-reply loop while moving calls to VoiceTel’s wholesale network.</p>
+<h1>SignalWire alternative for Twilio apps: VoiceML vs. cXML</h1>
+<p class="lede">Looking for a SignalWire alternative that keeps more of your Twilio code? VoiceML reuses your existing webhook signature verification, runs ConversationRelay voice agents that cXML has no noun for, and writes recordings to your own S3 bucket — on VoiceTel’s wholesale network.</p>
 {% include "partials/voiceml-migration-actions.njk" %}
 
 <section class="section-block">
@@ -92,6 +92,57 @@ description: "Compare VoiceML with SignalWire cXML. Keep Twilio webhook verifica
 		<p>Recording requires an S3 destination configured on the account — without one, VoiceML skips recording and the call continues. The compatible surface centers on voice; MMS and number provisioning use native VoiceTel workflows. The full list is in the <a href="/voiceml/compatibility/">compatibility matrix</a>.</p>
 	</aside>
 </section>
+
+{%- set faqs = [
+	{
+		q: "Is SignalWire a drop-in replacement for Twilio?",
+		a: "<p>SignalWire markets its Compatibility API that way, but its own documentation marks the edges: webhook verification moves from <code>X-Twilio-Signature</code> to <code>X-SignalWire-Signature</code> with a project Signing Key, the cXML <code>&lt;Connect&gt;</code> reference lists no ConversationRelay noun, the <a href=\"https://signalwire.com/docs/compatibility-api/cxml/reference/voice/virtual-agent\">VirtualAgent noun is deprecated</a>, and <a href=\"https://signalwire.com/docs/compatibility-api/rest/recordings/webhooks/recording-status-callback\">recording status callbacks are best-effort</a> and “can be delayed or fail silently.”</p>",
+		plain: "SignalWire markets its Compatibility API that way, but its own documentation marks the edges: webhook verification moves from X-Twilio-Signature to X-SignalWire-Signature with a project Signing Key, the cXML Connect reference lists no ConversationRelay noun, the VirtualAgent noun is deprecated, and recording status callbacks are best-effort and can be delayed or fail silently."
+	},
+	{
+		q: "Does SignalWire support ConversationRelay?",
+		a: "<p>Not in its Compatibility API. The <a href=\"https://signalwire.com/docs/compatibility-api/cxml/reference/voice/connect\">cXML <code>&lt;Connect&gt;</code> reference</a> (checked 2026-12-15) lists <code>Room</code>, <code>Stream</code> and <code>VirtualAgent</code> only. A voice agent built for the ConversationRelay transcript-and-text exchange runs as-is on <a href=\"/voiceml/conversationrelay/#protocol\">VoiceML</a>; on SignalWire it would need rebuilding on raw audio streams with your own speech stack.</p>",
+		plain: "Not in its Compatibility API. The cXML Connect reference (checked 2026-12-15) lists Room, Stream and VirtualAgent only. A voice agent built for the ConversationRelay transcript-and-text exchange runs as-is on VoiceML; on SignalWire it would need rebuilding on raw audio streams with your own speech stack."
+	},
+	{
+		q: "What is cXML?",
+		a: "<p>cXML is SignalWire’s XML voice markup for its Compatibility API — its equivalent of Twilio’s voice markup and of <a href=\"/voiceml/\">VoiceML</a>. The verb sets overlap but are not identical; VoiceML mirrors the Twilio surface your application already returns, and the <a href=\"/voiceml/validator/\">validator</a> checks your existing markup before you move a number.</p>",
+		plain: "cXML is SignalWire's XML voice markup for its Compatibility API — its equivalent of Twilio's voice markup and of VoiceML. The verb sets overlap but are not identical; VoiceML mirrors the Twilio surface your application already returns, and the validator checks your existing markup before you move a number."
+	},
+	{
+		q: "Can I reuse my Twilio webhook verification code on VoiceML?",
+		a: "<p>Yes. VoiceML signs webhooks with <code>X-Twilio-Signature</code> using your VoiceML API key, so existing verification middleware passes unchanged — see the <a href=\"/voiceml/migrate/#webhook-signatures\">migration guide</a>. On SignalWire, every service sharing that middleware needs a parallel path for its different header and signing key.</p>",
+		plain: "Yes. VoiceML signs webhooks with X-Twilio-Signature using your VoiceML API key, so existing verification middleware passes unchanged. On SignalWire, every service sharing that middleware needs a parallel path for its different header and signing key."
+	}
+] %}
+<section class="section-block faq-block" id="faq">
+	<h2>SignalWire alternative: frequently asked questions</h2>
+	{%- for f in faqs %}
+	<details class="faq-item">
+		<summary>{{ f.q }}</summary>
+		{{ f.a | safe }}
+	</details>
+	{%- endfor %}
+</section>
+
+<script type="application/ld+json">
+{
+	"@context": "https://schema.org",
+	"@type": "FAQPage",
+	"mainEntity": [
+		{%- for f in faqs %}
+		{
+			"@type": "Question",
+			"name": {{ f.q | dump | safe }},
+			"acceptedAnswer": {
+				"@type": "Answer",
+				"text": {{ f.plain | dump | safe }}
+			}
+		}{% if not loop.last %},{% endif %}
+		{%- endfor %}
+	]
+}
+</script>
 
 <section class="section-block">
 	<h2>Sources and scope</h2>

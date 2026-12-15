@@ -1,17 +1,22 @@
 ---
 layout: layouts/article.njk
 permalink: /voiceml/vs-twilio/
+comparisonProvider: Twilio
 title: "VoiceML vs. Twilio: Programmable Voice and failover"
-description: "Compare Twilio Programmable Voice with VoiceTel VoiceML. Review API extensions, migration limits and a second voice network for enterprise continuity."
+description: "Move compatible Twilio calls to VoiceML at wholesale rates. Compare costs, review API enhancements or plan a second network for enterprise continuity."
 ---
 
 <p class="eyebrow">Programmable voice / Twilio alternatives</p>
 <h1>VoiceML vs. Twilio Programmable Voice</h1>
-<p class="lede">You can keep Twilio as your primary voice provider. Under a negotiated enterprise agreement, VoiceTel can serve as a second network for selected call flows. The same VoiceML compatibility that lets you move an application also lets you rehearse a cutover without moving all your traffic.</p>
-<p class="hero-actions">
-	<a class="btn btn-primary" href="#continuity">Plan a failover test</a>
-	<a class="btn btn-secondary" href="/voiceml/calculator/">Compare voice costs</a>
-</p>
+<p class="lede">Move your highest-volume Twilio call flow to VoiceML at VoiceTel’s wholesale voice rates. Reuse supported XML, keep your webhook verifier and choose who bills you for speech and recording storage. Start with one number and compare the bill before moving the rest.</p>
+{% include "partials/voiceml-migration-actions.njk" %}
+
+<section class="section-block">
+	<h2>Which Twilio calls should you move first?</h2>
+	<p>Look for a busy line with a short list of dependencies. A support menu that collects a digit and dials an agent is easier to move than a workflow that also depends on hosted automation. Check the menu in the <a href="/voiceml/validator/">VoiceML validator</a>, then place a test call through each branch.</p>
+	<p>Use last month’s inbound minutes, outbound minutes and number count in the <a href="/pricing/">VoiceTel pricing calculator</a>. VoiceTel adds no separate per-minute platform fee. Include direct charges from your speech and storage providers, then compare the total with your actual Twilio invoice.</p>
+	<p>Keeping Twilio as your primary provider? Enterprise operators can negotiate a <a href="#continuity">second network for continuity</a> and rehearse the same cutover with test traffic.</p>
+</section>
 
 <section class="section-block">
 	<h2>What can you reuse from a Twilio application?</h2>
@@ -47,6 +52,33 @@ description: "Compare Twilio Programmable Voice with VoiceTel VoiceML. Review AP
 	</div>
 	<p>Keep Twilio in the path for dependencies you haven’t replaced. For example, a hosted Studio flow needs its own migration plan. VoiceML also accepts the REST Streams <code>Track</code> parameter without applying it. Check the <a href="/voiceml/compatibility/">endpoint compatibility matrix</a> before assigning a route to either network.</p>
 </section>
+
+<section class="section-block">
+	<h2>The structural gaps in the Twilio model</h2>
+	<p>These are not rate claims — they are how the platforms are built. Check the numbers yourself in the <a href="/pricing/">pricing calculator</a>, which shows source-dated competitor list prices line by line.</p>
+	<ul>
+		<li><strong>Platform economics.</strong> Twilio bills storage and processing of your recordings and transcriptions as platform services. On VoiceML, recordings go to your own S3 bucket at your AWS rates, and your speech providers bill you directly — VoiceTel adds no markup on either.</li>
+		<li><strong>Hosted-product lock-in.</strong> Studio flows, hosted assistants and other Twilio-hosted automation live inside Twilio. VoiceML runs <em>your</em> application: the XML comes from a URL you control, so your call logic is portable by construction.</li>
+		<li><strong>Single-network exposure.</strong> One provider means one outage surface. The same VoiceML compatibility that enables migration also enables a <a href="#continuity">negotiated second network</a> — most Twilio-only estates have never rehearsed a provider failure.</li>
+		<li><strong>Compatibility that stops at Twilio.</strong> Twilio’s API evolves for Twilio’s products. VoiceML mirrors the Twilio surface <em>and</em> extends it where operators asked: nightly CDR archives, queue size caps, conference occupancy counts, SIP registration views, REST key rotation and more — listed below.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>What VoiceML does not do</h2>
+	<aside class="caveat-block" aria-labelledby="twilio-limits-heading">
+		<h3 id="twilio-limits-heading">Honest limits, before you commit</h3>
+		<p>The compatible surface centers on voice: hosted Twilio products such as Studio, Verify and TaskRouter have no VoiceML equivalents, and the REST Streams <code>Track</code> parameter is accepted but not applied. Card capture through the payment verb is enabled per account. Every supported verb, attribute and endpoint is itemized in the <a href="/voiceml/compatibility/">compatibility matrix</a> — check your call flow against it before moving a number.</p>
+	</aside>
+</section>
+
+<aside class="cta-block" aria-labelledby="invoice-review">
+	<h2 id="invoice-review">Get a VoiceML estimate for your Twilio traffic.</h2>
+	<p>Share last month’s minutes, number count and recording volume with VoiceTel. Ask for a line-item cost comparison before you move a number.</p>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="mailto:{{ site.webEmails.sales }}?subject=Twilio%20to%20VoiceML%20cost%20comparison">Request a cost comparison</a>
+	</p>
+</aside>
 
 <section class="section-block">
 	<h2 id="continuity">Can VoiceTel back up Twilio for enterprise voice continuity?</h2>
@@ -107,8 +139,5 @@ description: "Compare Twilio Programmable Voice with VoiceTel VoiceML. Review AP
 <aside class="cta-block" aria-labelledby="twilio-cta">
 	<h2 id="twilio-cta">Bring one call flow and your peak traffic figures.</h2>
 	<p>Use a recent call sample to scope a second route or estimate the cost of moving the full workload.</p>
-	<p class="hero-actions">
-		<a class="btn btn-primary" href="/contact/">Talk to VoiceTel</a>
-		<a class="btn btn-secondary" href="/voiceml/migrate/">Migration guide</a>
-	</p>
+	{% include "partials/voiceml-migration-actions.njk" %}
 </aside>

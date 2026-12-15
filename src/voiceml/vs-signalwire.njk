@@ -1,21 +1,19 @@
 ---
 layout: layouts/article.njk
 permalink: /voiceml/vs-signalwire/
+comparisonProvider: SignalWire
 title: "VoiceML vs. SignalWire Compatibility API for Twilio apps"
-description: "Compare SignalWire cXML and VoiceTel VoiceML for Twilio apps. Check webhook signatures, ConversationRelay support and voicemail recording callbacks."
+description: "Compare VoiceML with SignalWire cXML. Keep Twilio webhook verification, run ConversationRelay agents and store recordings in your own S3 bucket."
 ---
 
 <p class="eyebrow">Programmable voice / Twilio alternatives</p>
 <h1>VoiceML vs. SignalWire Compatibility API for Twilio apps</h1>
-<p class="lede">If your Twilio app verifies every incoming webhook, VoiceTel VoiceML lets you keep the same signature check. SignalWire’s Compatibility API uses a different header and a project signing key. That difference comes up before your application returns its first line of voice markup.</p>
-<p class="hero-actions">
-	<a class="btn btn-primary" href="/voiceml/migrate/#webhook-signatures">Check webhook setup</a>
-	<a class="btn btn-secondary" href="/voiceml/recording/">Review recording storage</a>
-</p>
+<p class="lede">Choose VoiceML if your Twilio application already verifies signed webhooks and runs a ConversationRelay agent. You can keep the verification code and the agent’s prompt-and-reply loop while moving calls to VoiceTel’s wholesale network.</p>
+{% include "partials/voiceml-migration-actions.njk" %}
 
 <section class="section-block">
 	<h2>Can you keep your Twilio webhook verifier?</h2>
-	<p>Consider an after-hours line. Your server verifies the inbound request, plays a greeting and returns <code>&lt;Record&gt;</code>. Both SignalWire cXML and VoiceML support that verb. If the verifier rejects the request, the caller never hears the greeting.</p>
+	<p>On VoiceML, yes. Give your existing verifier the VoiceML API key for the new route. SignalWire uses a different header and a project signing key. For an after-hours line, that difference matters before the first <code>&lt;Record&gt;</code> instruction: if the verifier rejects the request, the caller never hears the greeting.</p>
 	<div class="table-container">
 		<table class="data-table">
 			<thead>
@@ -50,6 +48,14 @@ description: "Compare SignalWire cXML and VoiceTel VoiceML for Twilio apps. Chec
 	<p>Test the handoff by asking the agent to transfer you to voicemail. Send the case number in <code>handoffData</code> and check that the <code>&lt;Connect&gt;</code> action receives it before returning <code>&lt;Record&gt;</code>. That gives your inbox a way to associate the message with the right case.</p>
 </section>
 
+<aside class="cta-block" aria-labelledby="webhook-review">
+	<h2 id="webhook-review">Find out which parts of your app can stay.</h2>
+	<p>Tell VoiceTel how your SignalWire app answers a call and hands it to an agent. Ask which webhooks and XML instructions you can reuse on VoiceML.</p>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="mailto:{{ site.webEmails.sales }}?subject=SignalWire%20call%20flow%20compatibility%20review">Request a call flow review</a>
+	</p>
+</aside>
+
 <section class="section-block">
 	<h2>Where does the voicemail go?</h2>
 	<p><strong>SignalWire cXML.</strong> Use the <code>action</code> URL to tell the call what to do next. Use <code>recordingStatusCallback</code> to tell a background worker when audio is ready. SignalWire sends <code>completed</code> by default. Request <code>absent</code> as well if your inbox needs to distinguish a silent or very short call from a message awaiting delivery.</p>
@@ -68,15 +74,32 @@ description: "Compare SignalWire cXML and VoiceTel VoiceML for Twilio apps. Chec
 </section>
 
 <section class="section-block">
+	<h2>Where the SignalWire compatibility story gets thin</h2>
+	<p>SignalWire markets its Compatibility API as a drop-in replacement, but its own documentation marks the edges:</p>
+	<ul>
+		<li><strong>Your webhook security code changes.</strong> Signature verification moves from <code>X-Twilio-Signature</code> to <code>X-SignalWire-Signature</code> with a project Signing Key — every service that shares your Twilio verification middleware needs a parallel path.</li>
+		<li><strong>VirtualAgent is deprecated.</strong> SignalWire’s own cXML reference carries a <a href="https://signalwire.com/docs/compatibility-api/cxml/reference/voice/virtual-agent">deprecation notice</a> for Dialogflow application management through the Compatibility API.</li>
+		<li><strong>No ConversationRelay.</strong> The <a href="https://signalwire.com/docs/compatibility-api/cxml/reference/voice/connect">cXML <code>&lt;Connect&gt;</code> reference</a> lists <code>Room</code>, <code>Stream</code> and <code>VirtualAgent</code> only. A Twilio voice-agent application that exchanges transcripts and text has no equivalent noun — you would rebuild it on raw audio streams and run your own speech stack.</li>
+		<li><strong>Recording callbacks are best-effort.</strong> SignalWire <a href="https://signalwire.com/docs/compatibility-api/rest/recordings/webhooks/recording-status-callback">documents</a> status callbacks as “advisory, best-effort notifications — delivery can be delayed or fail silently.” An inbox that waits for the callback needs its own recovery path.</li>
+	</ul>
+	<p>VoiceML keeps the Twilio contract end to end: the same signature header, the same form-encoded webhook parameters, and ConversationRelay with reconnects. And because recordings land in <strong>your own S3 bucket</strong>, your retention policy and your AWS bill apply — there is no platform-held copy to export later.</p>
+</section>
+
+<section class="section-block">
+	<h2>What VoiceML does not do</h2>
+	<aside class="caveat-block" aria-labelledby="sw-limits-heading">
+		<h3 id="sw-limits-heading">Honest limits, before you commit</h3>
+		<p>Recording requires an S3 destination configured on the account — without one, VoiceML skips recording and the call continues. The compatible surface centers on voice; MMS and number provisioning use native VoiceTel workflows. The full list is in the <a href="/voiceml/compatibility/">compatibility matrix</a>.</p>
+	</aside>
+</section>
+
+<section class="section-block">
 	<h2>Sources and scope</h2>
 	<p>Documentation reviewed <time datetime="2026-12-15">December 15, 2026</time>: SignalWire’s <a href="https://signalwire.com/docs/compatibility-api/guides/webhooks">webhook guide</a>, <a href="https://signalwire.com/docs/compatibility-api/cxml/reference/voice/record">cXML Record reference</a> and <a href="https://signalwire.com/docs/compatibility-api/rest/recordings/webhooks/recording-status-callback">recording status callback</a>, and VoiceTel’s <a href="/voiceml/migrate/">migration</a> and <a href="/voiceml/recording/">recording guides</a>. These checks describe how to test your application. They do not measure callback reliability across providers.</p>
 </section>
 
 <aside class="cta-block" aria-labelledby="voicemail-cta">
-	<h2 id="voicemail-cta">Move one after-hours line.</h2>
-	<p>Set up recording storage, point a test number at your webhook and verify the first message end to end.</p>
-	<p class="hero-actions">
-		<a class="btn btn-primary" href="/signup/">Free trial</a>
-		<a class="btn btn-secondary" href="/voiceml/calculator/">Compare Twilio costs</a>
-	</p>
+	<h2 id="voicemail-cta">Move your after-hours line to VoiceML.</h2>
+	<p>Start with a test number and your existing webhook. VoiceTel can review the signature check, recording destination and handoff before you move the production number.</p>
+	{% include "partials/voiceml-migration-actions.njk" %}
 </aside>

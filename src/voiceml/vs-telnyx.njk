@@ -1,0 +1,86 @@
+---
+layout: layouts/article.njk
+permalink: /voiceml/vs-telnyx/
+title: "VoiceML vs. Telnyx TeXML for Twilio migration"
+description: "Compare Telnyx TeXML and VoiceTel VoiceML for Twilio voice apps. Check ConversationRelay, WebSocket reconnects, REST call control and audio tracks."
+---
+
+<p class="eyebrow">Programmable voice / Twilio alternatives</p>
+<h1>VoiceML vs. Telnyx TeXML for Twilio migration</h1>
+<p class="lede">If your Twilio application sends live audio to a transcription service, start with the audio your service expects. VoiceTel VoiceML speaks the Twilio Media Streams WebSocket protocol. Telnyx TeXML lets you select the inbound track, the outbound track or both when you start a stream over REST. VoiceML accepts that selection but does not apply it.</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="/voiceml/compatibility/">Check compatibility</a>
+	<a class="btn btn-secondary" href="/voiceml/migrate/">Plan a migration</a>
+</p>
+
+<section class="section-block">
+	<h2 id="conversationrelay">Does Telnyx support ConversationRelay?</h2>
+	<p>Yes. Both <a href="https://developers.telnyx.com/docs/voice/programmable-voice/texml-verbs/conversationrelay">Telnyx TeXML</a> and <a href="/voiceml/conversationrelay/#protocol">VoiceML</a> support <code>&lt;Connect&gt;&lt;ConversationRelay&gt;</code>. If your Twilio agent receives transcripts and sends text replies, start here. You only need a media stream if the application itself needs audio.</p>
+	<p><strong>For an agent that prepares a reply before the caller finishes,</strong> Telnyx documents an <a href="https://developers.telnyx.com/docs/voice/programmable-voice/conversation-relay">eagerEndOfTurn message</a>. On VoiceML, enable <code>partialPrompts</code> and check <code>last</code> before acting on a transcript. Try saying “Tuesday” and then “actually, Thursday” in one turn. Check that the booking lands on Thursday only.</p>
+	<p><strong>For an agent that needs to survive a server restart,</strong> set <code>applicationReconnect="true"</code> on VoiceML. Restart your test WebSocket server during a call. Verify that the agent resumes the same session, processes buffered messages in order and skips the welcome greeting on reconnect.</p>
+</section>
+
+<section class="section-block">
+	<h2>Can you start a stream after the caller answers?</h2>
+	<p>Yes, on both platforms. Say your menu asks the caller to press 1 for sales. You want a transcript of the sales conversation, with no menu prompts in the transcript. Your application can wait for the digit before it starts the stream. The choice is whether the next XML response or a separate service starts it.</p>
+	<div class="table-container">
+		<table class="data-table">
+			<thead>
+				<tr><th scope="col">Call step</th><th scope="col">Telnyx TeXML</th><th scope="col">VoiceTel VoiceML</th></tr>
+			</thead>
+			<tbody>
+				<tr>
+					<th scope="row">Start from XML</th>
+					<td>Use <code>&lt;Start&gt;&lt;Stream&gt;</code> to keep processing instructions while audio streams.</td>
+					<td>Use the same nesting for a one-way audio feed. Use <code>&lt;Connect&gt;&lt;Stream&gt;</code> for two-way audio.</td>
+				</tr>
+				<tr>
+					<th scope="row">Start from a service</th>
+					<td>Create a stream on the active call through the TeXML REST API.</td>
+					<td>POST to <code>/Calls/{Sid}/Streams</code> and save the returned stream SID.</td>
+				</tr>
+				<tr>
+					<th scope="row">Select audio</th>
+					<td>The REST <code>Track</code> parameter defaults to <code>inbound_track</code>. Other values are <code>outbound_track</code> and <code>both_tracks</code>.</td>
+					<td>The REST <code>Track</code> parameter has no effect. Check the actual audio before relying on speaker separation.</td>
+				</tr>
+				<tr>
+					<th scope="row">Stop a one-way feed</th>
+					<td>Update the stream through the TeXML REST API.</td>
+					<td>POST <code>Status=stopped</code> to the individual stream resource.</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</section>
+
+<section class="section-block">
+	<h2>TeXML or Telnyx Call Control?</h2>
+	<p>Telnyx offers two ways to manage calls. The distinction matters when a service outside your XML handler needs to change a live call. For a TeXML call, use the TeXML Streams resource. Telnyx warns against issuing a native Call Control command such as <code>streaming_start</code> on a call already streaming through TeXML. The two controllers can lose track of what the other has done.</p>
+	<p>If your application already uses native Telnyx commands to bridge and transfer calls, keep that flow on Call Control. If you’re moving a Twilio application that uses call and stream SIDs, compare TeXML REST with the <a href="/voiceml/compatibility/">VoiceML Calls and Streams resources</a> first.</p>
+</section>
+
+<section class="section-block">
+	<h2>Test the WebSocket with two distinct phrases</h2>
+	<ol>
+		<li><strong>Establish a baseline.</strong> Run your test call on Twilio. Have the caller say “blue” and the agent say “green.” Save the track labels and note which words reach your transcription service.</li>
+		<li><strong>Repeat on each candidate.</strong> Use the same receiver and the same call leg. On VoiceML, check that your receiver accepts the <code>connected</code> message: version <code>0.2.0</code> for one-way streams and <code>1.0.0</code> for bidirectional streams.</li>
+		<li><strong>Stop the feed.</strong> Stop the one-way stream while the call stays connected. Have both parties say “red.” Verify they can still hear each other and the receiver gets no new audio.</li>
+	</ol>
+	<p>For a caller-only transcript, “blue” should appear alone. If “green” appears too, a successful REST response still leaves you with the wrong transcript. Test TeXML first if you need explicit track selection. Start with VoiceML if your priority is reusing a Twilio WebSocket receiver and the audio matches your baseline.</p>
+	<p>For an application that also stores calls, compare <a href="/voiceml/vs-signalwire/">VoiceML and SignalWire recording callbacks</a>. Enterprise operators keeping their primary provider can negotiate a <a href="/voiceml/vs-twilio/#continuity">second network for new calls</a>. Test the stream receiver on both paths before cutover.</p>
+</section>
+
+<section class="section-block">
+	<h2>Sources and scope</h2>
+	<p>Documentation reviewed <time datetime="2026-12-15">December 15, 2026</time>: Telnyx’s <a href="https://developers.telnyx.com/docs/voice/texml/rest-api/streams/index">TeXML Streams guide</a>, <a href="https://developers.telnyx.com/api-reference/texml-rest-commands/start-streaming-media-from-a-call">stream request parameters</a> and <a href="https://support.telnyx.com/en/articles/8118086-texml-and-telnyx-voice-api-compatibility">Call Control guidance</a>, and the <a href="/voiceml/compatibility/">VoiceML compatibility matrix</a>. The call above is a test procedure, not a published benchmark.</p>
+</section>
+
+<aside class="cta-block" aria-labelledby="stream-cta">
+	<h2 id="stream-cta">Bring one call flow and its stream settings.</h2>
+	<p>Check the XML first, then run the call against your own WebSocket receiver.</p>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/voiceml/validator/">Validate markup</a>
+		<a class="btn btn-secondary" href="/signup/">Free trial</a>
+	</p>
+</aside>

@@ -2,24 +2,57 @@
 	"_note": "Open-source projects built for Twilio's ConversationRelay protocol, reviewed by reading each repository's source (at reviewedCommit) against VoiceML's <Connect><ConversationRelay> implementation. Not tested on live calls. Re-review when VoiceML's relay support or a listed project changes, and update `reviewed`.",
 	"reviewed": "2026-10-04",
 	"support": {
+		"reviewed": "2026-12-15",
 		"toApp": [
-			{ "type": "setup", "fields": "sessionId, callSid, language" },
-			{ "type": "prompt", "fields": "voicePrompt, lang, last" },
+			{
+				"type": "setup",
+				"fields": "sessionId, connectionType, reconnectAttempt on retry, accountSid, parentCallSid, callSid, from, to, forwardedFrom, callerName, direction, callType, callStatus, customParameters"
+			},
+			{ "type": "prompt", "fields": "voicePrompt, lang, last, optional turnState" },
 			{ "type": "interrupt", "fields": "utteranceUntilInterrupt, durationUntilInterruptMs" },
-			{ "type": "dtmf", "fields": "digit" }
+			{ "type": "dtmf", "fields": "digit (enable dtmfDetection first)" },
+			{ "type": "info", "fields": "name, value (subscribed events)" },
+			{ "type": "error", "fields": "description" }
 		],
 		"fromApp": [
-			{ "type": "text", "fields": "token, interruptible, preemptible, last" },
-			{ "type": "play", "fields": "source, interruptible, preemptible" },
+			{ "type": "text", "fields": "token, interruptible, preemptible, last, lang" },
+			{ "type": "play", "fields": "source, interruptible, preemptible, loop" },
+			{ "type": "config", "fields": "session, language" },
+			{ "type": "language", "fields": "ttsLanguage, transcriptionLanguage" },
+			{ "type": "hints", "fields": "hints" },
+			{ "type": "sendDigits", "fields": "digits (0–9, lowercase w, # and *)" },
 			{ "type": "end", "fields": "handoffData (returned on the <Connect> action callback)" }
 		],
-		"attributes": ["url", "voice", "language", "welcomeGreeting"],
-		"informational": ["ttsProvider", "transcriptionProvider"],
+		"attributes": [
+			"url",
+			"voice",
+			"language",
+			"welcomeGreeting",
+			"welcomeGreetingInterruptible",
+			"applicationReconnect",
+			"transcriptionProvider",
+			"ttsProvider",
+			"dtmfDetection",
+			"events",
+			"debug",
+			"hints",
+			"partialPromptOnHangup",
+			"interruptible",
+			"preemptible",
+			"reportInputDuringAgentSpeech",
+			"speechTimeout",
+			"profanityFilter",
+			"turnDetection",
+			"backgroundNoiseReduction",
+			"echoPromptFiltering",
+			"partialPrompts",
+			"includeInPrompt",
+			"ignoreBackchannel"
+		],
 		"unsupported": [
-			"sendDigits and language-switch messages from your app (ignored)",
-			"caller details (from, to, direction, callerName) in the setup message",
-			"<Parameter> values (customParameters in setup)",
-			"other <ConversationRelay> attributes, such as dtmfDetection and interruptByDtmf (ignored; DTMF is always forwarded)"
+			"turnDetection can label the start of a turn. The speech provider still determines when the turn ends.",
+			"turnMinSilence, eotThreshold and interruptSensitivity are accepted but have no effect.",
+			"Playback synchronization with mark events is not supported."
 		]
 	},
 	"projects": [
@@ -68,31 +101,31 @@
 			"stack": "Node.js · Amazon Bedrock on AWS Fargate",
 			"source": "Community",
 			"status": "as-is",
-			"notes": "Its DTMF attributes are ignored (VoiceML always forwards DTMF), and the <Parameter> values it adds are not forwarded; the sample does not read them.",
+			"notes": "Enable dtmfDetection for keypad input. The sample does not read its custom parameters.",
 			"reviewedCommit": "0d83de6"
 		},
 		{
 			"repo": "danohn/langchain-conversationrelay",
 			"stack": "Python · LangChain",
 			"source": "Community",
-			"status": "limited",
-			"notes": "Memory across calls from the same number does not carry over: it keys memory on a caller number passed as a <Parameter>, which VoiceML does not forward, so each call starts fresh.",
+			"status": "recheck",
+			"notes": "Check the caller number in setup.customParameters. Call twice from the same number to verify that the agent recalls the first conversation.",
 			"reviewedCommit": "4de7489"
 		},
 		{
 			"repo": "pBread/twilio-agentic-voice-assistant",
 			"stack": "TypeScript · OpenAI",
 			"source": "Community",
-			"status": "limited",
-			"notes": "Sending DTMF and switching language mid-call are ignored, and its custom parameters are not forwarded.",
+			"status": "recheck",
+			"notes": "Verify custom parameters at setup, then test sendDigits and a mid-call language switch with your speech providers.",
 			"reviewedCommit": "5fee36c"
 		},
 		{
 			"repo": "midshipman/ConvRelay-LiteLLM",
 			"stack": "Python · LiteLLM",
 			"source": "Community",
-			"status": "limited",
-			"notes": "Needs a one-line change: it reads the caller number from the setup message, which VoiceML does not send. Change message['from'] to message.get('from', '') or the call ends after setup.",
+			"status": "recheck",
+			"notes": "The sample reads the caller number from setup.from. Check that it handles calls with withheld caller ID.",
 			"reviewedCommit": "a42703c"
 		},
 		{
@@ -100,7 +133,7 @@
 			"stack": "TypeScript library",
 			"source": "Twilio Labs",
 			"status": "building-block",
-			"notes": "Implements the full protocol; its sendDigits and language helpers have no effect on VoiceML.",
+			"notes": "Includes helpers for sending digits and switching languages during a call.",
 			"reviewedCommit": "bad1cda"
 		},
 		{

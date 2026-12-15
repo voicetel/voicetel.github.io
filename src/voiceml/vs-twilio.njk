@@ -1,0 +1,114 @@
+---
+layout: layouts/article.njk
+permalink: /voiceml/vs-twilio/
+title: "VoiceML vs. Twilio: Programmable Voice and failover"
+description: "Compare Twilio Programmable Voice with VoiceTel VoiceML. Review API extensions, migration limits and a second voice network for enterprise continuity."
+---
+
+<p class="eyebrow">Programmable voice / Twilio alternatives</p>
+<h1>VoiceML vs. Twilio Programmable Voice</h1>
+<p class="lede">You can keep Twilio as your primary voice provider. Under a negotiated enterprise agreement, VoiceTel can serve as a second network for selected call flows. The same VoiceML compatibility that lets you move an application also lets you rehearse a cutover without moving all your traffic.</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="#continuity">Plan a failover test</a>
+	<a class="btn btn-secondary" href="/voiceml/calculator/">Compare voice costs</a>
+</p>
+
+<section class="section-block">
+	<h2>What can you reuse from a Twilio application?</h2>
+	<p>Start with the first request your application receives and follow it through to the last callback. A support line might collect an extension, dial an agent and record a message on no answer. Each step has a separate dependency.</p>
+	<div class="table-container">
+		<table class="data-table">
+			<thead>
+				<tr><th scope="col">Dependency</th><th scope="col">Twilio</th><th scope="col">VoiceTel VoiceML</th></tr>
+			</thead>
+			<tbody>
+				<tr>
+					<th scope="row">Call control</th>
+					<td>A voice URL returns XML instructions such as <code>Gather</code>, <code>Dial</code> and <code>Record</code>.</td>
+					<td>Reuse supported markup. Check nested elements, timeout branches and the action URL for each step.</td>
+				</tr>
+				<tr>
+					<th scope="row">REST and webhooks</th>
+					<td>Calls use an account SID. The webhook verifier checks <code>X-Twilio-Signature</code> with the auth token.</td>
+					<td>Keep the account-style resource paths and signature verifier. Configure the VoiceML host, account SID and API key separately.</td>
+				</tr>
+				<tr>
+					<th scope="row">Voicemail</th>
+					<td>Applications can retrieve audio through the Recordings API.</td>
+					<td>Configure your own S3 bucket first. Without a destination, the call can complete without saving the message.</td>
+				</tr>
+				<tr>
+					<th scope="row">Voice agents</th>
+					<td>ConversationRelay exchanges JSON with your application. Media Streams carries audio.</td>
+					<td>Match the same interface. Test interruptions and handoffs for a relay, or verify the audio tracks for a stream.</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<p>Keep Twilio in the path for dependencies you haven’t replaced. For example, a hosted Studio flow needs its own migration plan. VoiceML also accepts the REST Streams <code>Track</code> parameter without applying it. Check the <a href="/voiceml/compatibility/">endpoint compatibility matrix</a> before assigning a route to either network.</p>
+</section>
+
+<section class="section-block">
+	<h2 id="continuity">Can VoiceTel back up Twilio for enterprise voice continuity?</h2>
+	<p>Yes, subject to contract and routing design. An enterprise operator can negotiate a redundant VoiceTel network path for specific numbers, destinations or applications while keeping ordinary traffic on Twilio. A second path is useful when the primary provider cannot accept a new call. It also gives operations staff a way to test routing changes during scheduled maintenance.</p>
+	<p><strong>Consider an after-hours support line.</strong> If the only way to reach the backup is a webhook from the primary provider, an outage before that webhook leaves the backup idle. Arrange an inbound routing decision upstream of the failure you want to cover. For outbound calls, decide which application or session border controller selects the alternate route.</p>
+	<ol>
+		<li><strong>Agree on coverage.</strong> Identify eligible numbers, origination and termination routes, peak concurrent calls and call attempts per second. Negotiate capacity, activation criteria, commercial terms, support escalation and recovery objectives with VoiceTel.</li>
+		<li><strong>Provision both paths.</strong> Configure credentials, caller IDs, webhooks, speech providers and recording storage. Check whether the two paths share a carrier, application host or other dependency that could disable both.</li>
+		<li><strong>Rehearse a failure.</strong> Divert new test calls to VoiceML. Confirm the caller reaches the right queue, the agent sees the expected caller ID and the voicemail plays back. Measure time to the first successful call and reconcile both providers’ call records.</li>
+		<li><strong>Return traffic to the primary.</strong> Restore routing in stages. Let existing calls finish where they started and check for duplicate outbound attempts or missed callbacks.</li>
+	</ol>
+	<p>Changing the route for new calls does not transfer an active call, queue position or conference between providers. Automatic failover, reserved capacity and service levels depend on the agreed design and contract. <a href="/contact/">Discuss enterprise continuity with VoiceTel</a>.</p>
+</section>
+
+<section class="section-block">
+	<h2 id="enhancements">VoiceML enhancements to the Twilio-compatible API</h2>
+	<p>These extensions add controls or fields to familiar resources. Some have counterparts elsewhere in Twilio’s product line. For a dual-provider deployment, keep provider-specific options in the part of your application that selects the route.</p>
+	<h3>Call routing, queues and conferences</h3>
+	<ul>
+		<li><strong>Application callback defaults.</strong> Set the call progress events once on the application. A call can override that selection.</li>
+		<li><strong>Queue limits.</strong> Set <code>maxSize</code> on <code>&lt;Enqueue&gt;</code> when creating a queue. Test the full-queue branch before sending overflow traffic.</li>
+		<li><strong>Conference occupancy.</strong> Read <code>member_count</code> directly from the conference resource. Start a mono recording of a live conference mix through REST.</li>
+		<li><strong>Call verification.</strong> Read the inbound <a href="/docs/voiceml/verstat/">STIR/SHAKEN verification result</a> from <code>stir_verstat</code> on the call record.</li>
+		<li><strong>Answer detection.</strong> Handle <code>screened_ivr</code> for detected keypad tones and <code>disconnected</code> for a disconnect tone sequence. Check any code that accepts only a fixed set of verdicts.</li>
+	</ul>
+	<h3>Media, speech and recording</h3>
+	<ul>
+		<li><strong>Speech providers.</strong> Configure <a href="/voiceml/speech-recognition/">speech recognition</a> and <a href="/voiceml/text-to-speech/">speech synthesis</a> per account. Choose a provider independently for each direction.</li>
+		<li><strong>Transcription events.</strong> Filter start, content, stop and error callbacks with <code>statusCallbackEvent</code>. The transcription resource reports the requested language and engine.</li>
+		<li><strong>Recording destinations.</strong> Write WAV files to your S3 bucket or fork live audio to your <a href="/voiceml/recording/">SIPREC recording server</a>. The session reports the connector name. Recording callbacks include the start time across recording sources.</li>
+		<li><strong>Audio integration.</strong> The call’s <code>audio_rtp_endpoint</code> identifies its RTP receiver. For fixed-length prompts, <code>lengthSeconds</code> on <code>&lt;Play&gt;</code> delays the next instruction.</li>
+	</ul>
+	<h3>SIP devices and messaging</h3>
+	<ul>
+		<li><strong>Registered devices.</strong> List SIP addresses, registered contacts and active calls across the account’s domains. Set recording policy for outbound calls from registered devices by domain.</li>
+		<li><strong>Shared caller ID.</strong> A valid phone number on the credential list supplies a caller ID for devices registered under that list. A descriptive label stays a label.</li>
+		<li><strong>Message routing.</strong> On enabled messaging services, configure advanced opt-out through the API. A messaging <code>&lt;Redirect&gt;</code> can target a SIP URI to deliver an inbound message to a PBX as SIP MESSAGE.</li>
+	</ul>
+	<h3>Account operations and reporting</h3>
+	<ul>
+		<li><strong>Account controls.</strong> Set a default voice URL, allowed IP ranges and storage settings. Rotate the account API key through REST. The old key stops working immediately, so coordinate webhook verification and API clients.</li>
+		<li><strong>Nightly exports.</strong> Download a dated archive of calls, messages, recording metadata and payment events. VoiceML retains these archives for one year. Twilio offers a separate BulkExport API.</li>
+		<li><strong>Integration checks.</strong> Use the health endpoint and published OpenAPI definitions to check service availability and request shapes. Run a test call separately to verify the carrier route.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>Check ConversationRelay before switching voice agents</h2>
+	<p>Both platforms support the ConversationRelay prompt-and-reply model. On VoiceML, test partial transcripts, caller interruptions, keypad input, language changes, custom parameters and the final handoff. Enable reconnection and restart the application socket. The relay should resume with the same session ID. This recovers an application connection within VoiceML; it does not move a Twilio call to VoiceTel.</p>
+	<p>Review the <a href="/voiceml/conversationrelay/#protocol">VoiceML message and attribute reference</a> for event subscriptions, echo filtering and turn detection limits. For other migration paths, compare <a href="/voiceml/vs-telnyx/">Telnyx TeXML</a> and the <a href="/voiceml/vs-signalwire/">SignalWire Compatibility API</a>.</p>
+</section>
+
+<section class="section-block">
+	<h2>Sources and scope</h2>
+	<p>Documentation reviewed <time datetime="2026-12-15">December 15, 2026</time>: Twilio’s <a href="https://www.twilio.com/docs/voice/api/call-resource">Call</a> and <a href="https://www.twilio.com/docs/voice/api/conference-resource">Conference</a> resources, <a href="https://www.twilio.com/docs/voice/media-streams">Media Streams</a>, <a href="https://www.twilio.com/docs/voice/conversationrelay/websocket-messages">ConversationRelay messages</a> and <a href="https://www.twilio.com/docs/usage/bulkexport">BulkExport</a>; VoiceTel’s <a href="/docs/voiceml/">VoiceML documentation</a> and <a href="/voiceml/compatibility/">compatibility matrix</a>. The continuity example is a test plan, not a measured recovery time.</p>
+</section>
+
+<aside class="cta-block" aria-labelledby="twilio-cta">
+	<h2 id="twilio-cta">Bring one call flow and your peak traffic figures.</h2>
+	<p>Use a recent call sample to scope a second route or estimate the cost of moving the full workload.</p>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/contact/">Talk to VoiceTel</a>
+		<a class="btn btn-secondary" href="/voiceml/migrate/">Migration guide</a>
+	</p>
+</aside>

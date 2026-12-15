@@ -2,7 +2,7 @@
 layout: layouts/article.njk
 permalink: /voiceml/conversationrelay/
 title: "ConversationRelay projects for VoiceML"
-description: "Open-source voice agent projects built for Twilio's ConversationRelay protocol, reviewed against VoiceML's <Connect><ConversationRelay>: which run as-is, which have limits, and what VoiceML supports."
+description: "Check Twilio ConversationRelay projects against VoiceML. Review WebSocket messages, reconnects, partial transcripts, DTMF and live language changes."
 ---
 {%- set cr = conversationRelay %}
 
@@ -36,14 +36,15 @@ description: "Open-source voice agent projects built for Twilio's ConversationRe
 </section>
 
 <section class="section-block">
-	<h2>Runs with limits</h2>
+	<h2>Projects to retest after protocol updates</h2>
+	<p>VoiceML now delivers caller details and custom parameters, sends digits and switches languages. These projects relied on features missing at the original source review.</p>
 	<div class="table-container">
 		<table class="data-table">
 			<thead>
-				<tr><th scope="col">Project</th><th scope="col">Built with</th><th scope="col">What doesn't carry over</th></tr>
+				<tr><th scope="col">Project</th><th scope="col">Built with</th><th scope="col">What to test</th></tr>
 			</thead>
 			<tbody>
-				{%- for p in cr.projects | where("status", "limited") %}
+				{%- for p in cr.projects | where("status", "recheck") %}
 				<tr>
 					<td><a href="https://github.com/{{ p.repo }}">{{ p.repo | replace("/", "/<wbr>") | safe }}</a></td>
 					<td>{{ p.stack }}</td>
@@ -75,7 +76,8 @@ description: "Open-source voice agent projects built for Twilio's ConversationRe
 </section>
 
 <section class="section-block">
-	<h2>What VoiceML supports</h2>
+	<h2 id="protocol">What VoiceML supports</h2>
+	<p>Protocol reviewed {{ cr.support.reviewed }}. The application exchanges JSON over a WebSocket. On a WebRTC call using Opus, the VoiceTel recorder decodes the Opus audio from that leg. Your ConversationRelay application works with transcripts and replies rather than decoding the caller’s audio.</p>
 	<div class="table-container">
 		<table class="data-table">
 			<thead>
@@ -91,13 +93,22 @@ description: "Open-source voice agent projects built for Twilio's ConversationRe
 			</tbody>
 		</table>
 	</div>
-	<p><code>&lt;ConversationRelay&gt;</code> attributes VoiceML uses: {% for a in cr.support.attributes %}<code>{{ a }}</code>{% if not loop.last %}, {% endif %}{% endfor %}. {% for a in cr.support.informational %}<code>{{ a }}</code>{% if not loop.last %} and {% endif %}{% endfor %} are accepted, but your account's own speech providers are used.</p>
-	<p>Not supported:</p>
+	<h3>Keep a session through a WebSocket restart</h3>
+	<p>Set <code>applicationReconnect="true"</code> to retry a dropped socket or a server close with code 1001, 1011, 1012 or 1013. VoiceML tries up to three times per drop within ten seconds. On success, <code>setup</code> carries the same <code>sessionId</code> and <code>connectionType="reconnect"</code>, followed by up to 500 buffered messages in order. A session can reconnect up to five times.</p>
+	<h3>Handle interruptions and partial transcripts</h3>
+	<p>With <code>partialPrompts="true"</code>, each interim prompt replaces the previous transcript for that turn. Wait for <code>last: true</code> before committing an order. Set <code>includeInPrompt="turn-state"</code> for turn labels. If the caller hangs up mid-sentence, the final fragment can arrive with <code>last: false</code>.</p>
+	<p>Use <code>interruptible</code> to let callers talk over a reply and <code>preemptible</code> to let your app replace it. Echo filtering drops speech that repeats four or more consecutive words from the agent. Use <code>ignoreBackchannel</code> carefully: it filters short English responses during playback, including a standalone “no.”</p>
+	<h3>Change settings during a call</h3>
+	<p>Send <code>config</code> to update several settings together. One invalid field rejects the entire update. Recognition changes wait until the caller finishes speaking. Subscribe to <code>config-updated</code> to see when settings take effect, <code>speaker-events</code> for speech and playback activity, and <code>tokens-played</code> for the sentence or media URL played.</p>
+	<p>Pass call context in nested <code>&lt;Parameter&gt;</code> elements and read it from <code>setup.customParameters</code>. To pass context back, send <code>end</code> with <code>handoffData</code> and read <code>HandoffData</code> on the <code>&lt;Connect&gt;</code> action callback.</p>
+	<h3>Attributes and limits</h3>
+	<p>{% for a in cr.support.attributes %}<code>{{ a }}</code>{% if not loop.last %}, {% endif %}{% endfor %}.</p>
 	<ul>
 		{%- for item in cr.support.unsupported %}
 		<li>{{ item }}</li>
-		{%- endfor %}
+	{%- endfor %}
 	</ul>
+	<p>Compare migration paths: <a href="/voiceml/vs-telnyx/#conversationrelay">Telnyx TeXML and VoiceML ConversationRelay</a> or <a href="/voiceml/vs-signalwire/#conversationrelay">SignalWire cXML streams and VoiceML ConversationRelay</a>.</p>
 </section>
 
 <section class="section-block">

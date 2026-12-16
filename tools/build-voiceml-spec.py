@@ -56,12 +56,11 @@ SID_LITERAL = re.compile(r"\b(AC|CA|CF|SK|SR|MZ|RT|RE|MM|SM|IM|MG|HX|PN|TR|US|RM
 
 
 def internal_name(spec):
-	"""The name of the server's repository, which the license URL carries."""
-	url = spec["info"]["license"]["url"]
+	"""The name of the server's repository where the license URL carries it, as
+	the specs of before 2026-12-16 do, or None: then there is none to remove."""
+	url = spec["info"].get("license", {}).get("url", "")
 	m = re.match(r"https?://github\.com/voicetel/([A-Za-z0-9_-]+)/", url)
-	if not m:
-		sys.exit(f"the license URL does not name the server's repository: {url}")
-	return m.group(1)
+	return m.group(1) if m else None
 
 
 def rewrite_branding(value, name):
@@ -74,7 +73,8 @@ def rewrite_branding(value, name):
 	boundary), so format documentation stays intact."""
 	if isinstance(value, str):
 		# Trademark: internal name → VoiceML (preserve case neighbouring text)
-		value = value.replace(name, "VoiceML").replace(name.lower(), "voiceml")
+		if name:
+			value = value.replace(name, "VoiceML").replace(name.lower(), "voiceml")
 		# Single canonical host
 		value = value.replace("east-1.us.voiceml.voicetel.com", "voiceml.voicetel.com")
 		# Upstream substitutes the base URL at request time. For static rendering

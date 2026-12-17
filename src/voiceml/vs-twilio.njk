@@ -50,7 +50,7 @@ description: "Looking for a Twilio alternative? Move compatible voice apps to Vo
 			</tbody>
 		</table>
 	</div>
-	<p>Keep Twilio in the path for dependencies you haven’t replaced. For example, a hosted Studio flow needs its own migration plan. VoiceML also accepts the REST Streams <code>Track</code> parameter without applying it. Check the <a href="/voiceml/compatibility/">endpoint compatibility matrix</a> before assigning a route to either network.</p>
+	<p>Keep Twilio in the path for dependencies you haven’t replaced. For example, a hosted Studio flow needs its own migration plan. VoiceML delivers user-defined chat messages on Voice SDK client legs only — PSTN and SIP legs are refused with a 400. Check the <a href="/voiceml/compatibility/">endpoint compatibility matrix</a> before assigning a route to either network.</p>
 </section>
 
 <section class="section-block">
@@ -68,7 +68,7 @@ description: "Looking for a Twilio alternative? Move compatible voice apps to Vo
 	<h2>What VoiceML does not do</h2>
 	<aside class="caveat-block" aria-labelledby="twilio-limits-heading">
 		<h3 id="twilio-limits-heading">Honest limits, before you commit</h3>
-		<p>The compatible surface centers on voice: hosted Twilio products such as Studio, Verify and TaskRouter have no VoiceML equivalents, and the REST Streams <code>Track</code> parameter is accepted but not applied. Card capture through the payment verb is enabled per account. Every supported verb, attribute and endpoint is itemized in the <a href="/voiceml/compatibility/">compatibility matrix</a> — check your call flow against it before moving a number.</p>
+		<p>The compatible surface centers on voice: hosted Twilio products such as Studio, Verify and TaskRouter have no VoiceML equivalents. User-defined chat messages reach Voice SDK client legs only — PSTN and SIP legs get a 400 — and REST-started recordings ignore the <code>PlayBeep</code> parameter, though the <code>&lt;Record&gt;</code> verb honours it. Card capture through the payment verb is enabled per account. Every supported verb, attribute and endpoint is itemized in the <a href="/voiceml/compatibility/">compatibility matrix</a> — check your call flow against it before moving a number.</p>
 	</aside>
 </section>
 

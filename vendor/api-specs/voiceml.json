@@ -14041,7 +14041,7 @@
                       "outbound_track",
                       "both_tracks"
                     ],
-                    "description": "Accepted for SDK compatibility; not validated and (for Streams) not applied."
+                    "description": "Applied: defaults to `inbound_track`; `both_tracks` arrives as separate media messages per track (never mixed); `outbound_track` carries outbound audio only."
                   },
                   "Name": {
                     "type": "string"

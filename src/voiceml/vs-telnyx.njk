@@ -71,7 +71,7 @@ description: "Looking for a Telnyx alternative? Compare TeXML with VoiceML: one 
 				<tr>
 					<th scope="row">Select audio</th>
 					<td>The REST <code>Track</code> parameter defaults to <code>inbound_track</code>. Other values are <code>outbound_track</code> and <code>both_tracks</code>.</td>
-					<td>The REST <code>Track</code> parameter has no effect. Check the actual audio before relying on speaker separation.</td>
+					<td>The same <code>Track</code> values apply, defaulting to <code>inbound_track</code>. A <code>both_tracks</code> stream arrives as separate media messages per track — never mixed.</td>
 				</tr>
 				<tr>
 					<th scope="row">Stop a one-way feed</th>
@@ -104,7 +104,7 @@ description: "Looking for a Telnyx alternative? Compare TeXML with VoiceML: one 
 	<h2>What VoiceML does not do</h2>
 	<aside class="caveat-block" aria-labelledby="telnyx-limits-heading">
 		<h3 id="telnyx-limits-heading">Honest limits, before you commit</h3>
-		<p>The REST Streams <code>Track</code> parameter is accepted but not applied — test your audio before relying on speaker separation. Card capture through the payment verb is enabled per account. Number provisioning runs through VoiceTel’s number workflows, not the compatible voice API. Everything else is itemized in the <a href="/voiceml/compatibility/">compatibility matrix</a> — no silent gaps discovered mid-migration.</p>
+		<p>User-defined chat messages reach Voice SDK client legs only — PSTN and SIP legs are refused with a 400. Card capture through the payment verb is enabled per account. Number provisioning runs through VoiceTel’s number workflows, not the compatible voice API. Everything else is itemized in the <a href="/voiceml/compatibility/">compatibility matrix</a> — no silent gaps discovered mid-migration.</p>
 	</aside>
 </section>
 

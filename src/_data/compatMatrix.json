@@ -269,7 +269,7 @@
 							"twilio": "supported",
 							"voicetel": "supported",
 							"restcomm": "unsupported",
-							"notes": "Twilio Media Streams WebSocket protocol. VoiceTel mirrors <code>&lt;Connect&gt;&lt;Stream&gt;</code> / <code>&lt;Start&gt;&lt;Stream&gt;</code> and returns an MZ-prefixed SID; <code>Track</code> is accepted but not applied. Bidirectional streams announce <code>connected.version</code> 1.0.0 and unidirectional streams 0.2.0, as Twilio does. RestComm has no equivalent live media fork REST surface."
+							"notes": "Twilio Media Streams WebSocket protocol. VoiceTel mirrors <code>&lt;Connect&gt;&lt;Stream&gt;</code> / <code>&lt;Start&gt;&lt;Stream&gt;</code> and returns an MZ-prefixed SID; <code>Track</code> is applied — it defaults to <code>inbound_track</code>, <code>both_tracks</code> arrives as separate media messages per track (never mixed), and <code>outbound_track</code> carries outbound audio only. Bidirectional streams announce <code>connected.version</code> 1.0.0 and unidirectional streams 0.2.0, as Twilio does. RestComm has no equivalent live media fork REST surface."
 						},
 						{
 							"endpoints": "POST /Calls/{Sid}/Streams/{Sid} (Status=stopped)",
@@ -367,9 +367,16 @@
 						{
 							"endpoints": "POST /Calls/{Sid}/UserDefinedMessages",
 							"twilio": "supported",
-							"voicetel": "unsupported",
+							"voicetel": "partial",
 							"restcomm": "unsupported",
-							"notes": "VoiceTel: deliberate compat stub — 501 + Twilio error code 20501 (<em>not implemented</em>); a missing call is the usual 404. Real chat-message delivery on the call leg isn't implemented yet (tracked upstream); <code>UserDefinedMessageSubscriptions</code> appears in <code>subresource_uris</code> but has no mounted route."
+							"notes": "VoiceTel: on an active Voice SDK <code>client:</code> call, returns 201 with a KX resource and delivers the JSON object to the client in-dialog. PSTN legs are refused with 400 (<em>Client message not supported for PSTN calls</em>) and PUBLIC_SIP legs with 400 (<em>…not supported for PUBLIC_SIP calls</em>). Content validation matches Twilio: missing <code>Content</code> 400/20001, non-object JSON 400/32702, no such call 404/20404, non-active call 400/21220."
+						},
+						{
+							"endpoints": "POST /Calls/{Sid}/UserDefinedMessageSubscriptions · DELETE …/{Sid}",
+							"twilio": "supported",
+							"voicetel": "partial",
+							"restcomm": "unsupported",
+							"notes": "VoiceTel: mounted on Voice SDK client legs — POST returns 201 with a ZY resource (a second subscription on the same call is 400), DELETE returns 204 and answers 404/20404 when no subscription is active. Same PSTN/SIP leg refusals as <code>UserDefinedMessages</code>."
 						}
 					]
 				},

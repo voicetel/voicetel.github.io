@@ -96,7 +96,7 @@ description: "Looking for a Telnyx alternative? Compare TeXML with VoiceML: one 
 		<li><strong>Repeat on each candidate.</strong> Use the same receiver and the same call leg. On VoiceML, check that your receiver accepts the <code>connected</code> message: version <code>0.2.0</code> for one-way streams and <code>1.0.0</code> for bidirectional streams.</li>
 		<li><strong>Stop the feed.</strong> Stop the one-way stream while the call stays connected. Have both parties say “red.” Verify they can still hear each other and the receiver gets no new audio.</li>
 	</ol>
-	<p>For a caller-only transcript, “blue” should appear alone. If “green” appears too, a successful REST response still leaves you with the wrong transcript. TeXML supports explicit REST track selection; VoiceML does not apply that parameter. If the audio matches your baseline, move the first route to VoiceML with your existing Twilio WebSocket receiver.</p>
+	<p>For a caller-only transcript, “blue” should appear alone. If “green” appears too, a successful REST response still leaves you with the wrong transcript. TeXML supports explicit REST track selection; VoiceML applies the same Track values, defaulting to <code>inbound_track</code>, with <code>both_tracks</code> delivered as separate media messages per track. If the audio matches your baseline, move the first route to VoiceML with your existing Twilio WebSocket receiver.</p>
 	<p>For an application that also stores calls, compare <a href="/voiceml/vs-signalwire/">VoiceML and SignalWire recording callbacks</a>. Enterprise operators keeping their primary provider can negotiate a <a href="/voiceml/vs-twilio/#continuity">second network for new calls</a>. Test the stream receiver on both paths before cutover.</p>
 </section>
 

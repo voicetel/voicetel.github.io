@@ -1,0 +1,179 @@
+---
+layout: layouts/article.njk
+title: "Migrate from Twilio Voice SDK to VoiceML RTC"
+description: "Migrate a browser client from Twilio's Voice SDK to VoiceML RTC: change token issuing and imports, preserve call flows, and check compatibility differences."
+---
+
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/voiceml/">VoiceML examples</a> / Migrate from Twilio Voice SDK to VoiceML RTC</p>
+<h1>Migrate a browser client from Twilio's Voice SDK.</h1>
+<p class="lede">VoiceML RTC SDK v{{ voicemlRtc.version }} provides a compatible core <code>Device</code> and <code>Call</code> surface for browser calling. For most clients, the package import and backend token issuer change while registration, incoming and outgoing calls, mute, DTMF, and the principal event flow remain familiar.</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="{{ voicemlRtc.docs.migrationExample }}">Side-by-side example</a>
+	<a class="btn btn-secondary" href="{{ voicemlRtc.docs.compatibility }}">Compatibility matrix</a>
+</p>
+<p><small>Compared against <code>@twilio/voice-sdk</code> {{ voicemlRtc.twilioVoiceSdkVersion }} and VoiceML RTC SDK {{ voicemlRtc.version }}, reviewed {{ voicemlRtc.reviewed }}.</small></p>
+
+<div class="alert alert-warning" role="note">
+	<p><strong>Compatible core, not a universal drop-in.</strong> This migration covers the browser Voice SDK, not every Twilio product or platform feature. Check the compatibility matrix, target runtimes, routing behavior, and network requirements before moving production traffic.</p>
+</div>
+
+<section class="section-block">
+	<h2>Migration map</h2>
+	<div class="table-container">
+		<table class="data-table">
+			<caption>What changes and what carries over</caption>
+			<thead>
+				<tr><th scope="col">Area</th><th scope="col">Migration action</th></tr>
+			</thead>
+			<tbody>
+				<tr><td>Access token</td><td>Point the browser at a backend endpoint that mints VoiceML access tokens. Keep the identity model, but sign tokens with the VoiceML account's signing key.</td></tr>
+				<tr><td>Package</td><td>Replace <code>@twilio/voice-sdk</code> with <code>{{ voicemlRtc.package }}</code> and install its exact <code>sip.js</code> peer dependency.</td></tr>
+				<tr><td>Registration and calls</td><td>Keep the core <code>Device</code> and <code>Call</code> flow: register, handle <code>incoming</code>, connect, accept, mute, send DTMF, and disconnect.</td></tr>
+				<tr><td>Outgoing application</td><td>Configure the VoiceML application selected by the token's outgoing grant. Its Voice URL receives the custom parameters supplied to <code>connect()</code>.</td></tr>
+				<tr><td>Errors</td><td>Replace Twilio error-class checks with <code>VoiceMLError</code>, <code>ErrorCode</code>, and <code>isVoiceMLError()</code>. Numeric-code handling carries over.</td></tr>
+				<tr><td>Runtime and network</td><td>Check the ES2022 runtime floor, secure-context requirements, WSS signaling, UDP media, and any application-supplied TURN relay.</td></tr>
+			</tbody>
+		</table>
+	</div>
+</section>
+
+<section class="section-block">
+	<h2>Step 1: Change the package</h2>
+	<p>Remove the old browser package and install VoiceML RTC with its required peer dependency:</p>
+	<pre class="code-block" data-lang="bash"><code>npm uninstall @twilio/voice-sdk
+{{ voicemlRtc.install }}</code></pre>
+	<p>VoiceML RTC v{{ voicemlRtc.version }} requires exactly <code>sip.js</code> {{ voicemlRtc.sipVersion }} because its transport relies on that release. The package provides ESM and CommonJS entry points and TypeScript declarations. Node.js {{ voicemlRtc.nodeVersion }} or later applies to SDK build and test tooling; use the <a href="/docs/voiceml-rtc/#minimum-runtimes">runtime table</a> for deployed browsers and app shells.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 2: Change the backend token issuer</h2>
+	<p>The browser should continue to call your authenticated endpoint, but that endpoint must now return a VoiceML access token. The token carries the client identity and voice grants and is signed with an API key resource of the VoiceML account.</p>
+	<ul>
+		<li>Keep signing-key secrets and SIP passwords off the browser.</li>
+		<li>Authenticate the user and derive <code>grants.identity</code> from the server-side session rather than accepting an arbitrary identity from the request.</li>
+		<li>Allow incoming calls for registered devices, and set the outgoing VoiceML application for devices that place calls.</li>
+		<li>Keep token lifetime below the platform's 24-hour maximum, listen for <code>tokenWillExpire</code>, and renew with <code>device.updateToken()</code>.</li>
+	</ul>
+	<p>The <a href="{{ voicemlRtc.docs.tokenServer }}">dependency-free token server</a> shows the token format and local development flow. Its unauthenticated identity selection must be replaced before production.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 3: Change the import and preserve the call flow</h2>
+	<p>The following examples make the same outgoing call and attach the same principal event handlers.</p>
+	<p class="code-block-header">Before: Twilio Voice SDK</p>
+	<pre class="code-block" data-lang="ts"><code>import { Device, type Call } from '@twilio/voice-sdk';
+
+const { token } = await fetch('/api/token').then((response) =&gt; response.json());
+const device = new Device(token, { logLevel: 'warn' });
+
+device.on('error', (error) =&gt; console.error(error.code, error.message));
+device.on('incoming', (call: Call) =&gt; {
+  call.on('error', (error) =&gt; console.error(error));
+  call.accept();
+});
+
+await device.register();
+const call = await device.connect({ params: { To: '+12025550123' } });
+call.on('ringing', (hasEarlyMedia) =&gt; console.log({ hasEarlyMedia }));
+call.on('accept', () =&gt; {
+  call.mute(false);
+  call.sendDigits('123w#');
+});
+call.on('disconnect', () =&gt; console.log('Call ended'));</code></pre>
+	<p class="code-block-header">After: VoiceML RTC SDK</p>
+	<pre class="code-block" data-lang="ts"><code>import { Device, type Call } from '{{ voicemlRtc.package }}';
+
+const { token } = await fetch('/api/token').then((response) =&gt; response.json());
+const device = new Device(token, { logLevel: 'warn' });
+
+device.on('error', (error) =&gt; console.error(error.code, error.message));
+device.on('incoming', (call: Call) =&gt; {
+  call.on('error', (error) =&gt; console.error(error));
+  call.accept();
+});
+
+await device.register();
+const call = await device.connect({ params: { To: '+12025550123' } });
+call.on('ringing', (hasEarlyMedia) =&gt; console.log({ hasEarlyMedia }));
+call.on('accept', () =&gt; {
+  call.mute(false);
+  call.sendDigits('123w#');
+});
+call.on('disconnect', () =&gt; console.log('Call ended'));</code></pre>
+	<p>Keep both device and call error listeners. <code>register()</code> and <code>unregister()</code> reject operational failures and also announce them through the device <code>error</code> event. <code>connect()</code> rejects an initial input or invitation-setup failure before returning a call; later failures arrive on the call.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 4: Update error-class checks</h2>
+	<p>Numeric error codes and names carry over, but imports that check Twilio-specific classes do not. Use the VoiceML guard and constants when branching on a failure:</p>
+	<pre class="code-block" data-lang="ts"><code>import {
+  ErrorCode,
+  isVoiceMLError,
+  type VoiceMLError,
+} from '{{ voicemlRtc.package }}';
+
+device.on('error', (error: VoiceMLError) =&gt; {
+  if (isVoiceMLError(error) &amp;&amp; error.code === ErrorCode.AccessTokenExpiredVoice) {
+    void refreshToken().then((freshToken) =&gt; device.updateToken(freshToken));
+    return;
+  }
+  console.error(error.code, error.message);
+});</code></pre>
+	<p>Keep renewal failure handling in <code>refreshToken()</code>, and prevent overlapping or post-sign-out updates in production. The <a href="{{ voicemlRtc.docs.browserQuickstart }}">browser quickstart's token-refresh helper</a> shows one guarded implementation.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 5: Check behavioral differences</h2>
+	<div class="table-container">
+		<table class="data-table">
+			<caption>Migration checks from the SDK compatibility review</caption>
+			<thead>
+				<tr><th scope="col">Area</th><th scope="col">VoiceML RTC behavior to check</th></tr>
+			</thead>
+			<tbody>
+				<tr><td>Reconnection state</td><td>A call remains <code>reconnecting</code> until signaling and media both return. Use <code>reconnected</code> or actual media state before showing restored audio.</td></tr>
+				<tr><td>Edge routing</td><td><code>edge</code> names, arrays, and <code>roaming</code> are accepted as opaque compatibility hints. Account-domain routing or explicit SIP settings choose the working route; names do not guarantee geographic placement.</td></tr>
+				<tr><td>Per-call RTC configuration</td><td><code>connect()</code> and <code>accept()</code> merge <code>rtcConfiguration</code> over the device's configuration. Explicitly set every field that must override a default.</td></tr>
+				<tr><td>Codec options</td><td>The default preference remains PCMU then Opus. Transport-specific settings are commonly under <code>sip</code>; verify the negotiated <code>call.codec</code> after connection.</td></tr>
+				<tr><td>File input updates</td><td>Updating <code>fileInputStream</code> applies to current and future calls transactionally. Reapply file input when returning from a selected microphone.</td></tr>
+				<tr><td>Runtime floor</td><td>VoiceML ships ES2022 without polyfills. Test the actual older browser, WebView, or Electron version instead of assuming the old package's support floor still applies.</td></tr>
+				<tr><td>TURN</td><td>VoiceML hosts no TURN relay. Supply and test your own <code>iceServers</code> for users on networks that block UDP; public STUN is not a substitute.</td></tr>
+			</tbody>
+		</table>
+	</div>
+	<p>VoiceML also adds optional camera video, device text messaging and receipts, explicit hold and multi-call controls, audio diagnostics, and native push wake adapters. Treat those as separate integration work, with capability checks and target-device testing.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 6: Verify the migrated client</h2>
+	<ol>
+		<li>Register an identity and confirm that a second registered client can call it with <code>client:&lt;identity&gt;</code>.</li>
+		<li>Place an authorized E.164 call through the configured outgoing VoiceML application and verify any custom parameters it receives.</li>
+		<li>Exercise accept, reject, ignore, caller cancellation, mute, DTMF with <code>w</code> pauses, hang-up, and sign-out.</li>
+		<li>Renew a token before expiry and test an expired-token response. Confirm active calls remain up during a successful update.</li>
+		<li>Drop and restore networking. Check <code>reconnecting</code>, <code>reconnected</code>, and media recovery rather than relying on signaling state alone.</li>
+		<li>Test microphone permission denial, audio output selection, page sleep/wake, and the oldest runtime you intend to support.</li>
+		<li>Test from the actual user networks. If UDP is blocked, validate the application's TURN path before launch.</li>
+	</ol>
+	<p>This website update reviewed the published packages and repository documentation but did not place comparison calls. Use the repository's <a href="{{ voicemlRtc.docs.migrationExample }}">side-by-side example</a> as the source for a test branch, then verify against your own account and devices.</p>
+</section>
+
+<section class="section-block">
+	<h2>References</h2>
+	<ul>
+		<li><a href="{{ voicemlRtc.docs.compatibility }}">Full browser Voice SDK compatibility matrix</a>, including additions, gaps, and behavioral differences.</li>
+		<li><a href="{{ voicemlRtc.docs.migrationExample }}">Side-by-side migration source</a>.</li>
+		<li><a href="/support/voiceml/build-a-browser-softphone-with-voiceml-rtc/">VoiceML browser softphone quickstart</a>.</li>
+		<li><a href="/voiceml/migrate/">Broader VoiceML platform migration guide</a>.</li>
+	</ul>
+	<p><small>Twilio is a trademark of Twilio Inc. VoiceTel is not affiliated with or endorsed by Twilio.</small></p>
+</section>
+
+<aside class="cta-block" aria-labelledby="rtc-migration-cta-heading">
+	<h2 id="rtc-migration-cta-heading">Move one browser call flow first.</h2>
+	<p>Start with a test identity and one authorized destination, then compare events, errors, media recovery, and network behavior before expanding the migration.</p>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/docs/voiceml-rtc/">RTC SDK documentation</a>
+		<a class="btn btn-secondary" href="/contact/">Contact us</a>
+	</p>
+</aside>

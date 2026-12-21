@@ -1,0 +1,172 @@
+---
+layout: layouts/article.njk
+title: "Build a browser softphone with VoiceML RTC"
+description: "Run the VoiceML RTC token server and browser quickstart, then register a device, place and answer calls, mute, send DTMF, renew tokens, and hang up."
+---
+
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/voiceml/">VoiceML examples</a> / Build a browser softphone with VoiceML RTC</p>
+<h1>Build a browser softphone with VoiceML RTC.</h1>
+<p class="lede">This walkthrough uses VoiceML RTC SDK v{{ voicemlRtc.version }} and its runnable browser quickstart. A small Node token server issues short-lived credentials; a plain HTML page registers an identity, places and answers calls, mutes audio, sends DTMF, renews tokens, and hangs up.</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="{{ voicemlRtc.docs.browserQuickstart }}">Open the runnable example</a>
+	<a class="btn btn-secondary" href="/docs/voiceml-rtc/">RTC SDK documentation</a>
+</p>
+
+<div class="alert alert-warning" role="note">
+	<p><strong>The included token server is for local development.</strong> It gives a token to anyone who asks and lets the caller choose an identity. Before production, authenticate the user, derive the identity on the server, keep every signing secret off the client, and restrict which browsers may call the endpoint.</p>
+</div>
+
+<section class="section-block">
+	<h2>What you need</h2>
+	<div class="table-container">
+		<table class="data-table">
+			<caption>Browser-softphone prerequisites</caption>
+			<thead>
+				<tr><th scope="col">Component</th><th scope="col">Requirement</th></tr>
+			</thead>
+			<tbody>
+				<tr><td>VoiceML account</td><td>An account SID and an API key for provisioning a signing key. For outgoing calls, configure a VoiceML application whose Voice URL handles the call.</td></tr>
+				<tr><td>Token signing</td><td>A signing-key SID and its secret. This is an API key resource of the account, separate from the account API key used for REST calls.</td></tr>
+				<tr><td>Local tooling</td><td>Node.js {{ voicemlRtc.nodeVersion }} or later, npm, and a supported browser. The token server has no package dependencies.</td></tr>
+				<tr><td>Browser access</td><td>Microphone permission on localhost or HTTPS, secure WebSocket access for signaling, and outbound UDP to VoiceML media servers.</td></tr>
+			</tbody>
+		</table>
+	</div>
+	<p>Check the <a href="/docs/voiceml-rtc/#minimum-runtimes">minimum runtime versions</a> before testing an older browser or app shell.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 1: Create a token signing key</h2>
+	<p>The browser receives only the short-lived access token signed by this key. Create the key on the server and save the secret immediately; it is shown only once.</p>
+	<pre class="code-block" data-lang="bash"><code>curl -X POST "https://voiceml.voicetel.com/2010-04-01/Accounts/$VOICEML_ACCOUNT_SID/Keys.json" \
+  -u "$VOICEML_ACCOUNT_SID:$VOICEML_API_KEY" \
+  --data-urlencode "FriendlyName=browser tokens"</code></pre>
+	<p>The response's <code>sid</code> starts with <code>SK…</code> and becomes <code>VOICEML_SIGNING_KEY_SID</code>. Its <code>secret</code> becomes <code>VOICEML_SIGNING_KEY_SECRET</code>. Do not use the account's REST API key secret as the signing-key secret.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 2: Configure and start the token server</h2>
+	<p>Clone the SDK, copy the example environment file, and fill in the account SID and signing-key values:</p>
+	<pre class="code-block" data-lang="bash"><code>git clone {{ voicemlRtc.repo }}
+cd voiceml-rtc-sdk/examples/token-server
+cp .env.example .env</code></pre>
+	<p class="code-block-header">.env (local development)</p>
+	<pre class="code-block" data-lang="ini"><code>VOICEML_ACCOUNT_SID=ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+VOICEML_SIGNING_KEY_SID=SKxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+VOICEML_SIGNING_KEY_SECRET=replace-with-the-secret-shown-once
+PORT=3000
+TOKEN_TTL_SECONDS=3600
+ALLOWED_ORIGIN=</code></pre>
+	<p>For outgoing calls, also set the optional outgoing VoiceML application SID documented in <a href="{{ voicemlRtc.docs.tokenServer }}">the token-server example</a>. Leave it unset for receive-only devices. Then start the issuer:</p>
+	<pre class="code-block" data-lang="bash"><code>npm start</code></pre>
+	<p>The server listens on port 3000. A request to <code>/api/token?identity=alice</code> returns JSON containing the identity, token, and expiry time. Responses carry <code>Cache-Control: no-store</code> because a token is a credential.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 3: Run the browser quickstart</h2>
+	<p>Open a second terminal in the cloned repository. The example uses Vite only to serve the page, resolve the package import, and proxy <code>/api</code> to the token server, so no cross-origin token request is needed.</p>
+	<pre class="code-block" data-lang="bash"><code>cd examples/browser-quickstart
+npm install
+npm run dev</code></pre>
+	<ol>
+		<li>Open <a href="http://localhost:5173">http://localhost:5173</a>.</li>
+		<li>Keep the identity <code>alice</code>, or enter another identity containing 1–121 ASCII letters, digits, or underscores.</li>
+		<li>Click <strong>Register</strong> and allow microphone access when the browser asks.</li>
+		<li>Wait for the device state to report that it is registered before placing a call.</li>
+	</ol>
+	<p>The example's package file points at the SDK in the same checkout so it always builds against the current source. In your own application, install the published package instead:</p>
+	<pre class="code-block" data-lang="bash"><code>{{ voicemlRtc.install }}</code></pre>
+</section>
+
+<section class="section-block">
+	<h2>Step 4: Review the device and call wiring</h2>
+	<p>The quickstart fetches a token, creates a <code>Device</code>, and attaches lifecycle, incoming-call, and error handlers before registering:</p>
+	<pre class="code-block" data-lang="js"><code>import { Device, isVoiceMLError } from '{{ voicemlRtc.package }}';
+import { createTokenRefresher } from './token-refresh.js';
+
+async function fetchToken(identity) {
+  const response = await fetch(`/api/token?identity=${encodeURIComponent(identity)}`);
+  if (!response.ok) throw new Error(`Token server answered ${response.status}`);
+  return (await response.json()).token;
+}
+
+const identity = 'alice';
+const device = new Device(await fetchToken(identity), {
+  logLevel: 'warn',
+  closeProtection: true,
+});
+
+device.on('registered', () =&gt; console.log('Registered as', device.identity));
+device.on('error', (error) =&gt; console.error('Device error', error));
+device.on('incoming', (call) =&gt; {
+  call.on('accept', () =&gt; console.log('Connected on', call.codec));
+  call.on('disconnect', () =&gt; console.log('Call ended'));
+  call.on('error', (error) =&gt; console.error('Call error', error));
+  call.accept();
+});
+
+device.on('tokenWillExpire', createTokenRefresher(
+  device,
+  () =&gt; fetchToken(identity),
+  (error) =&gt; console.error('Token refresh failed', error),
+));
+
+await device.register();</code></pre>
+	<p><code>createTokenRefresher</code> is a helper in the example, not an SDK export. It allows one refresh at a time, reports endpoint failures, and ignores a late response after sign-out. Always retain both device and call error listeners; operational failures can arrive as events as well as promise rejections.</p>
+	<p>Place a call with a destination phone number or another client identity:</p>
+	<pre class="code-block" data-lang="js"><code>const call = await device.connect({
+  params: { To: 'client:bob', accountRef: 'order-42' },
+});
+
+call.on('ringing', (hasEarlyMedia) =&gt; console.log({ hasEarlyMedia }));
+call.on('accept', () =&gt; {
+  call.mute(false);
+  call.sendDigits('123w#');
+});
+call.on('disconnect', () =&gt; console.log('Call ended'));
+call.on('error', (error) =&gt; console.error('Call failed', error));</code></pre>
+	<p>Custom parameters reach the outgoing VoiceML application as request parameters and may contain at most 800 UTF-8 bytes in total. Once a call is open, use <code>call.mute(true)</code> to mute, <code>call.sendDigits('1234#')</code> for DTMF, and <code>call.disconnect()</code> to hang up. Use <code>device.destroy()</code> on sign-out to end calls, unregister, and tear down listeners.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 5: Test incoming and outgoing calls</h2>
+	<ol>
+		<li><strong>Client-to-client:</strong> open the quickstart in a second tab, register <code>bob</code>, and call <code>client:alice</code>. The first tab should show an incoming call; accept or reject it there.</li>
+		<li><strong>Outgoing to a phone number:</strong> configure the token server's optional outgoing VoiceML application, restart it, and enter a real E.164 destination your account may call. The application's Voice URL decides how to route the <code>To</code> parameter.</li>
+		<li><strong>In-call controls:</strong> answer or connect, toggle mute, send keypad digits, and hang up from either side. Confirm that the event log and call state follow the action.</li>
+		<li><strong>Token renewal:</strong> use a short local token lifetime to exercise <code>tokenWillExpire</code>. Confirm that one refresh request is made and an active call remains up.</li>
+	</ol>
+	<p>This documentation was checked against the repository's code and tests, not against live calls from this website. Perform your own end-to-end call tests before deployment.</p>
+</section>
+
+<section class="section-block">
+	<h2>Before production</h2>
+	<ul>
+		<li>Replace the example's caller-selected identity with an authenticated, server-assigned identity.</li>
+		<li>Serve the page and token endpoint over HTTPS; keep signing secrets in the server's secret store and never log tokens.</li>
+		<li>Retain guarded token renewal and handle both <code>Device</code> and <code>Call</code> errors in the user interface.</li>
+		<li>Set a content security policy that permits your script source, token endpoint, and the platform's <code>wss:</code> edge. The SDK's generated sounds also require <code>media-src data:</code> unless you replace them.</li>
+		<li>Test networks that block UDP. VoiceML does not host TURN, so a restrictive network needs an application-supplied relay through <code>iceServers</code>; STUN alone is not a relay.</li>
+		<li>Test microphone permission, playback, sleep/wake, and recovery on every target runtime.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>References</h2>
+	<ul>
+		<li><a href="{{ voicemlRtc.docs.browserQuickstart }}">Complete browser quickstart</a>, including the HTML controls and token-refresh helper.</li>
+		<li><a href="{{ voicemlRtc.docs.tokenServer }}">Token server source, setup, and tests</a>.</li>
+		<li><a href="/support/voiceml/use-voiceml-rtc-from-a-cdn/">Use the SDK from a CDN without a build step</a>.</li>
+		<li><a href="{{ voicemlRtc.docs.readme }}">Full SDK API and feature reference</a>.</li>
+	</ul>
+	<p><small>Source reviewed {{ voicemlRtc.reviewed }} against VoiceML RTC SDK v{{ voicemlRtc.version }}.</small></p>
+</section>
+
+<aside class="cta-block" aria-labelledby="browser-softphone-cta-heading">
+	<h2 id="browser-softphone-cta-heading">Ready to connect your own application?</h2>
+	<p>Use the RTC documentation for runtime and network requirements, or ask VoiceTel engineering to review your token and call-flow design.</p>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/docs/voiceml-rtc/">RTC SDK documentation</a>
+		<a class="btn btn-secondary" href="/contact/">Contact us</a>
+	</p>
+</aside>

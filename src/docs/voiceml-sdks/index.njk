@@ -35,6 +35,16 @@ eleventyComputed:
 	</div>
 </section>
 
+<section class="section-block" aria-labelledby="rtc-sdk-heading">
+	<h2 id="rtc-sdk-heading">Browser and app calling with VoiceML RTC</h2>
+	<p>The libraries above call the VoiceML REST API. For live WebRTC calls in a web page, Electron app, or Capacitor app, use the separate <a href="/docs/voiceml-rtc/">VoiceML RTC SDK</a>. It provides SIP over secure WebSocket, a core Twilio Voice SDK-compatible <code>Device</code> and <code>Call</code> API, browser bundles, and server-minted access-token examples.</p>
+	<pre class="code-block" data-lang="bash"><code>{{ voicemlRtc.install }}</code></pre>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/docs/voiceml-rtc/">RTC SDK v{{ voicemlRtc.version }} documentation</a>
+		<a class="btn btn-secondary" href="{{ voicemlRtc.repo }}">RTC SDK on GitHub</a>
+	</p>
+</section>
+
 <section class="section-block">
 	<h2>What every SDK gets you</h2>
 	<ul class="features-grid">

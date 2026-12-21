@@ -1,0 +1,176 @@
+---
+layout: layouts/article.njk
+permalink: /docs/voiceml-rtc/
+title: "VoiceML RTC SDK"
+eleventyComputed:
+  description: "VoiceML RTC SDK v{{ voicemlRtc.version }} for browsers, Electron, and Capacitor: WebRTC calling, Device and Call APIs, server-minted access tokens, and runnable examples."
+---
+
+<p class="eyebrow"><a href="/docs/">Documentation</a> / <a href="/docs/voiceml/">VoiceML</a> / RTC SDK</p>
+<h1>WebRTC calling for browsers and apps.</h1>
+<p class="lede">The official VoiceML RTC SDK is a TypeScript and JavaScript client for web pages, Electron apps, and Capacitor apps. It registers an identity over SIP and secure WebSocket, carries audio with WebRTC, and exposes a core <code>Device</code> and <code>Call</code> API compatible with Twilio's Voice SDK.</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="{{ voicemlRtc.repo }}">View on GitHub</a>
+	<a class="btn btn-secondary" href="/support/voiceml/build-a-browser-softphone-with-voiceml-rtc/">Build a browser softphone</a>
+</p>
+<p><small>SDK v{{ voicemlRtc.version }}; npm package <a href="{{ voicemlRtc.npm }}"><code>{{ voicemlRtc.package }}</code></a>. Source reviewed {{ voicemlRtc.reviewed }}. <a href="{{ voicemlRtc.licenseUrl }}">{{ voicemlRtc.license }}</a>.</small></p>
+
+<div class="alert alert-warning" role="note">
+	<p><strong>Mint access tokens on your backend.</strong> Browser code receives a short-lived VoiceML access token, never an account API key, signing-key secret, or SIP password. The repository's token server is for local development; a production endpoint must authenticate the user and derive the identity from that user's session.</p>
+</div>
+
+<section class="section-block">
+	<h2>Choose the RTC SDK or a REST SDK</h2>
+	<p>RTC and REST solve different parts of an integration. A browser softphone commonly uses both: RTC for live calls and a backend REST client for provisioning or administration.</p>
+	<div class="table-container">
+		<table class="data-table">
+			<caption>VoiceML SDK roles</caption>
+			<thead>
+				<tr><th scope="col">SDK</th><th scope="col">Use it for</th><th scope="col">Where it runs</th></tr>
+			</thead>
+			<tbody>
+				<tr><td>VoiceML RTC SDK</td><td>Register a client identity, place and answer calls, control live audio, send DTMF, and handle token renewal.</td><td>Browsers, Electron, and Capacitor</td></tr>
+				<tr><td><a href="/docs/voiceml-sdks/">VoiceML REST SDKs</a></td><td>Create and manage calls, applications, numbers, recordings, keys, and other account resources.</td><td>Your server or backend job, in eight languages</td></tr>
+			</tbody>
+		</table>
+	</div>
+</section>
+
+<section class="section-block">
+	<h2>Install</h2>
+	<p>Install the package and its exact <code>sip.js</code> peer dependency:</p>
+	<pre class="code-block" data-lang="bash"><code>{{ voicemlRtc.install }}</code></pre>
+	<p>The package provides ESM and CommonJS entry points with TypeScript declarations. Node.js {{ voicemlRtc.nodeVersion }} or later is required for building the SDK and running its tests; applications running in a browser need the supported browser runtime instead.</p>
+	<p>For a page with no package install or build step, load the browser bundle from a version-pinned CDN URL. This bundle already includes <code>sip.js</code> and exposes <code>window.VoiceML</code>:</p>
+	<pre class="code-block" data-lang="html"><code>&lt;script src="{{ voicemlRtc.cdn }}"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const device = new VoiceML.Device(token);
+&lt;/script&gt;</code></pre>
+	<p>See the <a href="{{ voicemlRtc.docs.browserBundle }}">browser bundle guide</a> for the ES module bundle, self-hosting, Subresource Integrity, and content-security-policy considerations.</p>
+</section>
+
+<section class="section-block">
+	<h2>Minimal browser client</h2>
+	<p>Fetch a token from your own authenticated endpoint, attach device and call error listeners, register for incoming calls, then place an outgoing call. Call <code>register()</code> and audio-producing actions from a user gesture so the browser permits playback.</p>
+	<pre class="code-block" data-lang="js"><code>import { Device } from '{{ voicemlRtc.package }}';
+
+async function fetchToken() {
+  const response = await fetch('/api/token');
+  if (!response.ok) throw new Error(`Token endpoint answered ${response.status}`);
+  return (await response.json()).token;
+}
+
+const device = new Device(await fetchToken(), { logLevel: 'warn' });
+
+device.on('registered', () =&gt; console.log('Ready as', device.identity));
+device.on('error', (error) =&gt; console.error(error.code, error.message));
+device.on('incoming', (call) =&gt; {
+  call.on('error', (error) =&gt; console.error('Incoming call failed', error));
+  call.accept();
+});
+
+await device.register();
+
+const call = await device.connect({
+  params: { To: '+12025550123' },
+});
+call.on('error', (error) =&gt; console.error('Outgoing call failed', error));
+call.on('accept', () =&gt; {
+  call.mute(false);
+  call.sendDigits('123w#');
+});
+call.on('disconnect', () =&gt; console.log('Call ended'));</code></pre>
+	<p>Listen for <code>tokenWillExpire</code> and renew with <code>device.updateToken()</code> before the credential expires. The <a href="/support/voiceml/build-a-browser-softphone-with-voiceml-rtc/">browser softphone guide</a> adds guarded token renewal, incoming-call controls, mute, DTMF, hang-up, and sign-out.</p>
+</section>
+
+<section class="section-block">
+	<h2>What the SDK includes</h2>
+	<ul class="features-grid">
+		<li class="feature">
+			<span class="feature-icon" aria-hidden="true">{% icon "telephone" %}</span>
+			<h3>Registration and call control</h3>
+			<p>Incoming and outgoing calls, accept, reject, ignore, disconnect, mute, DTMF with pauses, in-call application messages, and typed lifecycle events.</p>
+		</li>
+		<li class="feature">
+			<span class="feature-icon" aria-hidden="true">{% icon "activity" %}</span>
+			<h3>Media and recovery</h3>
+			<p>PCMU and Opus preferences, configurable ICE servers, ICE restart, signaling reconnection, and credential-redacted diagnostics.</p>
+		</li>
+		<li class="feature">
+			<span class="feature-icon" aria-hidden="true">{% icon "headset" %}</span>
+			<h3>Audio and preflight</h3>
+			<p>Microphone and speaker selection, retained input across calls, audio processors, permission recovery, self-tests, and preflight quality reports.</p>
+		</li>
+		<li class="feature">
+			<span class="feature-icon" aria-hidden="true">{% icon "phone-vibrate" %}</span>
+			<h3>Browser and app extensions</h3>
+			<p>Opt-in camera video, extension and SMS text handling, multi-call controls, and native push wake adapters where the platform and runtime support them.</p>
+		</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>Authentication and network requirements</h2>
+	<ul>
+		<li><strong>Server-minted credentials:</strong> your backend signs a short-lived VoiceML access token containing the device identity and voice grants. Tokens can last no more than 24 hours; keep them shorter and renew them.</li>
+		<li><strong>Outgoing-call configuration:</strong> the token's outgoing grant selects the VoiceML application whose Voice URL handles <code>connect()</code>. Custom parameters in <code>params</code> reach that application as request parameters.</li>
+		<li><strong>Secure browser context:</strong> use HTTPS in production. Localhost is permitted for development. Test microphone permission and audio playback on every target runtime.</li>
+		<li><strong>Network:</strong> clients need secure WebSocket access for signaling and outbound UDP to VoiceML media servers. VoiceML does not host a TURN relay; public STUN alone cannot carry audio on a network that blocks UDP.</li>
+	</ul>
+	<p>The <a href="{{ voicemlRtc.docs.tokenServer }}">dependency-free token server example</a> shows the token format and local setup. It deliberately accepts requested identities without authentication, so replace that behavior before deploying it.</p>
+</section>
+
+<section class="section-block">
+	<h2 id="minimum-runtimes">Minimum runtimes</h2>
+	<p>The SDK ships ES2022 without polyfills. These are the oldest supported runtime lines; current-browser checks do not replace testing on the devices and versions you deploy.</p>
+	<div class="table-container">
+		<table class="data-table">
+			<caption>VoiceML RTC SDK v{{ voicemlRtc.version }} runtime floor</caption>
+			<thead>
+				<tr><th scope="col">Runtime</th><th scope="col">Oldest supported</th></tr>
+			</thead>
+			<tbody>
+				{% for runtime in voicemlRtc.runtimes %}
+				<tr><td>{{ runtime.name }}</td><td>{{ runtime.minimum }}</td></tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+	<p>On iOS and iPadOS, browsers and WKWebView use the system WebKit, so the iOS version sets the floor. On Android, the System WebView version applies. See the SDK's <a href="{{ voicemlRtc.docs.runtime }}">runtime-support notes</a> for the verification scope.</p>
+</section>
+
+<section class="section-block">
+	<h2>Instructional examples</h2>
+	<ul class="features-grid">
+		<li class="feature">
+			<span class="feature-icon" aria-hidden="true">{% icon "telephone" %}</span>
+			<h3><a href="/support/voiceml/build-a-browser-softphone-with-voiceml-rtc/">Build a browser softphone</a></h3>
+			<p>Run the token server and browser quickstart, then register, place and answer calls, mute, send DTMF, renew tokens, and hang up. <a href="{{ voicemlRtc.docs.browserQuickstart }}">Repository example</a>.</p>
+		</li>
+		<li class="feature">
+			<span class="feature-icon" aria-hidden="true">{% icon "code-slash" %}</span>
+			<h3><a href="/support/voiceml/use-voiceml-rtc-from-a-cdn/">Use the SDK from a CDN</a></h3>
+			<p>Load one pinned script and build the same calling flow without installing a package or running a build. <a href="{{ voicemlRtc.docs.cdnExample }}">Repository example</a>.</p>
+		</li>
+		<li class="feature">
+			<span class="feature-icon" aria-hidden="true">{% icon "arrow-right-circle" %}</span>
+			<h3><a href="/support/voiceml/migrate-twilio-voice-sdk-to-voiceml-rtc/">Migrate from Twilio's Voice SDK</a></h3>
+			<p>Change the token issuer and package import, preserve core call flows, and check error classes, routing hints, runtime support, and network behavior. <a href="{{ voicemlRtc.docs.migrationExample }}">Repository example</a>.</p>
+		</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>Compatibility and verification</h2>
+	<p>The core <code>Device</code> and <code>Call</code> surface follows Twilio's Voice SDK, but the SDK is not a complete drop-in replacement for every Twilio product or option. Review the <a href="{{ voicemlRtc.docs.compatibility }}">browser Voice SDK compatibility matrix</a> before migrating. In particular, VoiceML uses an exact <code>sip.js</code> peer dependency, treats edge names as compatibility hints rather than geographic pinning, and keeps a call in <code>reconnecting</code> until both signaling and media return.</p>
+	<p><small>Documentation source: <a href="{{ voicemlRtc.docs.readme }}">VoiceML RTC SDK v{{ voicemlRtc.version }} README and linked repository documentation</a>, reviewed {{ voicemlRtc.reviewed }}. Package and CDN availability were checked; this documentation review did not place live calls.</small></p>
+</section>
+
+<aside class="cta-block" aria-labelledby="voiceml-rtc-cta-heading">
+	<h2 id="voiceml-rtc-cta-heading">Add browser calling to your application.</h2>
+	<p>Start with the runnable softphone, then check authentication, network access, and target runtimes before production.</p>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/support/voiceml/build-a-browser-softphone-with-voiceml-rtc/">Open the quickstart</a>
+		<a class="btn btn-secondary" href="/contact/">Contact us</a>
+	</p>
+</aside>

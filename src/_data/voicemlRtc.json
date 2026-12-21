@@ -1,0 +1,34 @@
+{
+	"name": "VoiceML RTC SDK",
+	"version": "0.6.0",
+	"package": "@voicetel.com/voiceml-rtc",
+	"install": "npm install @voicetel.com/voiceml-rtc sip.js@0.21.2",
+	"sipVersion": "0.21.2",
+	"twilioVoiceSdkVersion": "2.19.2",
+	"nodeVersion": "20.19",
+	"repo": "https://github.com/voicetel/voiceml-rtc-sdk",
+	"npm": "https://www.npmjs.com/package/@voicetel.com/voiceml-rtc/v/0.6.0",
+	"cdn": "https://cdn.jsdelivr.net/npm/@voicetel.com/voiceml-rtc@0.6.0/dist/browser/voiceml-rtc.min.js",
+	"license": "MIT with Commons Clause restriction",
+	"licenseUrl": "https://github.com/voicetel/voiceml-rtc-sdk/blob/main/LICENSE",
+	"reviewed": "2026-12-21",
+	"docs": {
+		"readme": "https://github.com/voicetel/voiceml-rtc-sdk/blob/main/README.md",
+		"compatibility": "https://github.com/voicetel/voiceml-rtc-sdk/blob/main/docs/twilio-compatibility.md",
+		"runtime": "https://github.com/voicetel/voiceml-rtc-sdk/blob/main/docs/runtime-support.md",
+		"browserBundle": "https://github.com/voicetel/voiceml-rtc-sdk/blob/main/docs/browser-bundle.md",
+		"tokenServer": "https://github.com/voicetel/voiceml-rtc-sdk/tree/main/examples/token-server",
+		"browserQuickstart": "https://github.com/voicetel/voiceml-rtc-sdk/tree/main/examples/browser-quickstart",
+		"cdnExample": "https://github.com/voicetel/voiceml-rtc-sdk/tree/main/examples/cdn-script-tag",
+		"migrationExample": "https://github.com/voicetel/voiceml-rtc-sdk/tree/main/examples/twilio-migration"
+	},
+	"runtimes": [
+		{ "name": "Chrome", "minimum": "103" },
+		{ "name": "Edge", "minimum": "103" },
+		{ "name": "Firefox", "minimum": "100" },
+		{ "name": "Safari (macOS)", "minimum": "16.0" },
+		{ "name": "Safari and WKWebView (iOS, iPadOS)", "minimum": "iOS 16.0" },
+		{ "name": "Android System WebView", "minimum": "103" },
+		{ "name": "Electron", "minimum": "20" }
+	]
+}

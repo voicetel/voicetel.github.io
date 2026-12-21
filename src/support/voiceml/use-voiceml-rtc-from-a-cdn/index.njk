@@ -1,0 +1,174 @@
+---
+layout: layouts/article.njk
+title: "Use VoiceML RTC from a CDN"
+description: "Load VoiceML RTC from a pinned CDN script, register a browser device, place and answer calls, and configure tokens, CSP, SRI, and production hosting."
+---
+
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/voiceml/">VoiceML examples</a> / Use VoiceML RTC from a CDN</p>
+<h1>Use VoiceML RTC without a build step.</h1>
+<p class="lede">The VoiceML RTC browser bundle includes <code>sip.js</code> and defines one global, <code>VoiceML</code>. Load it from a version-pinned script URL, fetch short-lived access tokens from your backend, and use the same <code>Device</code> and <code>Call</code> API as the npm package.</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="{{ voicemlRtc.docs.cdnExample }}">Open the runnable example</a>
+	<a class="btn btn-secondary" href="/docs/voiceml-rtc/">RTC SDK documentation</a>
+</p>
+
+<div class="alert alert-warning" role="note">
+	<p><strong>A CDN does not replace the token backend.</strong> The browser still needs a short-lived VoiceML access token minted by your server. Never put an account API key, signing-key secret, or SIP password in the page.</p>
+</div>
+
+<section class="section-block">
+	<h2>Step 1: Load the pinned browser bundle</h2>
+	<p>Use the classic-script bundle when no package manager or build tool is present:</p>
+	<pre class="code-block" data-lang="html"><code>&lt;script src="{{ voicemlRtc.cdn }}"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const { Device } = VoiceML;
+  const device = new Device(token);
+  device.on('error', (error) =&gt; console.error(error.code, error.message));
+  device.register();
+&lt;/script&gt;</code></pre>
+	<p>The global includes <code>VoiceML.Device</code>, <code>VoiceML.Call</code>, <code>VoiceML.ErrorCode</code>, <code>VoiceML.isVoiceMLError</code>, <code>VoiceML.VERSION</code>, and the other package exports. Pin the exact SDK version as shown; an unversioned URL can change under an already-deployed page.</p>
+	<p>The package also ships an ES module browser bundle. See <a href="{{ voicemlRtc.docs.browserBundle }}">the browser bundle guide</a> for that format and self-hosting options.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 2: Start the local token server</h2>
+	<p>This example serves the page on port 8080 and fetches tokens directly from port 3000, so the token server must explicitly allow the page's origin. Clone the repository and configure the token server as in the <a href="/support/voiceml/build-a-browser-softphone-with-voiceml-rtc/">browser softphone guide</a>, including this setting:</p>
+	<pre class="code-block" data-lang="ini"><code>VOICEML_ACCOUNT_SID=ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+VOICEML_SIGNING_KEY_SID=SKxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+VOICEML_SIGNING_KEY_SECRET=replace-with-the-secret-shown-once
+PORT=3000
+TOKEN_TTL_SECONDS=3600
+ALLOWED_ORIGIN=http://localhost:8080</code></pre>
+	<pre class="code-block" data-lang="bash"><code>cd voiceml-rtc-sdk/examples/token-server
+npm start</code></pre>
+	<p>For outgoing calls, configure the optional outgoing VoiceML application SID described in the <a href="{{ voicemlRtc.docs.tokenServer }}">token-server README</a>. Leave it unset when the device only receives calls.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 3: Add the page controls</h2>
+	<p>The repository's <code>examples/cdn-script-tag/index.html</code> provides labeled identity, destination, and DTMF fields plus call controls. Its essential structure is:</p>
+	<pre class="code-block" data-lang="html"><code>&lt;label for="server"&gt;Token server&lt;/label&gt;
+&lt;input id="server" value="http://localhost:3000" /&gt;
+&lt;label for="identity"&gt;Identity&lt;/label&gt;
+&lt;input id="identity" value="alice" /&gt;
+&lt;button id="register" type="button"&gt;Register&lt;/button&gt;
+
+&lt;label for="to"&gt;To&lt;/label&gt;
+&lt;input id="to" placeholder="+12025550123 or client:bob" /&gt;
+&lt;button id="call" type="button" disabled&gt;Call&lt;/button&gt;
+&lt;button id="accept" type="button" disabled&gt;Accept&lt;/button&gt;
+&lt;button id="mute" type="button" disabled&gt;Mute&lt;/button&gt;
+&lt;button id="hangup" type="button" disabled&gt;Hang up&lt;/button&gt;
+
+&lt;label for="digits"&gt;DTMF&lt;/label&gt;
+&lt;input id="digits" placeholder="123#" /&gt;
+&lt;button id="send-digits" type="button" disabled&gt;Send&lt;/button&gt;
+
+&lt;pre id="log" tabindex="0"&gt;&lt;/pre&gt;
+&lt;script src="{{ voicemlRtc.cdn }}"&gt;&lt;/script&gt;
+&lt;script src="./app.js"&gt;&lt;/script&gt;</code></pre>
+	<p>Run registration and audio-producing actions from button clicks. Browsers require a user gesture before audio playback and permit microphone capture only on localhost or a secure HTTPS page.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 4: Register and control a call</h2>
+	<p>The companion <code>app.js</code> reads the same exports from the global that an ES module would import. This condensed version shows the token request, incoming-call handler, registration, and outgoing call:</p>
+	<pre class="code-block" data-lang="js"><code>const { Device, isVoiceMLError } = VoiceML;
+const $ = (id) =&gt; document.getElementById(id);
+let device;
+let activeCall;
+
+async function fetchToken(identity) {
+  const server = $('server').value.replace(/\/+$/, '');
+  const url = `${server}/api/token?identity=${encodeURIComponent(identity)}`;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Token server answered ${response.status}`);
+  return (await response.json()).token;
+}
+
+function track(call) {
+  activeCall = call;
+  call.on('accept', () =&gt; console.log('Connected'));
+  call.on('error', (error) =&gt; console.error('Call error', error));
+  call.on('disconnect', () =&gt; {
+    activeCall = undefined;
+    console.log('Call ended');
+  });
+}
+
+async function register() {
+  const identity = $('identity').value.trim();
+  device = new Device(await fetchToken(identity), { logLevel: 'warn' });
+  device.on('registered', () =&gt; console.log('Registered as', device.identity));
+  device.on('error', (error) =&gt; console.error('Device error', error));
+  device.on('tokenWillExpire', async () =&gt; {
+    device.updateToken(await fetchToken(identity));
+  });
+  device.on('incoming', (call) =&gt; {
+    track(call);
+    $('accept').disabled = false;
+  });
+  await device.register();
+  $('call').disabled = false;
+}
+
+async function placeCall() {
+  track(await device.connect({ params: { To: $('to').value.trim() } }));
+}
+
+const guarded = (action) =&gt; () =&gt; action().catch((error) =&gt; {
+  console.error(isVoiceMLError(error) ? `${error.code} ${error.message}` : error);
+});
+$('register').addEventListener('click', guarded(register));
+$('call').addEventListener('click', guarded(placeCall));
+$('accept').addEventListener('click', () =&gt; activeCall?.accept());
+$('mute').addEventListener('click', () =&gt; activeCall?.mute(!activeCall.isMuted()));
+$('hangup').addEventListener('click', () =&gt; activeCall?.disconnect());
+$('send-digits').addEventListener('click', () =&gt; activeCall?.sendDigits($('digits').value));</code></pre>
+	<p>The runnable example wires these calls to the buttons, tracks the active call, and reports <code>VoiceMLError</code> codes with <code>isVoiceMLError()</code>. Its token-refresh listener is intentionally short; for the single-flight and sign-out safeguards used in the fuller quickstart, reuse the <a href="{{ voicemlRtc.docs.browserQuickstart }}">browser example's token-refresh helper</a>.</p>
+</section>
+
+<section class="section-block">
+	<h2>Step 5: Serve and test locally</h2>
+	<p>To run the complete repository example, open another terminal and serve its directory on port 8080:</p>
+	<pre class="code-block" data-lang="bash"><code>cd examples/cdn-script-tag
+python3 -m http.server 8080</code></pre>
+	<ol>
+		<li>Open <a href="http://localhost:8080">http://localhost:8080</a> and click <strong>Register</strong>.</li>
+		<li>Open a second tab, register <code>bob</code>, and call <code>client:alice</code> to exercise incoming-call handling.</li>
+		<li>For a phone-number call, configure the outgoing VoiceML application on the token server and enter an authorized E.164 test destination.</li>
+		<li>Accept a call, toggle mute, send DTMF, and hang up. Confirm the log and button states follow the call events.</li>
+	</ol>
+	<p>These instructions verify the source and package wiring only; no live calls were placed for this website update. Test your own account, browser, and network before deployment.</p>
+</section>
+
+<section class="section-block">
+	<h2>Production checklist</h2>
+	<ul>
+		<li><strong>Pin and verify the asset.</strong> Keep the exact version in the URL and add a Subresource Integrity hash when the page should refuse changed bytes. jsDelivr publishes the hash for the file.</li>
+		<li><strong>Consider self-hosting.</strong> Copy <code>dist/browser/voiceml-rtc.min.js</code> from the npm package or the matching GitHub Release when your deployment should not depend on a third-party CDN.</li>
+		<li><strong>Set CSP deliberately.</strong> Allow <code>script-src https://cdn.jsdelivr.net</code> when using that CDN, <code>connect-src</code> for your token origin and the platform's <code>wss:</code> edge, and <code>media-src data:</code> for the SDK's generated sounds.</li>
+		<li><strong>Authenticate token requests.</strong> Replace the development server's requested identity with a server-assigned identity, keep <code>Cache-Control: no-store</code>, and allow only your actual page origin.</li>
+		<li><strong>Use HTTPS and test the network.</strong> Production microphone access needs a secure context. Clients need WSS signaling and outbound UDP; supply and validate TURN separately for UDP-restricted networks.</li>
+	</ul>
+</section>
+
+<section class="section-block">
+	<h2>References</h2>
+	<ul>
+		<li><a href="{{ voicemlRtc.docs.cdnExample }}">Complete CDN example and browser check</a>.</li>
+		<li><a href="{{ voicemlRtc.docs.browserBundle }}">Browser bundle formats and self-hosting</a>.</li>
+		<li><a href="/docs/voiceml-rtc/#minimum-runtimes">Supported minimum runtimes</a>.</li>
+		<li><a href="{{ voicemlRtc.npm }}">npm package v{{ voicemlRtc.version }}</a>.</li>
+	</ul>
+	<p><small>Source and CDN availability reviewed {{ voicemlRtc.reviewed }} against VoiceML RTC SDK v{{ voicemlRtc.version }}.</small></p>
+</section>
+
+<aside class="cta-block" aria-labelledby="cdn-rtc-cta-heading">
+	<h2 id="cdn-rtc-cta-heading">Prefer the package-based quickstart?</h2>
+	<p>The browser softphone guide includes the fuller controls and guarded token renewal, while the RTC documentation covers runtime and network requirements.</p>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/support/voiceml/build-a-browser-softphone-with-voiceml-rtc/">Browser softphone guide</a>
+		<a class="btn btn-secondary" href="/docs/voiceml-rtc/">RTC SDK documentation</a>
+	</p>
+</aside>

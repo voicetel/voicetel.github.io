@@ -1,6 +1,6 @@
 {
 	"updated": "2026-12-21",
-	"specVersion": "VoiceML API v0.9.10",
+	"specVersion": "VoiceML API v0.9.11",
 	"platforms": [
 		{
 			"id": "twilio",
@@ -189,7 +189,7 @@
 							"twilio": "supported",
 							"voicetel": "supported",
 							"restcomm": "partial",
-							"notes": "VoiceTel normalises To/From against per-tenant phone regions; <code>MachineDetection</code> truly optional; <code>Twiml</code>/<code>ApplicationSid</code> accepted; per-call SIP/auth params wired through to the originate; <code>CallerId</code>, <code>Byoc</code>, and <code>CallToken</code> are accepted and ignored. RestComm uses RCML URL fields and the <code>2012-04-24</code> path prefix."
+							"notes": "VoiceTel normalises To/From against per-tenant phone regions; <code>MachineDetection</code> truly optional; <code>Twiml</code>/<code>ApplicationSid</code> accepted; per-call SIP/auth params wired through to the originate; <code>CallerId</code> and <code>CallToken</code> are accepted and ignored; <code>Byoc</code> selects a BY-prefixed trunk when <code>To</code> is a telephone number. RestComm uses RCML URL fields and the <code>2012-04-24</code> path prefix."
 						},
 						{
 							"endpoints": "GET /Calls/{Sid}",
@@ -934,7 +934,7 @@
 							"twilio": "supported",
 							"voicetel": "supported",
 							"restcomm": "unsupported",
-							"notes": "Twilio Bring-Your-Own-Carrier voice trunk surface. VoiceTel: BY-prefixed trunk resource; <code>Byoc</code> on <code>POST /Calls</code> is accepted but ignored — outbound calls use VoiceTel's configured gateways."
+							"notes": "Twilio Bring-Your-Own-Carrier voice trunk surface. VoiceTel: BY-prefixed trunk resource; <code>Byoc</code> on <code>POST /Calls</code> selects that trunk when <code>To</code> is a telephone number, and malformed trunk SIDs are rejected."
 						}
 					]
 				},

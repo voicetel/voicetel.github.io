@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "VoiceML — Twilio-compatible REST API",
-    "version": "0.9.10",
+    "version": "0.9.11",
     "summary": "Twilio-compatible voice (inbound + outbound), SMS, conferencing, recording, transcription, and payment platform",
     "description": "VoiceML exposes a Twilio-compatible REST + voice markup surface covering\nvoice (inbound + outbound calls, conferences, queues), SMS via the\nMessages resource, mid-call recording / SIPREC / real-time\ntranscription / `<Pay>` subresources, and the `IncomingPhoneNumbers`\n+ `Applications` configuration surfaces. Existing Twilio SDKs\n(`twilio-node`, `twilio-python`, `twilio-go`, ...) integrate with\nminimal migration effort. Authentication, error codes, and\npagination follow Twilio's documented conventions where supported.\n\nURL format: Twilio's canonical URL form ends with `.json` (e.g.\n`/Calls/{Sid}.json`). VoiceML accepts BOTH the `.json`-suffixed and\nthe unsuffixed form — the server strips a trailing `.json`/`.xml`/`.wav`\nsuffix before routing (see `WrapWithFormatSuffix`). The spec documents the\n`.json` form so SDKs generated against this spec produce\nTwilio-compatible URLs out of the box; existing clients that omit `.json`\ncontinue to work unchanged.\n\nAuthentication is per-tenant HTTP Basic:\n * Username = `:AccountSid` (the URL path parameter, Twilio-format\n AC + 32 hex chars). Same value the Twilio SDK validates in its\n constructor — migration-compatible.\n * Password = the per-account API key.\nThe same key is used to compute `X-Twilio-Signature` on outbound webhooks.\n\nAccount management (create / rotate / disable / delete) is NOT exposed on\nthis public listener — it lives on a private observability listener\ndocumented separately.\n",
     "contact": {
@@ -5360,11 +5360,12 @@
           },
           "Byoc": {
             "type": "string",
-            "description": "Twilio BYOC Trunk SID. Accepted-and-ignored — VoiceML routes via gateways configured at deploy time."
+            "description": "SID of a BYOC trunk (`BY...`) to route this call with, when `To` is a telephone number. A malformed SID answers 400/21300."
           },
           "AsyncAmd": {
             "type": "boolean",
-            "description": "Twilio compatibility — AMD on VoiceML is always async; this flag is accepted but redundant."
+            "default": false,
+            "description": "`true` runs your voice markup at the answer and reports the detection to `AsyncAmdStatusCallback`. `false` runs it once the detection has a result, with `AnsweredBy` in the request."
           },
           "CallToken": {
             "type": "string",
@@ -12018,6 +12019,10 @@
                     },
                     "description": "Lifecycle events to report. Repeated keys carry one value each; a single space-separated value is also accepted. Default `completed`."
                   },
+                  "Byoc": {
+                    "type": "string",
+                    "description": "SID of a BYOC trunk (`BY...`) to route this call with, when `To` is a telephone number. A malformed SID answers 400/16002."
+                  },
                   "ConferenceStatusCallback": {
                     "type": "string",
                     "format": "uri",
@@ -17699,8 +17704,8 @@
                       "outbound_track",
                       "both_tracks"
                     ],
-                    "description": "Applied: defaults to `inbound_track`; `both_tracks` arrives as separate media messages per track (never mixed); `outbound_track` carries outbound audio only.",
-                    "default": "inbound_track"
+                    "default": "inbound_track",
+                    "description": "Applied: defaults to `inbound_track`; `both_tracks` arrives as separate media messages per track (never mixed); `outbound_track` carries outbound audio only."
                   },
                   "Name": {
                     "type": "string"
@@ -18027,8 +18032,8 @@
                       "outbound_track",
                       "both_tracks"
                     ],
-                    "description": "Applied: defaults to `both_tracks`; `inbound_track` and `outbound_track` select the corresponding audio channels.",
-                    "default": "both_tracks"
+                    "default": "both_tracks",
+                    "description": "Applied: defaults to `both_tracks`; `inbound_track` and `outbound_track` select the corresponding audio channels."
                   },
                   "LanguageCode": {
                     "type": "string",

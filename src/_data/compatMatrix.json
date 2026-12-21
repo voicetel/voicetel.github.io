@@ -1408,7 +1408,7 @@
 		},
 		{
 			"name": "Out of scope",
-			"summary": "Distinct Twilio products that fall outside the VoiceML compatibility surface. Use the linked VoiceTel equivalent where one exists.",
+			"summary": "Distinct Twilio products and API families outside the VoiceML compatibility surface. Use the linked VoiceTel equivalent where one exists. Deliberate omissions also include API v2010 account collection, Addresses, AvailablePhoneNumbers, Connect Apps and Authorized Connect Apps, assigned add-ons, recording add-on results, SMS short codes, SigningKeys, Tokens, and Usage triggers; Voice v2 Configurations and AccountDefaultConfiguration; Voice v3 Transcriptions; and the Voice v1 Archives deletion work tracked separately in #759. &lt;VirtualAgent&gt;, &lt;Conversation&gt;, &lt;Room&gt;, and &lt;Autopilot&gt; are also outside this surface. These omissions are documented scope decisions, not a claim of full Twilio API coverage; RestComm status for the omitted API families is not assessed here.",
 			"groups": [
 				{
 					"name": "Insights",

@@ -66,7 +66,7 @@ def rewrite_branding(value):
 		value = value.replace("east-1.us.voiceml.voicetel.com", "voiceml.voicetel.com")
 		# Upstream substitutes the base URL at request time. For static rendering
 		# we want the canonical public host baked in.
-		value = value.replace("__CB_BASE_URL__", "https://voiceml.voicetel.com")
+		value = value.replace("__VOICEML_BASE_URL__", "https://voiceml.voicetel.com")
 		# License URL pointed at an internal repo; redirect to the public legal page
 		value = re.sub(
 			r"https?://github\.com/voicetel/[A-Za-z0-9_-]+/blob/[^/]+/LICENSE",

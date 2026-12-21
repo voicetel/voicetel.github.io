@@ -1,6 +1,6 @@
 {
-	"updated": "2026-11-22",
-	"specVersion": "VoiceML API v0.9.5",
+	"updated": "2026-12-21",
+	"specVersion": "VoiceML API v0.9.10",
 	"platforms": [
 		{
 			"id": "twilio",
@@ -735,7 +735,7 @@
 				}
 			],
 			"groupCount": 40,
-			"rowCount": 64
+			"rowCount": 65
 		},
 		{
 			"name": "Programmable Messaging",

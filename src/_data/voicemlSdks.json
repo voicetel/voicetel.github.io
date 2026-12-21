@@ -1,8 +1,15 @@
 {
 	"source": "https://github.com/voicetel/voiceml-sdks",
-	"license": "MIT",
+	"license": "See per-SDK LICENSE files",
 	"apiName": "VoiceML API",
 	"spec": "voiceml",
+	"version": "0.9.9",
+	"browserCdn": {
+		"jsdelivr": "https://cdn.jsdelivr.net/npm/@voicetel.com/voiceml@0.9.9/dist/browser/voiceml.global.min.js",
+		"unpkg": "https://unpkg.com/@voicetel.com/voiceml@0.9.9/dist/browser/voiceml.global.min.js",
+		"source": "https://github.com/voicetel/voiceml-node-sdk/blob/v0.9.9/README.md",
+		"verified": "2026-12-21"
+	},
 	"resourceGroups": [
 		"Account",
 		"AI Assistants",
@@ -12,6 +19,7 @@
 		"Conversations",
 		"Diagnostics",
 		"Messaging",
+		"Monitor Alerts",
 		"Numbers",
 		"Pricing",
 		"Queues",
@@ -46,7 +54,7 @@
 			"name": "Java",
 			"slug": "java",
 			"repo": "https://github.com/voicetel/voiceml-java-sdk",
-			"install": "com.voicetel:voiceml:0.9.5",
+			"install": "com.voicetel:voiceml:0.9.9",
 			"installLabel": "Maven",
 			"description": "Java 11+ client over java.net.http. Builder-style request construction, Jackson serialization."
 		},
@@ -55,7 +63,7 @@
 			"slug": "csharp",
 			"repo": "https://github.com/voicetel/voiceml-csharp-sdk",
 			"install": "dotnet add package VoiceML",
-			"description": ".NET 8 and .NET 10 async/await client. System.Text.Json serialization; zero NuGet dependencies."
+			"description": ".NET 10 async/await client. System.Text.Json serialization; zero NuGet dependencies."
 		},
 		{
 			"name": "PHP",
@@ -69,7 +77,7 @@
 			"slug": "ruby",
 			"repo": "https://github.com/voicetel/voiceml-ruby-sdk",
 			"install": "gem install voiceml",
-			"description": "Ruby 3.1+ client over the standard-library Net::HTTP. Keyword-argument methods, zero gem dependencies."
+			"description": "Ruby 3.3+ client over the standard-library Net::HTTP. Keyword-argument methods, zero gem dependencies."
 		},
 		{
 			"name": "Swift",

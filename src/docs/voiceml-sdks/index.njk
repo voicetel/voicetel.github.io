@@ -3,13 +3,13 @@ layout: layouts/article.njk
 permalink: /docs/voiceml-sdks/
 title: "VoiceML SDKs"
 eleventyComputed:
-  description: "Official VoiceML SDKs for Python, TypeScript, Go, Java, C#, PHP, Ruby, and Swift. All open-source, MIT-licensed, hand-written, targeting {{ voicemlSdks.apiName }} {{ apiSpecs[voicemlSdks.spec].version }}."
+  description: "Official VoiceML SDKs for Python, TypeScript, Go, Java, C#, PHP, Ruby, and Swift. See each repository's README for coverage and its LICENSE file for terms. SDK v{{ voicemlSdks.version }}; API reference {{ apiSpecs[voicemlSdks.spec].version }}."
 ---
 {%- set spec = apiSpecs[voicemlSdks.spec] %}
 
 <p class="eyebrow"><a href="/docs/">Documentation</a> / VoiceML SDKs</p>
 <h1>Official client libraries for the VoiceML REST API.</h1>
-<p class="lede">Eight language SDKs for VoiceTel's outbound voice and answering-machine-detection service. All hand-written, all open-source under MIT, all targeting {{ voicemlSdks.apiName }} {{ spec.version }}. Each SDK covers the same {{ voicemlSdks.resourceGroups | length }} resource groups: {{ voicemlSdks.resourceGroups | andList }}.{% if voicemlSdks.notYetCovered | length %} Not yet in the SDKs: {{ voicemlSdks.notYetCovered | andList }}, which are in the <a href="{{ spec.urlPath }}">API reference</a>.{% endif %}</p>
+<p class="lede">Eight language SDKs for VoiceTel's programmable voice API. SDK v{{ voicemlSdks.version }}; the current API reference is {{ spec.version }}. See each repository's README for covered operations and its LICENSE file for license terms.</p>
 
 <p class="hero-actions">
 	<a class="btn btn-primary" href="{{ voicemlSdks.source }}">Browse GitHub</a>
@@ -43,6 +43,15 @@ eleventyComputed:
 		<a class="btn btn-primary" href="/docs/voiceml-rtc/">RTC SDK v{{ voicemlRtc.version }} documentation</a>
 		<a class="btn btn-secondary" href="{{ voicemlRtc.repo }}">RTC SDK on GitHub</a>
 	</p>
+</section>
+
+<section class="section-block" aria-labelledby="browser-cdn-heading">
+	<h2 id="browser-cdn-heading">REST browser bundle without a bundler</h2>
+	<p>The TypeScript / Node REST SDK v{{ voicemlSdks.version }} also ships a self-contained browser bundle. Pin the version in the script URL; jsDelivr and unpkg serve the same npm tarball.</p>
+	<pre class="code-block"><code>&lt;script src="{{ voicemlSdks.browserCdn.jsdelivr }}"&gt;&lt;/script&gt;
+&lt;!-- or: {{ voicemlSdks.browserCdn.unpkg }} --&gt;</code></pre>
+	<p>The bundle exposes <code>window.VoiceML</code>, including <code>Client</code>. Browser use remains subject to the API accepting requests from your origin.</p>
+	<p><small>Source: <a href="{{ voicemlSdks.browserCdn.source }}" rel="external">TypeScript SDK v{{ voicemlSdks.version }} README</a>, verified {{ voicemlSdks.browserCdn.verified }}.</small></p>
 </section>
 
 <section class="section-block">

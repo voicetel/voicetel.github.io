@@ -131,6 +131,41 @@ def rewrite_branding(value):
 	return value
 
 
+def apply_runtime_track_overrides(spec):
+	"""Keep public Track descriptions aligned with executable behavior.
+
+	The upstream specification uses one generic description for several REST
+	surfaces. The runtime applies Track for Streams and Transcriptions, while
+	SIPREC does not consume it. Defaults also differ between those surfaces.
+	"""
+	overrides = {
+		"/2010-04-01/Accounts/{AccountSid}/Calls/{CallSid}/Streams.json": {
+			"description": "Applied: defaults to `inbound_track`; `both_tracks` arrives as separate media messages per track (never mixed); `outbound_track` carries outbound audio only.",
+			"default": "inbound_track",
+		},
+		"/2010-04-01/Accounts/{AccountSid}/Calls/{CallSid}/Transcriptions.json": {
+			"description": "Applied: defaults to `both_tracks`; `inbound_track` and `outbound_track` select the corresponding audio channels.",
+			"default": "both_tracks",
+		},
+		"/2010-04-01/Accounts/{AccountSid}/Calls/{CallSid}/Siprec.json": {
+			"description": "Accepted for SDK compatibility; not validated and not applied for SIPREC.",
+		},
+	}
+	for path, values in overrides.items():
+		operation = spec.get("paths", {}).get(path, {}).get("post", {})
+		track = (
+			operation.get("requestBody", {})
+			.get("content", {})
+			.get("application/x-www-form-urlencoded", {})
+			.get("schema", {})
+			.get("properties", {})
+			.get("Track")
+		)
+		if isinstance(track, dict):
+			track.update(values)
+	return spec
+
+
 # Tag rules: applied in order, first match wins. Patterns match the path
 # template (with the AccountSid prefix stripped for readability).
 TAG_RULES = [
@@ -142,6 +177,7 @@ TAG_RULES = [
 	(re.compile(r"^/Calls/\{[^}]+\}/Events"), "Calls / Events"),
 	(re.compile(r"^/Calls/\{[^}]+\}/Notifications"), "Calls / Notifications"),
 	(re.compile(r"^/Calls/\{[^}]+\}/Payments"), "Calls / Payments"),
+	(re.compile(r"^/Calls/\{[^}]+\}/UserDefinedMessageSubscriptions"), "Calls / UserDefinedMessages"),
 	(re.compile(r"^/Calls/\{[^}]+\}/UserDefinedMessages"), "Calls / UserDefinedMessages"),
 	(re.compile(r"^/Calls"), "Calls"),
 	# /2010-04-01/Accounts/{Sid}/Conferences
@@ -153,10 +189,14 @@ TAG_RULES = [
 	(re.compile(r"^/Queues"), "Queues"),
 	# /2010-04-01/Accounts/{Sid}/...
 	(re.compile(r"^/Applications"), "Applications"),
+	(re.compile(r"^/Keys"), "Account / Keys"),
+	(re.compile(r"^/RotateKey"), "Account / RotateKey"),
 	(re.compile(r"^/IncomingPhoneNumbers"), "IncomingPhoneNumbers"),
 	(re.compile(r"^/OutgoingCallerIds"), "Account / OutgoingCallerIds"),
+	(re.compile(r"^/Messages/\{[^}]+\}/Media"), "Messages / Media"),
 	(re.compile(r"^/Messages"), "Messages"),
 	(re.compile(r"^/Notifications"), "Notifications"),
+	(re.compile(r"^/Recordings/\{[^}]+\}/Transcriptions"), "Recordings / Transcriptions"),
 	(re.compile(r"^/Recordings"), "Recordings"),
 	(re.compile(r"^/Transcriptions"), "Account / Transcriptions"),
 	(re.compile(r"^/Balance"), "Account / Balance"),
@@ -168,6 +208,7 @@ TAG_RULES = [
 	(re.compile(r"^/SIP/Domains/\{[^}]+\}/Auth/Registrations/CredentialListMappings"), "SIP / Auth / Registrations / CredentialListMappings"),
 	(re.compile(r"^/SIP/Domains/\{[^}]+\}/CredentialListMappings"), "SIP / Domains / CredentialListMappings"),
 	(re.compile(r"^/SIP/Domains/\{[^}]+\}/IpAccessControlListMappings"), "SIP / Domains / IpAccessControlListMappings"),
+	(re.compile(r"^/SIP/Domains/\{[^}]+\}/Recording"), "SIP / Domains / Recording"),
 	(re.compile(r"^/SIP/Domains"), "SIP / Domains"),
 	(re.compile(r"^/SIP/CredentialLists/\{[^}]+\}/Credentials"), "SIP / CredentialLists / Credentials"),
 	(re.compile(r"^/SIP/CredentialLists"), "SIP / CredentialLists"),
@@ -187,6 +228,8 @@ FULL_PATH_RULES = [
 	(re.compile(r"^/v1/PhoneNumbers/"), "Pricing / PhoneNumbers v1"),
 	(re.compile(r"^/v2/Voice/"), "Pricing / Voice v2"),
 	(re.compile(r"^/v2/Trunking/"), "Pricing / Trunking v2"),
+	(re.compile(r"^/v1/Alerts"), "Monitor / Alerts"),
+	(re.compile(r"^/v1/DialingPermissions"), "Voice trunking / DialingPermissions"),
 	# v2 — Inbound Processing Region per resource
 	(re.compile(r"^/v2/SipDomains"), "SIP / Domains / InboundProcessingRegion"),
 	(re.compile(r"^/v2/PhoneNumbers"), "Numbers / InboundProcessingRegion"),
@@ -245,7 +288,7 @@ TAG_GROUPS = [
 	{"name": "Queues", "tags": ["Queues", "Queues / Members"]},
 	{"name": "Applications", "tags": ["Applications"]},
 	{"name": "Numbers", "tags": ["IncomingPhoneNumbers", "Numbers / InboundProcessingRegion"]},
-	{"name": "Messaging", "tags": ["Messages", "Messaging Services"]},
+	{"name": "Messaging", "tags": ["Messages", "Messages / Media", "Messaging Services"]},
 	{"name": "Account", "tags": [
 		"Account",
 		"Account / Balance",
@@ -253,6 +296,8 @@ TAG_GROUPS = [
 		"Account / Transcriptions",
 		"Account / Exports",
 		"Account / Usage Records",
+		"Account / Keys",
+		"Account / RotateKey",
 	]},
 	{"name": "Pricing", "tags": [
 		"Pricing / Voice v1",
@@ -262,8 +307,10 @@ TAG_GROUPS = [
 		"Pricing / Trunking v2",
 	]},
 	{"name": "Account telemetry", "tags": ["Notifications"]},
+	{"name": "Monitor Alerts", "tags": ["Monitor / Alerts"]},
 	{"name": "SIP trunking", "tags": [
 		"SIP / Domains",
+		"SIP / Domains / Recording",
 		"SIP / Domains / InboundProcessingRegion",
 		"SIP / Domains / CredentialListMappings",
 		"SIP / Domains / IpAccessControlListMappings",
@@ -302,7 +349,7 @@ TAG_GROUPS = [
 		"AI Assistants / Feedback",
 		"AI Assistants / Policies",
 	]},
-	{"name": "Recordings (top-level)", "tags": ["Recordings"]},
+	{"name": "Recordings (top-level)", "tags": ["Recordings", "Recordings / Transcriptions"]},
 	{"name": "Diagnostics", "tags": ["Diagnostics"]},
 ]
 
@@ -365,13 +412,11 @@ def main():
 
 	# Brand sweep
 	spec = rewrite_branding(spec)
+	spec = apply_runtime_track_overrides(spec)
 
 	# Title + product name
 	spec["info"]["title"] = "VoiceML — Twilio-compatible REST API"
 	spec["info"]["contact"]["name"] = "VoiceTel"
-	if spec["info"].get("version") == "0.9.4":
-		spec["info"]["version"] = "0.9.5"
-
 	# Single canonical server
 	spec["servers"] = [{
 		"url": "https://voiceml.voicetel.com",

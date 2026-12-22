@@ -158,6 +158,18 @@
 					]
 				},
 				{
+					"name": "Account / Keys",
+					"rows": [
+						{
+							"endpoints": "POST /Keys, GET /Keys, GET /Keys/{Sid}, POST /Keys/{Sid}, DELETE /Keys/{Sid}",
+							"twilio": "supported",
+							"voicetel": "supported",
+							"restcomm": "unknown",
+							"notes": "VoiceML: API key create/list/fetch/update/delete. Twilio's separate SigningKeys resource for SHAKEN/STIR is not offered; RestComm coverage for Keys was not assessed."
+						}
+					]
+				},
+				{
 					"name": "Account / RotateKey",
 					"rows": [
 						{
@@ -734,8 +746,8 @@
 					]
 				}
 			],
-			"groupCount": 40,
-			"rowCount": 65
+			"groupCount": 41,
+			"rowCount": 66
 		},
 		{
 			"name": "Programmable Messaging",

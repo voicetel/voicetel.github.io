@@ -1,6 +1,6 @@
 {
 	"updated": "2026-12-22",
-	"specVersion": "VoiceML API v0.9.12",
+	"specVersion": "VoiceML API v0.9.14",
 	"platforms": [
 		{
 			"id": "twilio",
@@ -713,6 +713,13 @@
 							"voicetel": "supported",
 							"restcomm": "partial",
 							"notes": "VoiceTel: <code>Password</code> is write-only on fetch."
+						},
+						{
+							"endpoints": "POST /SIP/CredentialLists/{Sid}/Credentials/{Sid}/ProvisionCodes",
+							"twilio": "unsupported",
+							"voicetel": "supported",
+							"restcomm": "unsupported",
+							"notes": "VoiceML extension (not a Twilio resource): issues a single-use activation code that one SIP device can redeem to configure itself with the credential. Codes expire after 30 days. <code>Domain</code> takes a provisioning label or the full <code>&lt;label&gt;.vml.voice.tel</code> name."
 						}
 					]
 				},
@@ -754,7 +761,7 @@
 				}
 			],
 			"groupCount": 41,
-			"rowCount": 67
+			"rowCount": 68
 		},
 		{
 			"name": "Programmable Messaging",

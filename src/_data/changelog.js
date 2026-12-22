@@ -8,6 +8,24 @@ export default [
 		date: "2026-12-22",
 		entries: [
 			change(
+				"provision-codes-api",
+				"/docs/api/v0.9/voiceml/",
+				"Updated the VoiceML API reference to v0.9.14",
+				"Added the SIP credential provisioning-code operation, bringing the reference to 350 operations. In Conversations, a message receipt can report a null status, and the address configuration list is named address_configurations."
+			),
+			change(
+				"provision-codes-sdks",
+				"/docs/voiceml-sdks/",
+				"Updated the VoiceML SDKs to v0.9.13",
+				"Linked all eight v0.9.13 language releases, which add SIP credential provisioning codes, and updated the Java coordinate and browser bundle URLs."
+			),
+			change(
+				"provision-codes-matrix",
+				"/voiceml/compatibility/",
+				"Added SIP credential provisioning codes to the compatibility matrix",
+				"Listed provisioning codes as a VoiceML extension with no Twilio equivalent."
+			),
+			change(
 				"odoo-scope",
 				"/support/voiceml/integrate-odoo-with-voiceml/",
 				"Corrected the Odoo guide’s requirements and limits",

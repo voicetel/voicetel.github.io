@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "VoiceML — Twilio-compatible REST API",
-    "version": "0.9.12",
+    "version": "0.9.14",
     "summary": "Twilio-compatible voice (inbound + outbound), SMS, conferencing, recording, transcription, and payment platform",
     "description": "VoiceML exposes a Twilio-compatible REST + voice markup surface covering\nvoice (inbound + outbound calls, conferences, queues), SMS via the\nMessages resource, mid-call recording / SIPREC / real-time\ntranscription / `<Pay>` subresources, and the `IncomingPhoneNumbers`\n+ `Applications` configuration surfaces. Existing Twilio SDKs\n(`twilio-node`, `twilio-python`, `twilio-go`, ...) integrate with\nminimal migration effort. Authentication, error codes, and\npagination follow Twilio's documented conventions where supported.\n\nURL format: Twilio's canonical URL form ends with `.json` (e.g.\n`/Calls/{Sid}.json`). VoiceML accepts BOTH the `.json`-suffixed and\nthe unsuffixed form — the server strips a trailing `.json`/`.xml`/`.wav`\nsuffix before routing (see `WrapWithFormatSuffix`). The spec documents the\n`.json` form so SDKs generated against this spec produce\nTwilio-compatible URLs out of the box; existing clients that omit `.json`\ncontinue to work unchanged.\n\nAuthentication is per-tenant HTTP Basic:\n * Username = `:AccountSid` (the URL path parameter, Twilio-format\n AC + 32 hex chars). Same value the Twilio SDK validates in its\n constructor — migration-compatible.\n * Password = the per-account API key.\nThe same key is used to compute `X-Twilio-Signature` on outbound webhooks.\n\nAccount management (create / rotate / disable / delete) is NOT exposed on\nthis public listener — it lives on a private observability listener\ndocumented separately.\n",
     "contact": {
@@ -2872,6 +2872,32 @@
               "string",
               "null"
             ]
+          }
+        }
+      },
+      "SipProvisionCode": {
+        "type": "object",
+        "description": "Single-use device provisioning activation code minted for one SIP\nCredential. VoiceML extension.\n",
+        "required": [
+          "sid",
+          "code",
+          "expires_at"
+        ],
+        "properties": {
+          "sid": {
+            "type": "string",
+            "pattern": "^PG[0-9a-f]{32}$",
+            "example": "PG0123456789abcdef0123456789abcdef"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$",
+            "example": "AB12-CD34"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-01-21T10:00:00Z"
           }
         }
       },
@@ -6649,13 +6675,17 @@
             "maxLength": 34
           },
           "status": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "enum": [
               "read",
               "failed",
               "delivered",
               "undelivered",
-              "sent"
+              "sent",
+              null
             ]
           },
           "error_code": {
@@ -7324,11 +7354,11 @@
       "ConversationsV1ConfigAddressList": {
         "type": "object",
         "required": [
-          "addresses",
+          "address_configurations",
           "meta"
         ],
         "properties": {
-          "addresses": {
+          "address_configurations": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ConversationsV1ConfigAddress"
@@ -8547,13 +8577,17 @@
             "maxLength": 34
           },
           "status": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "enum": [
               "read",
               "failed",
               "delivered",
               "undelivered",
-              "sent"
+              "sent",
+              null
             ]
           },
           "error_code": {
@@ -14857,6 +14891,88 @@
           },
           "500": {
             "$ref": "#/components/responses/InternalServerError"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
+    "/2010-04-01/Accounts/{AccountSid}/SIP/CredentialLists/{CredentialListSid}/Credentials/{Sid}/ProvisionCodes.json": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/AccountSid"
+        },
+        {
+          "$ref": "#/components/parameters/SipParentCredentialListSid"
+        },
+        {
+          "$ref": "#/components/parameters/SipCredentialSid"
+        }
+      ],
+      "post": {
+        "operationId": "sip_credentials.provision_codes.create",
+        "tags": [
+          "SIP / CredentialLists / Credentials"
+        ],
+        "summary": "Mint a device provisioning activation code for a SIP Credential",
+        "description": "VoiceML extension: mints a single-use activation code that lets a\nSIP device configure itself through `POST /v1/provision`. The code\nis valid for 30 days and can be redeemed by one device. Not part of\nTwilio's API surface.\n",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Domain": {
+                    "type": "string",
+                    "description": "Bare provisioning domain label under vml.voice.tel (for example `acme`), or the full `<label>.vml.voice.tel` name."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Provisioning activation code (shown once).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SipProvisionCode"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "503": {
+            "description": "Provisioning is not enabled or SIP credentials are not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "409": {
+            "$ref": "#/components/responses/IdempotencyConflict"
           },
           "429": {
             "$ref": "#/components/responses/TooManyRequests"

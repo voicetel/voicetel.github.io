@@ -10,6 +10,7 @@ description: "Install the VoiceML Connector for Odoo Community, route an inbound
 <p class="lede">Route a test number to an Odoo user and place a return call from the browser. The VoiceML Connector uses the <a href="/docs/voiceml-sdks/">Python SDK</a> for server requests and the <a href="/docs/voiceml-rtc/">RTC SDK</a> for browser audio. The optional VoiceML CRM module links calls to leads and opportunities.</p>
 <p class="hero-actions">
 	<a class="btn btn-primary" href="{{ connector.repo }}">View the connector on GitHub</a>
+	<a class="btn btn-secondary" href="{{ connector.appStore }}">Odoo Apps Store</a>
 	<a class="btn btn-secondary" href="{{ site.voicemlPortalUrl }}">VoiceML Portal</a>
 </p>
 
@@ -29,13 +30,14 @@ description: "Install the VoiceML Connector for Odoo Community, route an inbound
 <section class="section-block">
 	<h2>1. Match the connector to your Odoo installation</h2>
 	<p>Use an Odoo test database that allows custom add-ons, a system administrator account and a separate test user. Odoo 20 needs PostgreSQL 16 or later. Prepare a public HTTPS address and a VoiceML test account with a dedicated number. Account sync creates or updates an application on the provider account for each app defined in Odoo, so keep this test separate from production.</p>
-	<p>Choose one checkout below. The first two numbers of the module version identify the Odoo series.</p>
+	<p>VoiceML Connector and VoiceML CRM are listed free on the <a href="{{ connector.appStore }}">Odoo Apps Store</a> for Odoo 19.0 and 20.0. Download each module for your series and extract it into a directory on Odoo’s add-ons path. The modules include Python code, so they run on self-hosted Odoo Community and not on Odoo Online. The Python dependencies below are still required.</p>
+	<p>To install from Git instead, choose one checkout below. The first two numbers of the module version identify the Odoo series.</p>
 	{% for release in connector.releases %}
 	<h3>Odoo {{ release.branch }}</h3>
 	<pre class="code-block" data-lang="bash"><code>git clone --branch v{{ release.version }} {{ connector.repo }}.git</code></pre>
 	<p><a href="{{ connector.repo }}/blob/v{{ release.version }}/docs/installation.md">Installation and upgrade notes for {{ release.version }}</a> · <a href="{{ connector.repo }}/blob/v{{ release.version }}/docs/configuration.md">Odoo {{ release.branch }} configuration</a> · <a href="{{ connector.repo }}/blob/v{{ release.version }}/docs/troubleshooting.md">Troubleshoot Odoo {{ release.branch }}</a></p>
 	{% endfor %}
-	<p>Add the checkout directory containing <code>voiceml_connector</code> and <code>voiceml_crm</code> to Odoo’s add-ons path. In the Python environment that runs Odoo, install the dependencies and check for conflicts. Python 3.12 is the recommended interpreter.</p>
+	<p>Add the directory that holds <code>voiceml_connector</code> and <code>voiceml_crm</code> to Odoo’s add-ons path. In the Python environment that runs Odoo, install the dependencies and check for conflicts. Python 3.12 is the recommended interpreter.</p>
 	<pre class="code-block" data-lang="bash"><code>python -m pip install --upgrade "voiceml&gt;=0.9.9" packaging phonenumbers "httpx&gt;=0.27"
 python -m pip check</code></pre>
 	<p>Odoo refuses to install or upgrade the module with a <code>voiceml</code> package older than 0.9.9. For a container deployment, follow the installation notes for your release to build the dependencies into the image. The official Odoo images ship a <code>typing_extensions</code> package that is too old and that pip cannot remove. The connector’s Dockerfile shows the working install.</p>

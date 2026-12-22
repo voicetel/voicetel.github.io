@@ -44,6 +44,12 @@ export default [
 				"Listed provisioning codes as a VoiceML extension with no Twilio equivalent."
 			),
 			change(
+				"odoo-app-store",
+				"/support/voiceml/integrate-odoo-with-voiceml/",
+				"Linked the Odoo connector’s Apps Store listing",
+				"Added the Odoo Apps Store as an install source for VoiceML Connector and VoiceML CRM, alongside the tagged Git checkouts. The modules run on self-hosted Odoo Community and still need the Python dependencies."
+			),
+			change(
 				"odoo-scope",
 				"/support/voiceml/integrate-odoo-with-voiceml/",
 				"Corrected the Odoo guide’s requirements and limits",

@@ -1,0 +1,71 @@
+---
+layout: layouts/article.njk
+title: "Integrate Odoo with VoiceML"
+description: "Install the VoiceML Connector for Odoo, route an inbound number, configure the browser phone and verify call logging on CRM leads."
+---
+{%- set connector = voicemlConnectors.odoo %}
+
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/voiceml/">VoiceML examples</a> / Odoo</p>
+<h1>Integrate Odoo with VoiceML.</h1>
+<p class="lede">Route a test number to an Odoo user and place a return call from the browser. The VoiceML Connector uses the <a href="/docs/voiceml-sdks/">Python SDK</a> for server requests and the <a href="/docs/voiceml-rtc/">RTC SDK</a> for browser audio. The optional VoiceML CRM module links calls to leads and opportunities.</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="{{ connector.repo }}">View the connector on GitHub</a>
+	<a class="btn btn-secondary" href="{{ site.voicemlPortalUrl }}">VoiceML Portal</a>
+</p>
+
+<section class="section-block">
+	<h2>1. Match the connector to your Odoo installation</h2>
+	<p>Use an Odoo test database that allows custom add-ons, a system administrator account and a separate test user. Prepare a public HTTPS address and a VoiceML test account with a dedicated number. Account sync can update applications on the provider account, so keep this test separate from production.</p>
+	<p>Choose one checkout below. The first two numbers of the module version identify the Odoo series.</p>
+	{% for release in connector.releases %}
+	<h3>Odoo {{ release.branch }}</h3>
+	<pre class="code-block" data-lang="bash"><code>git clone --branch v{{ release.version }} {{ connector.repo }}.git</code></pre>
+	<p><a href="{{ connector.repo }}/blob/v{{ release.version }}/docs/installation.md">Installation and upgrade notes for {{ release.version }}</a> · <a href="{{ connector.repo }}/blob/v{{ release.version }}/docs/configuration.md">Odoo {{ release.branch }} configuration</a> · <a href="{{ connector.repo }}/blob/v{{ release.version }}/docs/troubleshooting.md">Troubleshoot Odoo {{ release.branch }}</a></p>
+	{% endfor %}
+	<p>Add the checkout directory containing <code>voiceml_connector</code> and <code>voiceml_crm</code> to Odoo’s add-ons path. In the Python virtual environment that runs Odoo, install the dependencies and check for conflicts:</p>
+	<pre class="code-block" data-lang="bash"><code>python -m pip install "voiceml=={{ voicemlSdks.version }}" packaging phonenumbers "httpx&gt;=0.27"
+python -m pip check</code></pre>
+	<p>For a container deployment, follow the installation notes for your release to build the dependencies into the image. The official Odoo 19 image needs a newer <code>typing_extensions</code> package.</p>
+	<p>Set <code>web.base.url</code> to the public HTTPS URL and <code>web.base.url.freeze</code> to <code>True</code>. Behind a trusted TLS proxy, enable <code>proxy_mode</code> and preserve the path and query string so Odoo can verify webhook signatures. Update the Apps list and install <strong>VoiceML Connector</strong>, then <strong>VoiceML CRM</strong> if needed.</p>
+</section>
+
+<section class="section-block">
+	<h2>2. Route a test number</h2>
+	<ol>
+		<li>As a system administrator, select the test company. In <strong>Settings → VoiceML → Account</strong>, choose VoiceML. Confirm that <strong>API Host</strong> contains only <code>{{ site.voicemlPortalUrl | replace("https://", "") }}</code>, then enter the Account SID and API key. Select <strong>Sync Account</strong> and confirm the test number appears.</li>
+		<li>Give the tester the <strong>VoiceML / User</strong> role. Have them open <strong>My Preferences → VoiceML</strong>, enter their own phone number in E.164 format and choose a validated <strong>Outgoing Caller ID</strong>.</li>
+		<li>As an administrator, open <strong>VoiceML → Configuration → Numbers</strong>. On the dedicated number, set <strong>Ring User</strong> to the tester and save. This updates the voice, status and SMS webhook URLs on the provider account.</li>
+	</ol>
+	<p>Call the number from another phone. Answer on the tester’s phone and press 1 if call screening prompts you. Hang up and confirm the call and its status appear under <strong>VoiceML → Calls</strong>.</p>
+</section>
+
+<section class="section-block">
+	<h2>3. Enable browser calling</h2>
+	<p>Create a signing key for the company’s VoiceML account. Keep the signing secret separate from the REST API key. Under <strong>Settings → VoiceML → Browser Phone</strong>, enable the browser phone and enter the signing key SID and secret. Supply an application SID or leave it blank to create an application, then choose <strong>Route Browser Calls to Odoo</strong>. Enable <strong>Ring Browser Phone</strong> on the test user’s VoiceML tab.</p>
+	<p>Grant microphone access and dial a test destination from the browser panel. Verify two-way audio and repeat the inbound test. When the user has both a phone number and browser ringing enabled, answer in the browser first.</p>
+</section>
+
+<section class="section-block">
+	<h2>4. Verify CRM and messaging</h2>
+	<p>With VoiceML CRM installed, use <strong>Call via Callback</strong> from a lead and check that lead’s call history. For incoming calls, automatic linking requires a single matching open lead or opportunity. Multiple matches leave the call unlinked.</p>
+	<p>For SMS, enable sending in the company’s VoiceML settings and choose a sending number. Send a message to a consenting tester, verify delivery and check where the reply appears. The separate relay service is only needed for AI voice agents.</p>
+</section>
+
+<section class="section-block">
+	<h2>5. Troubleshoot the test call</h2>
+	<ul>
+		<li><strong>Webhook returns 403:</strong> compare the public URL with <code>web.base.url</code>. Check that the proxy preserves the path and query string, then verify the company’s Account SID and API key under <strong>Settings → VoiceML → Account</strong>.</li>
+		<li><strong>Webhook returns 404:</strong> confirm the hostname selects the database where the connector is installed. On a multi-database host, check <code>dbfilter</code>.</li>
+		<li><strong>Calls go straight to voicemail:</strong> check the user’s <strong>Do Not Disturb Until</strong> setting and the number’s business hours.</li>
+		<li><strong>The browser rings but audio fails:</strong> check microphone permissions and outbound UDP access from the tester’s network.</li>
+	</ul>
+</section>
+
+<aside class="cta-block" aria-labelledby="odoo-cta-heading">
+	<h2 id="odoo-cta-heading">Before switching a production number</h2>
+	<p>Record the existing webhook URLs, test the fallback destination and review the connector’s license and limits for your Odoo release.</p>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="{{ connector.repo }}#current-limitations">Connector limits</a>
+		<a class="btn btn-secondary" href="/support/voiceml/">More VoiceML examples</a>
+	</p>
+</aside>

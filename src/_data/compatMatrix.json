@@ -1,6 +1,6 @@
 {
-	"updated": "2026-12-21",
-	"specVersion": "VoiceML API v0.9.11",
+	"updated": "2026-12-22",
+	"specVersion": "VoiceML API v0.9.12",
 	"platforms": [
 		{
 			"id": "twilio",
@@ -40,7 +40,7 @@
 				},
 				{
 					"label": "SDK host override",
-					"value": "Official Twilio SDKs work with hostname + credential swap"
+					"value": "Configure the host and credentials for supported operations. Check SDK-specific migration steps."
 				},
 				{
 					"label": "Deployment",
@@ -110,7 +110,14 @@
 							"twilio": "unsupported",
 							"voicetel": "supported",
 							"restcomm": "unsupported",
-							"notes": "VoiceTel extension (not a Twilio resource): nightly archives of calls, messages, recording metadata, and payments, kept for one year; <code>GET /Exports/{Date}</code> redirects to a presigned download. Twilio's comparable feature is its separate BulkExport API."
+							"notes": "VoiceTel extension: nightly archives of calls, messages, recording metadata, and payments, kept for one year; <code>GET /Exports/{Date}</code> redirects to a presigned download. For call exports, VoiceML also provides <code>GET /v1/Exports/Calls/Days</code> and <code>GET /v1/Exports/Calls/Days/{Day}</code>."
+						},
+						{
+							"endpoints": "DELETE /v1/Archives/{Date}/Calls/{Sid}",
+							"twilio": "supported",
+							"voicetel": "supported",
+							"restcomm": "unknown",
+							"notes": "VoiceML removes the archived call from Bulk Export asynchronously. The Voice API record remains available. Repeated requests return HTTP 204."
 						}
 					]
 				},
@@ -747,7 +754,7 @@
 				}
 			],
 			"groupCount": 41,
-			"rowCount": 66
+			"rowCount": 67
 		},
 		{
 			"name": "Programmable Messaging",
@@ -1420,7 +1427,7 @@
 		},
 		{
 			"name": "Out of scope",
-			"summary": "Distinct Twilio products and API families outside the VoiceML compatibility surface. Use the linked VoiceTel equivalent where one exists. Deliberate omissions also include API v2010 account collection, Addresses, AvailablePhoneNumbers, Connect Apps and Authorized Connect Apps, assigned add-ons, recording add-on results, SMS short codes, SigningKeys, Tokens, and Usage triggers; Voice v2 Configurations and AccountDefaultConfiguration; Voice v3 Transcriptions; and the Voice v1 Archives deletion work tracked separately in #759. &lt;VirtualAgent&gt;, &lt;Conversation&gt;, &lt;Room&gt;, and &lt;Autopilot&gt; are also outside this surface. These omissions are documented scope decisions, not a claim of full Twilio API coverage; RestComm status for the omitted API families is not assessed here.",
+			"summary": "Distinct Twilio products and API families outside the VoiceML compatibility surface. Use the linked VoiceTel equivalent where one exists. Omissions include API v2010 account collection, Addresses, AvailablePhoneNumbers, Connect Apps and Authorized Connect Apps, assigned add-ons, recording add-on results, SMS short codes, SigningKeys, Tokens, and Usage triggers; Voice v2 Configurations and AccountDefaultConfiguration; and Voice v3 Transcriptions. &lt;VirtualAgent&gt;, &lt;Conversation&gt;, &lt;Room&gt;, and &lt;Autopilot&gt; are also outside this surface. RestComm coverage for the omitted API families was not assessed.",
 			"groups": [
 				{
 					"name": "Insights",

@@ -12,22 +12,22 @@ eleventyComputed:
 <p class="lede">Eight language SDKs for VoiceTel's programmable voice API. SDK v{{ voicemlSdks.version }}; the current API reference is {{ spec.version }}. See each repository's README for covered operations and its LICENSE file for license terms.</p>
 
 <p class="hero-actions">
-	<a class="btn btn-primary" href="{{ voicemlSdks.source }}">Browse GitHub</a>
+	<a class="btn btn-primary" href="#sdk-releases">Browse SDK releases</a>
 	<a class="btn btn-secondary" href="{{ spec.urlPath }}">API reference</a>
 </p>
 
 <section class="section-block">
-	<h2>SDKs</h2>
+	<h2 id="sdk-releases">SDKs</h2>
 	<div class="oss-cards">
 		{% for sdk in voicemlSdks.sdks %}
 		<article class="oss-card">
 			<header class="oss-card__header">
 				<span class="oss-card__icon">{% icon "github" %}</span>
-				<h3 class="oss-card__title"><a href="{{ sdk.repo }}">{{ sdk.name }}</a></h3>
+				<h3 class="oss-card__title"><a href="{{ sdk.repo }}/tree/v{{ voicemlSdks.version }}">{{ sdk.name }} v{{ voicemlSdks.version }}</a></h3>
 			</header>
 			<p class="oss-card__description">{{ sdk.description }}</p>
 			<p class="oss-card__install">
-				{% if sdk.installLabel %}<span class="oss-card__install-label">{{ sdk.installLabel }}</span>{% endif %}<code tabindex="0">{{ sdk.install }}</code>
+				{% if sdk.installLabel %}<span class="oss-card__install-label">{{ sdk.installLabel }}</span>{% endif %}<code tabindex="0">{{ sdk.install | replace("{version}", voicemlSdks.version) }}</code>
 			</p>
 			<p class="oss-card__url"><a href="{{ sdk.repo }}">{{ sdk.repo | replace("https://", "") }}</a></p>
 		</article>
@@ -48,41 +48,46 @@ eleventyComputed:
 <section class="section-block" aria-labelledby="browser-cdn-heading">
 	<h2 id="browser-cdn-heading">REST browser bundle without a bundler</h2>
 	<p>The TypeScript / Node REST SDK v{{ voicemlSdks.version }} also ships a self-contained browser bundle. Pin the version in the script URL; jsDelivr and unpkg serve the same npm tarball.</p>
-	<pre class="code-block"><code>&lt;script src="{{ voicemlSdks.browserCdn.jsdelivr }}"&gt;&lt;/script&gt;
-&lt;!-- or: {{ voicemlSdks.browserCdn.unpkg }} --&gt;</code></pre>
-	<p>The bundle exposes <code>window.VoiceML</code>, including <code>Client</code>. Browser use remains subject to the API accepting requests from your origin.</p>
-	<p><small>Source: <a href="{{ voicemlSdks.browserCdn.source }}" rel="external">TypeScript SDK v{{ voicemlSdks.version }} README</a>, verified {{ voicemlSdks.browserCdn.verified }}.</small></p>
+	<pre class="code-block"><code>&lt;script src="{{ voicemlSdks.browserCdn.jsdelivr | replace("{version}", voicemlSdks.version) }}"&gt;&lt;/script&gt;
+&lt;!-- or: {{ voicemlSdks.browserCdn.unpkg | replace("{version}", voicemlSdks.version) }} --&gt;</code></pre>
+	<p>The bundle exposes <code>window.VoiceML</code>, including <code>Client</code>. Keep account secrets on your server. For browser calling, use the RTC SDK with a short-lived token.</p>
+	<p><small>Source: <a href="{{ voicemlSdks.browserCdn.source | replace("{version}", voicemlSdks.version) }}" rel="external">TypeScript SDK v{{ voicemlSdks.version }} README</a>, verified {{ voicemlSdks.browserCdn.verified }}.</small></p>
 </section>
 
 <section class="section-block">
-	<h2>What every SDK gets you</h2>
+	<h2>CRM connectors</h2>
+	<p>For a ready-made calling interface, follow the setup guide for <a href="{{ voicemlConnectors.salesforce.guide }}">Salesforce Service Cloud Voice</a> or <a href="{{ voicemlConnectors.odoo.guide }}">Odoo</a>. Both connectors use the VoiceML RTC SDK for browser calls and have their own release versions.</p>
+</section>
+
+<section class="section-block">
+	<h2>Using the REST SDKs</h2>
 	<ul class="features-grid">
 		<li class="feature">
 			<span class="feature-icon" aria-hidden="true">{% icon "code-slash" %}</span>
-			<h3>Strongly typed end-to-end</h3>
-			<p>Every request body and response payload is a typed struct, class, or record in the host language. No untyped <code>Hash</code> or <code>map[string]any</code> in your call sites.</p>
+			<h3>Request and response models</h3>
+			<p>Use the examples in your language repository to map API fields to method arguments and response objects.</p>
 		</li>
 		<li class="feature">
 			<span class="feature-icon" aria-hidden="true">{% icon "shield-check" %}</span>
-			<h3>Twilio-shape wire format</h3>
-			<p>Same paths under <code>2010-04-01/Accounts/{AccountSid}/…</code>, same HTTP Basic auth, same <code>{code, message, more_info, status}</code> error envelope. Existing Twilio client constructors translate one-to-one.</p>
+			<h3>Account resources</h3>
+			<p>Calls and messages use HTTP Basic authentication under <code>2010-04-01/Accounts/{AccountSid}/…</code>. Check the API reference for the path and parameters of each operation.</p>
 		</li>
 		<li class="feature">
 			<span class="feature-icon" aria-hidden="true">{% icon "activity" %}</span>
 			<h3>Structured errors</h3>
-			<p>Status-keyed exception types — <code>AuthenticationError</code>, <code>NotFoundError</code>, <code>ConflictError</code>, <code>RateLimitError</code>, <code>ServerError</code>. Catch broadly or pattern-match by class.</p>
+			<p>Check the HTTP status and the API error code. Exception names and error handling vary by language.</p>
 		</li>
 		<li class="feature">
 			<span class="feature-icon" aria-hidden="true">{% icon "list-check" %}</span>
-			<h3>Retries and pagination built in</h3>
-			<p>Reads retry on 429 and 5xx. A <code>POST</code> retries only on 429 or a connection that never opened, so a retry never places a call or sends a message twice. <code>Retry-After</code> is honored; otherwise backoff is exponential with full jitter, capped at 8s. List iterators follow the server's next-page link (<code>next_page_uri</code>) instead of counting pages.</p>
+			<h3>Retries and pagination</h3>
+			<p>Check your SDK’s retry policy before retrying a timed-out call or message. The server may already have accepted it. For paginated lists, follow the next-page link returned by the API.</p>
 		</li>
 	</ul>
 </section>
 
 <aside class="cta-block" aria-labelledby="voiceml-sdk-cta-heading">
 	<h2 id="voiceml-sdk-cta-heading">Migrating from Twilio?</h2>
-	<p>The constructor signature is the same <code>(account_sid, secret)</code> shape. Swap the import and point at <code>voiceml.voicetel.com</code> — your existing voice markup keeps working without changes.</p>
+	<p>Check the <a href="/voiceml/compatibility/">compatibility matrix</a> for the resources and markup your application uses, then test a call against <code>voiceml.voicetel.com</code>.</p>
 	<p class="hero-actions">
 		<a class="btn btn-primary" href="/voiceml/migrate/">Migration guide</a>
 		<a class="btn btn-secondary" href="/voiceml/validator/">Validate markup</a>

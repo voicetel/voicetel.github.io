@@ -5,7 +5,7 @@ description: "VoiceTel open-source projects: 12 VoiceTel REST API libraries, 8 V
 ---
 {%- from "partials/v2/macros.njk" import arrow %}
 {%- set voicetelTarget = sdks.apiName ~ " " ~ apiSpecs[sdks.spec].version %}
-{%- set voicemlTarget = voicemlSdks.apiName ~ " v" ~ voicemlSdks.version %}
+{%- set voicemlTarget = "SDK v" ~ voicemlSdks.version %}
 {%- set voicemlApiTarget = voicemlSdks.apiName ~ " " ~ apiSpecs[voicemlSdks.spec].version %}
 
 <section class="hero hero--page" aria-labelledby="hero-heading">
@@ -22,7 +22,7 @@ description: "VoiceTel open-source projects: 12 VoiceTel REST API libraries, 8 V
 		</div>
 		<div class="hero__visual">
 			{%- set kpis = [
-				{ label: "VoiceTel SDKs", value: (sdks.sdks | length), suffix: "languages", sub: "Plus the interactive CLI and Postman + Bruno API collections" },
+				{ label: "VoiceTel SDKs", value: (sdks.sdks | length), suffix: "languages", sub: "SDK v" ~ sdks.version ~ " · " ~ voicetelTarget },
 				{ label: "VoiceML SDKs", value: (voicemlSdks.sdks | length), suffix: "languages", sub: "Twilio-compatible wire format · License terms vary by SDK · " ~ voicemlTarget },
 				{ label: "memdb", value: "3×", suffix: "writes", sub: "Roughly 3× faster writes and 2× faster reads than disk-backed SQLite" },
 				{ label: "mod_siprec", value: "RFC 7866", sub: "SIPREC Session Recording Client for FreeSWITCH" }
@@ -36,12 +36,14 @@ description: "VoiceTel open-source projects: 12 VoiceTel REST API libraries, 8 V
 	<div class="container">
 		<div class="section__head">
 			<p class="eyebrow">Our projects</p>
-			<h2 id="projects-heading">Seven projects, from client SDKs to a FreeSWITCH recording module and an in-RAM SQLite.</h2>
-			<p class="lede">Each repository is the same code that runs inside the VoiceTel platform. For a runnable integration example, see the <a href="{{ site.pipecatDemoUrl }}">Pipecat voice agent demo on GitHub</a> and its <a href="/docs/voiceml/pipecat/">VoiceTel setup guide</a>.</p>
+			<h2 id="projects-heading">Client SDKs, CRM connectors and infrastructure tools.</h2>
+			<p class="lede">Check each repository’s license before deploying or redistributing its code. For a runnable integration example, see the <a href="{{ site.pipecatDemoUrl }}">Pipecat voice agent demo on GitHub</a> and its <a href="/docs/voiceml/pipecat/">VoiceTel setup guide</a>.</p>
 		</div>
 		{%- set features = [
+			{ icon: "github", title: "VoiceML for Salesforce", body: "Self-hosted connector v" ~ voicemlConnectors.salesforce.version ~ " for Service Cloud Voice. Set up a test agent and verify browser calls, Voice Call records and messaging.", href: voicemlConnectors.salesforce.guide, cta: "Salesforce setup guide" },
+			{ icon: "github", title: "VoiceML Connector for Odoo", body: "Route calls to Odoo users, enable the browser phone and link calls to leads with the optional CRM module.", href: voicemlConnectors.odoo.guide, cta: "Odoo setup guide" },
 			{ icon: "github", title: "VoiceTel SDKs", body: "Index of the official VoiceTel client libraries: twelve language SDKs plus the interactive <a href=\"https://github.com/voicetel/cli\">CLI</a> and <a href=\"https://github.com/voicetel/api-collections\">Postman + Bruno API collections</a>. Each entry links to its standalone repo with install instructions and release tags. See also <a href=\"/docs/sdks/\">/docs/sdks/</a>.", href: "https://github.com/voicetel/sdks", cta: "View on GitHub" },
-			{ icon: "github", title: "VoiceML SDKs", body: "Index of the official VoiceML client libraries: eight language SDKs. SDK v" ~ voicemlSdks.version ~ "; current API reference " ~ voicemlApiTarget ~ ". See each repository's README and LICENSE file for coverage and terms. See also <a href=\"/docs/voiceml-sdks/\">/docs/voiceml-sdks/</a>.", href: "https://github.com/voicetel/voiceml-sdks", cta: "View on GitHub" },
+			{ icon: "github", title: "VoiceML SDKs", body: "Eight language SDKs at v" ~ voicemlSdks.version ~ ". Current API reference: " ~ voicemlApiTarget ~ ". See each repository's README and LICENSE file for coverage and terms.", href: "/docs/voiceml-sdks/", cta: "Browse SDK releases" },
 			{ icon: "github", title: "VoiceML RTC SDK", body: "Official TypeScript and JavaScript WebRTC SDK v" ~ voicemlRtc.version ~ " for browsers, Electron, and Capacitor. SIP over secure WebSocket, a core Twilio Voice SDK-compatible <code>Device</code> and <code>Call</code> API, pinned browser bundles, and runnable token-server and calling examples. See also <a href=\"/docs/voiceml-rtc/\">/docs/voiceml-rtc/</a>.", href: voicemlRtc.repo, cta: "View on GitHub" },
 			{ icon: "github", title: "VoiceTel Phone", body: "Cross-platform SIP softphone for the browser, Windows, macOS, and Linux desktops, and iOS and Android. Built on SIP.js over WebRTC with SIP over TLS, RFC 2833 DTMF with SIP INFO fallback, call recording with inline playback, call history, contacts integration, NAT-friendly ICE/STUN, and a real-time SIP message log for debugging. The same code that powers <a href=\"https://phone.voicetel.com/\">phone.voicetel.com</a>.", href: "https://github.com/voicetel/phone", cta: "View on GitHub" },
 			{ icon: "github", title: "memdb", body: "Embedded Go SQLite that runs entirely in RAM. Roughly 3× faster on writes and 2× faster on reads than disk-backed SQLite, with snapshot + WAL durability, Raft replication for HA, and a PostgreSQL wire-protocol server bundled into a single library, so existing Postgres clients connect to an in-memory store without code changes.", href: "https://github.com/voicetel/memdb", cta: "View on GitHub" },

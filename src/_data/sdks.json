@@ -3,6 +3,7 @@
 	"license": "MIT",
 	"apiName": "VoiceTel REST API",
 	"spec": "v2.2",
+	"version": "2.2.21",
 	"sdks": [
 		{
 			"name": "Python",
@@ -10,66 +11,66 @@
 			"repo": "https://github.com/voicetel/python-sdk",
 			"install": "pip install voicetel-api",
 			"import": "import voicetel",
-			"description": "Idiomatic Python client. Synchronous and async transports, typed request/response models, retries with exponential backoff."
+			"description": "Python 3.10+ client with synchronous and async transports over httpx."
 		},
 		{
 			"name": "TypeScript / JavaScript",
 			"slug": "typescript",
 			"repo": "https://github.com/voicetel/typescript-sdk",
 			"install": "npm install @voicetel.com/sdk",
-			"description": "Typed client for Node and modern browsers. ESM and CJS entry points, generated from the OpenAPI spec, fetch-based transport."
+			"description": "Typed client for Node.js 20+ and modern browsers with a fetch-based transport."
 		},
 		{
 			"name": "Go",
 			"slug": "go",
 			"repo": "https://github.com/voicetel/go-sdk",
 			"install": "go get github.com/voicetel/go-sdk/v2",
-			"description": "Generated Go client with context-aware methods and structured error types. No reflection on the hot path."
+			"description": "Go 1.22+ client with context-aware methods over net/http."
 		},
 		{
 			"name": "Java",
 			"slug": "java",
 			"repo": "https://github.com/voicetel/java-sdk",
-			"install": "com.voicetel:voicetel-sdk:2.2.21",
+			"install": "com.voicetel:voicetel-sdk:{version}",
 			"installLabel": "Maven",
-			"description": "Java 11+ client with builder-style request construction. Pluggable HTTP transport; OkHttp by default."
+			"description": "Java 17+ client using the JDK's java.net.http.HttpClient."
 		},
 		{
 			"name": "Kotlin",
 			"slug": "kotlin",
 			"repo": "https://github.com/voicetel/kotlin-sdk",
-			"install": "com.voicetel:voicetel-sdk-kotlin:2.2.21",
+			"install": "com.voicetel:voicetel-sdk-kotlin:{version}",
 			"installLabel": "Gradle",
-			"description": "Coroutine-first Kotlin client. Suspending functions, sealed result types, idiomatic null handling."
+			"description": "Kotlin 1.9+ client for JVM 17 or later, with suspending functions."
 		},
 		{
 			"name": "Scala",
 			"slug": "scala",
 			"repo": "https://github.com/voicetel/scala-sdk",
-			"install": "com.voicetel:voicetel-sdk_3:2.2.21",
+			"install": "com.voicetel:voicetel-sdk_3:{version}",
 			"installLabel": "sbt",
-			"description": "Scala 3 client. Effect-system-agnostic core with thin Future and cats-effect bindings."
+			"description": "Scala 3.9 client for JDK 11+ using Future and sttp client3."
 		},
 		{
 			"name": "PHP",
 			"slug": "php",
 			"repo": "https://github.com/voicetel/php-sdk",
 			"install": "composer require voicetel/sdk",
-			"description": "PSR-7 / PSR-18 client for PHP 8.1+. Strict types, enum responses, predictable exception hierarchy."
+			"description": "PHP 8.1+ client using Guzzle 7 and the JSON extension."
 		},
 		{
 			"name": "Ruby",
 			"slug": "ruby",
 			"repo": "https://github.com/voicetel/ruby-sdk",
 			"install": "gem install voicetel",
-			"description": "Ruby 3 client. Block-form pagination, Faraday-based transport, typed Struct responses."
+			"description": "Ruby 3.2+ client with Faraday 2.x and pluggable transport adapters."
 		},
 		{
 			"name": "C# / .NET",
 			"slug": "csharp",
 			"repo": "https://github.com/voicetel/csharp-sdk",
 			"install": "dotnet add package VoiceTel.Sdk",
-			"description": "Net 8 client with async/await throughout. Source-generated System.Text.Json serialization; AOT-compatible."
+			"description": "Async C# client targeting .NET 8 and .NET Standard 2.1."
 		},
 		{
 			"name": "Rust",
@@ -91,7 +92,7 @@
 			"slug": "lua",
 			"repo": "https://github.com/voicetel/lua-sdk",
 			"install": "drop into /etc/freeswitch/scripts/",
-			"description": "FreeSWITCH mod_lua client. Call into the VoiceTel API from dialplan scripts without leaving the runtime."
+			"description": "Lua 5.2+ client for calling the VoiceTel API from FreeSWITCH dialplan scripts."
 		}
 	],
 	"tooling": [

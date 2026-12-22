@@ -131,41 +131,6 @@ def rewrite_branding(value):
 	return value
 
 
-def apply_runtime_track_overrides(spec):
-	"""Keep public Track descriptions aligned with executable behavior.
-
-	The upstream specification uses one generic description for several REST
-	surfaces. The runtime applies Track for Streams and Transcriptions, while
-	SIPREC does not consume it. Defaults also differ between those surfaces.
-	"""
-	overrides = {
-		"/2010-04-01/Accounts/{AccountSid}/Calls/{CallSid}/Streams.json": {
-			"description": "Applied: defaults to `inbound_track`; `both_tracks` arrives as separate media messages per track (never mixed); `outbound_track` carries outbound audio only.",
-			"default": "inbound_track",
-		},
-		"/2010-04-01/Accounts/{AccountSid}/Calls/{CallSid}/Transcriptions.json": {
-			"description": "Applied: defaults to `both_tracks`; `inbound_track` and `outbound_track` select the corresponding audio channels.",
-			"default": "both_tracks",
-		},
-		"/2010-04-01/Accounts/{AccountSid}/Calls/{CallSid}/Siprec.json": {
-			"description": "Accepted for SDK compatibility; not validated and not applied for SIPREC.",
-		},
-	}
-	for path, values in overrides.items():
-		operation = spec.get("paths", {}).get(path, {}).get("post", {})
-		track = (
-			operation.get("requestBody", {})
-			.get("content", {})
-			.get("application/x-www-form-urlencoded", {})
-			.get("schema", {})
-			.get("properties", {})
-			.get("Track")
-		)
-		if isinstance(track, dict):
-			track.update(values)
-	return spec
-
-
 # Tag rules: applied in order, first match wins. Patterns match the path
 # template (with the AccountSid prefix stripped for readability).
 TAG_RULES = [
@@ -220,6 +185,7 @@ TAG_RULES = [
 # Full-path rules: applied against the whole path (no AccountSid strip). Used
 # for endpoints OUTSIDE the /2010-04-01/Accounts/{AccountSid}/ namespace.
 FULL_PATH_RULES = [
+	(re.compile(r"^/v1/(Archives/|Exports/Calls/Days)"), "Account / Exports"),
 	# Account self
 	(re.compile(r"^/2010-04-01/Accounts/\{[^}]+\}\.json$"), "Account"),
 	# Pricing v1 / v2 (checked before /v2/PhoneNumbers below)
@@ -412,7 +378,6 @@ def main():
 
 	# Brand sweep
 	spec = rewrite_branding(spec)
-	spec = apply_runtime_track_overrides(spec)
 
 	# Title + product name
 	spec["info"]["title"] = "VoiceML — Twilio-compatible REST API"

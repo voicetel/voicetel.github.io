@@ -1,0 +1,15 @@
+{
+	"salesforce": {
+		"repo": "https://github.com/voicetel/voiceml-salesforce",
+		"version": "0.5.1",
+		"guide": "/support/voiceml/integrate-salesforce-with-voiceml/"
+	},
+	"odoo": {
+		"repo": "https://github.com/voicetel/voiceml-odoo-connect",
+		"releases": [
+			{ "branch": "19.0", "version": "19.0.2.43.0" },
+			{ "branch": "20.0", "version": "20.0.2.42.0" }
+		],
+		"guide": "/support/voiceml/integrate-odoo-with-voiceml/"
+	}
+}

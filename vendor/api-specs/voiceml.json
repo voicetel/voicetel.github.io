@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "VoiceML — Twilio-compatible REST API",
-    "version": "0.9.11",
+    "version": "0.9.12",
     "summary": "Twilio-compatible voice (inbound + outbound), SMS, conferencing, recording, transcription, and payment platform",
     "description": "VoiceML exposes a Twilio-compatible REST + voice markup surface covering\nvoice (inbound + outbound calls, conferences, queues), SMS via the\nMessages resource, mid-call recording / SIPREC / real-time\ntranscription / `<Pay>` subresources, and the `IncomingPhoneNumbers`\n+ `Applications` configuration surfaces. Existing Twilio SDKs\n(`twilio-node`, `twilio-python`, `twilio-go`, ...) integrate with\nminimal migration effort. Authentication, error codes, and\npagination follow Twilio's documented conventions where supported.\n\nURL format: Twilio's canonical URL form ends with `.json` (e.g.\n`/Calls/{Sid}.json`). VoiceML accepts BOTH the `.json`-suffixed and\nthe unsuffixed form — the server strips a trailing `.json`/`.xml`/`.wav`\nsuffix before routing (see `WrapWithFormatSuffix`). The spec documents the\n`.json` form so SDKs generated against this spec produce\nTwilio-compatible URLs out of the box; existing clients that omit `.json`\ncontinue to work unchanged.\n\nAuthentication is per-tenant HTTP Basic:\n * Username = `:AccountSid` (the URL path parameter, Twilio-format\n AC + 32 hex chars). Same value the Twilio SDK validates in its\n constructor — migration-compatible.\n * Password = the per-account API key.\nThe same key is used to compute `X-Twilio-Signature` on outbound webhooks.\n\nAccount management (create / rotate / disable / delete) is NOT exposed on\nthis public listener — it lives on a private observability listener\ndocumented separately.\n",
     "contact": {
@@ -5567,6 +5567,59 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/VoiceV1IpRecord"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/VoiceV1Meta"
+          }
+        }
+      },
+      "VoiceV1ExportDay": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "create_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "friendly_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "resource_type": {
+            "type": "string"
+          },
+          "redirect_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          }
+        }
+      },
+      "VoiceV1ExportDayList": {
+        "type": "object",
+        "required": [
+          "days",
+          "meta"
+        ],
+        "properties": {
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoiceV1ExportDay"
             }
           },
           "meta": {
@@ -17705,7 +17758,7 @@
                       "both_tracks"
                     ],
                     "default": "inbound_track",
-                    "description": "Applied: defaults to `inbound_track`; `both_tracks` arrives as separate media messages per track (never mixed); `outbound_track` carries outbound audio only."
+                    "description": "Which audio the stream carries: the caller's (`inbound_track`), what the caller hears (`outbound_track`), or both, as separate media messages (`both_tracks`)."
                   },
                   "Name": {
                     "type": "string"
@@ -17872,7 +17925,7 @@
                       "outbound_track",
                       "both_tracks"
                     ],
-                    "description": "Accepted for SDK compatibility; not validated and not applied for SIPREC."
+                    "description": "Accepted, but has no effect."
                   },
                   "StatusCallback": {
                     "type": "string"
@@ -18033,7 +18086,7 @@
                       "both_tracks"
                     ],
                     "default": "both_tracks",
-                    "description": "Applied: defaults to `both_tracks`; `inbound_track` and `outbound_track` select the corresponding audio channels."
+                    "description": "Which audio is transcribed: the caller's (`inbound_track`), what the caller hears (`outbound_track`), or both (`both_tracks`)."
                   },
                   "LanguageCode": {
                     "type": "string",
@@ -23091,6 +23144,127 @@
                 }
               }
             }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/Archives/{Date}/Calls/{Sid}": {
+      "parameters": [
+        {
+          "name": "Date",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "description": "The date of the Call in UTC."
+        },
+        {
+          "name": "Sid",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^CA[0-9a-fA-F]{32}$"
+          },
+          "description": "The Twilio-provided Call SID to delete from Bulk Export."
+        }
+      ],
+      "delete": {
+        "operationId": "voice.v1.archives.delete",
+        "tags": [
+          "Account / Exports"
+        ],
+        "summary": "Delete an archived call record from Bulk Export",
+        "description": "Deletes the archived call record from Bulk Export. This does not\nalso delete the record from the Voice API. Unknown calls and\nrepeated deletion are idempotent 204 responses.\n",
+        "responses": {
+          "204": {
+            "description": "The archived call was deleted or was already absent."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "405": {
+            "description": "20004 — the requested resource does not support the attempted HTTP method.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/Exports/Calls/Days": {
+      "get": {
+        "operationId": "voice.v1.exportDays.list",
+        "tags": [
+          "Account / Exports"
+        ],
+        "summary": "List exported Calls days",
+        "responses": {
+          "200": {
+            "description": "A page of exported Calls days.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceV1ExportDayList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v1/Exports/Calls/Days/{Day}": {
+      "parameters": [
+        {
+          "name": "Day",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "format": "date"
+          },
+          "description": "The UTC day of the exported Calls file."
+        }
+      ],
+      "get": {
+        "operationId": "voice.v1.exportDays.fetch",
+        "tags": [
+          "Account / Exports"
+        ],
+        "summary": "Fetch a Calls Day file",
+        "responses": {
+          "302": {
+            "description": "Redirect to a presigned gzip JSON-lines Day file."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           },
           "500": {
             "$ref": "#/components/responses/InternalServerError"

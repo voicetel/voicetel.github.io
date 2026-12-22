@@ -3,13 +3,13 @@ layout: layouts/article.njk
 permalink: /docs/sdks/
 title: "VoiceTel SDKs"
 eleventyComputed:
-  description: "Official VoiceTel SDKs for Python, TypeScript, Go, Java, Kotlin, Scala, PHP, Ruby, C#, Rust, Swift, and Lua. All open-source, MIT-licensed, targeting the {{ sdks.apiName }} {{ apiSpecs[sdks.spec].version }}."
+  description: "Official VoiceTel SDKs v{{ sdks.version }} for Python, TypeScript, Go, Java, Kotlin, Scala, PHP, Ruby, C#, Rust, Swift, and Lua. API reference: {{ sdks.apiName }} {{ apiSpecs[sdks.spec].version }}."
 ---
 {%- set spec = apiSpecs[sdks.spec] %}
 
 <p class="eyebrow"><a href="/docs/">Documentation</a> / VoiceTel SDKs</p>
 <h1>Official client libraries for the VoiceTel REST API.</h1>
-<p class="lede">Twelve language SDKs, an interactive CLI, and Postman + Bruno collections — all open-source under MIT, all generated from the same OpenAPI spec, all targeting {{ sdks.apiName }} {{ spec.version }}.</p>
+<p class="lede">Twelve language SDKs at v{{ sdks.version }}. The current {{ sdks.apiName }} reference is {{ spec.version }}. You can also use the interactive CLI or import the Postman and Bruno collections.</p>
 
 <p class="hero-actions">
 	<a class="btn btn-primary" href="{{ sdks.source }}">Browse GitHub</a>
@@ -23,11 +23,11 @@ eleventyComputed:
 		<article class="oss-card">
 			<header class="oss-card__header">
 				<span class="oss-card__icon">{% icon "github" %}</span>
-				<h3 class="oss-card__title"><a href="{{ sdk.repo }}">{{ sdk.name }}</a></h3>
+				<h3 class="oss-card__title"><a href="{{ sdk.repo }}/tree/v{{ sdks.version }}">{{ sdk.name }} v{{ sdks.version }}</a></h3>
 			</header>
 			<p class="oss-card__description">{{ sdk.description }}</p>
 			<p class="oss-card__install">
-				{% if sdk.installLabel %}<span class="oss-card__install-label">{{ sdk.installLabel }}</span>{% endif %}<code tabindex="0">{{ sdk.install }}</code>
+				{% if sdk.installLabel %}<span class="oss-card__install-label">{{ sdk.installLabel }}</span>{% endif %}<code tabindex="0">{{ sdk.install | replace("{version}", sdks.version) }}</code>
 			</p>
 			<p class="oss-card__url"><a href="{{ sdk.repo }}">{{ sdk.repo | replace("https://", "") }}</a></p>
 		</article>
@@ -53,27 +53,27 @@ eleventyComputed:
 </section>
 
 <section class="section-block">
-	<h2>What every SDK gets you</h2>
+	<h2>Working with the API</h2>
 	<ul class="features-grid">
 		<li class="feature">
 			<span class="feature-icon" aria-hidden="true">{% icon "code-slash" %}</span>
-			<h3>Generated from the spec</h3>
-			<p>Every method, parameter, and response model is generated from <code>vendor/api-specs/{{ sdks.spec }}.json</code>. The SDK shape matches the wire shape one-to-one.</p>
+			<h3>Request and response models</h3>
+			<p>Check the API reference for required parameters, field names and response schemas. Use the tagged SDK examples for language-specific method signatures.</p>
 		</li>
 		<li class="feature">
 			<span class="feature-icon" aria-hidden="true">{% icon "shield-check" %}</span>
-			<h3>Bearer auth, sane defaults</h3>
-			<p>Pass your 32-character API key once at construction. The SDK injects <code>Authorization: Bearer &lt;key&gt;</code> on every request; the key never appears in logs or error output.</p>
+			<h3>Bearer authentication</h3>
+			<p>Configure your client with a VoiceTel API key. Keep the <code>Authorization: Bearer &lt;key&gt;</code> header out of logs and error reports.</p>
 		</li>
 		<li class="feature">
 			<span class="feature-icon" aria-hidden="true">{% icon "activity" %}</span>
-			<h3>Typed errors, not strings</h3>
-			<p>Distinct exception or result types for transport failures, 4xx client errors, 5xx server errors, and rate-limit responses. Branch on the type, not on the message text.</p>
+			<h3>Error handling</h3>
+			<p>Handle transport failures separately from API errors. Use the status code to distinguish invalid requests, rate limits and server errors.</p>
 		</li>
 		<li class="feature">
 			<span class="feature-icon" aria-hidden="true">{% icon "list-check" %}</span>
-			<h3>All {{ spec.operationCount }} operations covered</h3>
-			<p>Every operation in <a href="{{ spec.urlPath }}">{{ spec.version }}</a> is reachable from every SDK. No "supported in Python but not Go" gaps. CI runs the full operation matrix per release.</p>
+			<h3>{{ spec.operationCount }} API operations</h3>
+			<p>Browse the <a href="{{ spec.urlPath }}">{{ spec.version }} reference</a> for all documented operations. Check the selected SDK’s repository for coverage.</p>
 		</li>
 	</ul>
 </section>

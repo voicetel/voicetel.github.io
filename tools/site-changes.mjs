@@ -1,11 +1,59 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
+// Key paths whose values differ between two parsed JSON documents. Array
+// positions are left out, so a path names the property and not the element.
+function changedPaths(before, after, path = [], out = []) {
+	if (JSON.stringify(before) === JSON.stringify(after)) return out;
+	const plain = (v) => v && typeof v === "object" && !Array.isArray(v);
+	if (plain(before) && plain(after)) {
+		for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
+			changedPaths(before[key], after[key], [...path, key], out);
+		}
+	} else if (Array.isArray(before) && Array.isArray(after)) {
+		const length = Math.max(before.length, after.length);
+		for (let i = 0; i < length; i++) changedPaths(before[i], after[i], path, out);
+	} else {
+		out.push(path);
+	}
+	return out;
+}
+
+// A page reads a changed value when one of its references to the data file
+// names that value, one of its parents or one of its children.
+function readsChange(references, changes) {
+	return references.some((reference) =>
+		changes.some((change) => {
+			const shared = Math.min(reference.length, change.length);
+			return reference.slice(0, shared).every((key, i) => key === change[i]);
+		})
+	);
+}
+
 // The first commit containing the editorial history is already covered by it.
 // Follow merges on the publishing branch once, without exposing commit messages.
-export function websiteHistory(root, dependencies, cutoff) {
+// `references(page, path)` lists the key paths a page reads from a JSON data
+// file; without it every page that names the file counts as changed.
+export function websiteHistory(root, dependencies, cutoff, references) {
 	const git = (...args) =>
 		execFileSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 128 * 1024 * 1024 });
+	const dataChanges = (hash, path) => {
+		if (!references || !/^src\/_data\/[^/]+\.json$/.test(path)) return null;
+		try {
+			const read = (revision) =>
+				JSON.parse(
+					execFileSync("git", ["show", `${revision}:${path}`], {
+						cwd: root,
+						encoding: "utf8",
+						maxBuffer: 128 * 1024 * 1024,
+						stdio: ["ignore", "pipe", "ignore"],
+					})
+				);
+			return changedPaths(read(hash + "^"), read(hash));
+		} catch {
+			return null;
+		}
+	};
 	const baseline = git(
 		"log",
 		"--first-parent",
@@ -48,22 +96,27 @@ export function websiteHistory(root, dependencies, cutoff) {
 				.split("\n")
 				.filter((s) => /^[+-]/.test(s) && !/^(---|\+\+\+)/.test(s));
 			if (!lines.some((s) => s.slice(1).trim())) continue;
-			const links = lines.some((s) =>
-				/href\s*=|https?:\/\/|"(?:url|href|guide|repo|cdn)"\s*:/i.test(s)
-			);
+			const isLink = (s) => /href\s*=|https?:\/\/|"(?:url|href|guide|repo|cdn)"\s*:/i.test(s);
+			const changed = lines.filter((s) => s.slice(1).trim());
+			const links = changed.some(isLink);
+			const linksOnly = changed.every(isLink);
+			const changes = dataChanges(hash, path);
 			const shared =
 				path === "src/_data/site.json" ||
 				/^src\/_includes\/(?:layouts\/|partials\/(?:nav|footer)\.)/.test(path);
 			if (shared && links) affected.set("/", "navigation");
 			for (const page of dependencies.get(path) || []) {
+				const read = changes && references(page, path);
+				if (read && !readsChange(read, changes)) continue;
 				const kind = path.startsWith("vendor/api-specs/")
 					? "reference"
 					: page === "./" + path && file.includes("\nnew file mode ")
 						? "added"
-						: links
+						: linksOnly
 							? "links"
 							: "content";
-				if (!affected.has(page) || kind === "added" || affected.get(page) === "content") {
+				const current = affected.get(page);
+				if (!current || kind === "added" || (current === "links" && kind === "content")) {
 					affected.set(page, kind);
 				}
 			}
@@ -99,12 +152,14 @@ export function recentChanges(groups, pages, specs, history, today) {
 	targets.set("/", { url: "/", title: "Website navigation" });
 	const urls = new Set(["/changelog/", ...Array.from(targets.values(), (t) => t.url)]);
 	const days = new Map();
+	const written = new Map();
 	for (const { date, entries } of groups) {
 		if (date < cutoff) continue;
 		if (date > today || days.has(date) || new Date(date).toISOString().slice(0, 10) !== date) {
 			throw new Error(`Invalid changelog date: ${date}`);
 		}
 		days.set(date, [...entries]);
+		written.set(date, new Set(entries.map((entry) => entry.url)));
 	}
 	const descriptions = {
 		navigation: "Updated links shared across VoiceTel.com.",
@@ -117,6 +172,8 @@ export function recentChanges(groups, pages, specs, history, today) {
 		const target = targets.get(page);
 		const date = timestamp.slice(0, 10);
 		if (!target || date < cutoff || date > today) continue;
+		// A written entry for the page on that day describes the change already.
+		if (written.get(date)?.has(target.url)) continue;
 		const id = createHash("sha256")
 			.update(hash + page)
 			.digest("hex")

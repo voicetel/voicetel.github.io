@@ -103,6 +103,26 @@ function collectDataDeps(files) {
 	return out;
 }
 
+// Key paths a set of templates reads from one data file, as arrays of keys:
+// `sdks.version` gives ["version"]. A bare or bracketed use gives [], which
+// stands for the whole file.
+function dataReferences(files, name) {
+	const paths = [];
+	const re = new RegExp(`\\b${name}\\b((?:\\.[A-Za-z_]\\w*)*)`, "g");
+	for (const f of files) {
+		let body;
+		try {
+			body = readFileSync(f, "utf8");
+		} catch {
+			continue;
+		}
+		for (const m of nunjucksExpressions(body).matchAll(re)) {
+			paths.push(m[1] ? m[1].slice(1).split(".") : []);
+		}
+	}
+	return paths;
+}
+
 // voicemlSamples.js reads each example's call-flow documents from
 // _includes/samples/<dir>/ with readFileSync, so no include tag points at
 // them. A page that shows voicemlSamples["<dir>"] depends on every file in
@@ -196,6 +216,7 @@ export default function lastmod() {
 	const pages = listPageFiles(SRC);
 	const result = {};
 	const dependencies = new Map();
+	const includes = new Map();
 	// Redoc pages are built separately. Only the site's vendored copy dates a reference update.
 	for (const [path, time] of fileTime) {
 		if (path.startsWith("vendor/api-specs/") && path.endsWith(".json")) {
@@ -211,6 +232,7 @@ export default function lastmod() {
 		const times = all.map((f) => fileTime.get(relative(REPO_ROOT, f)));
 		const best = maxIso(times);
 		const inputPath = "./" + relative(REPO_ROOT, page);
+		includes.set(inputPath, includeSet);
 		for (const file of all) {
 			const path = relative(REPO_ROOT, file);
 			if (!dependencies.has(path)) dependencies.set(path, []);
@@ -221,7 +243,15 @@ export default function lastmod() {
 	const cutoff = new Date();
 	cutoff.setUTCDate(cutoff.getUTCDate() - 91);
 	result.changes = fileTime.size
-		? websiteHistory(REPO_ROOT, dependencies, cutoff.toISOString().slice(0, 10))
+		? websiteHistory(
+				REPO_ROOT,
+				dependencies,
+				cutoff.toISOString().slice(0, 10),
+				(page, path) =>
+					includes.has(page)
+						? dataReferences(includes.get(page), path.replace(/^.*\/|\.json$/g, ""))
+						: null
+			)
 		: [];
 	const log = "./src/changelog/index.njk";
 	result[log] = maxIso([

@@ -61,6 +61,26 @@ test("website history tracks link edits, shared data and API pages without rebui
 	assert.equal(new Set(entries.map((e) => e.id)).size, 4);
 	assert.ok(!JSON.stringify(groups).includes("Private subject"));
 	assert.deepEqual(recentChanges([], pages, specs, read(), "2099-01-01"), []);
+	// A written entry for a page replaces that day's automatic entries for it.
+	const written = [{ date: today, entries: [{ id: "note", url: "/guide/", title: "Note" }] }];
+	assert.deepEqual(
+		recentChanges(written, pages, specs, read(), today)
+			.flatMap((g) => g.entries)
+			.filter((e) => e.url === "/guide/")
+			.map((e) => e.id),
+		["note"]
+	);
+	// Prose changed beside a link is a content change, and a data change reaches
+	// only the pages that read the changed value.
+	commit("src/page.njk", '<p>New prose.</p>\n<a href="/newer/">Guide</a>');
+	assert.equal(read()[0].kind, "content");
+	commit("src/_data/library.json", '{"version":"3","guide":"/guide/"}');
+	const reads = (keys) => websiteHistory(root, deps, "2000-01-01", () => [keys]);
+	commit("src/_data/library.json", '{"version":"4","guide":"/guide/"}');
+	const latest = (keys) => reads(keys).filter((c) => c.hash === reads([])[0].hash);
+	assert.equal(latest(["guide"]).length, 0);
+	assert.equal(latest(["version"]).length, 1);
+	assert.equal(latest([]).length, 1);
 	assert.throws(() =>
 		recentChanges(
 			[{ date: today, entries: [{ id: "bad", url: "https://example.org/" }] }],

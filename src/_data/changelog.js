@@ -8,6 +8,18 @@ export default [
 		date: "2026-12-22",
 		entries: [
 			change(
+				"odoo-scope",
+				"/support/voiceml/integrate-odoo-with-voiceml/",
+				"Corrected the Odoo guide’s requirements and limits",
+				"Updated the Odoo 20 checkout to 20.0.2.43.0 and the SDK requirement to 0.9.9 or later. Added the connector’s feature scope, network requirements, license and the exact rule for linking calls to leads."
+			),
+			change(
+				"salesforce-status",
+				"/support/voiceml/integrate-salesforce-with-voiceml/",
+				"Stated the Salesforce connector’s verification status",
+				"Added that the connector has not yet been verified against a live Salesforce org, and listed its limits for a pilot: one process, no bundled TURN relay and unconfirmed transfer and conference behavior."
+			),
+			change(
 				"odoo",
 				"/support/voiceml/integrate-odoo-with-voiceml/",
 				"Added the Odoo implementation guide",

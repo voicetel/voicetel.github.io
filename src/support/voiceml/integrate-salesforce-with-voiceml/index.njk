@@ -8,11 +8,12 @@ description: "Configure a Salesforce Service Cloud Voice test agent, connect the
 
 <p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/voiceml/">VoiceML examples</a> / Salesforce</p>
 <h1>Integrate Salesforce with VoiceML.</h1>
-<p class="lede">Give a Service Cloud Voice agent a browser phone in Omni-Channel. The <a href="/docs/voiceml-rtc/">VoiceML RTC SDK</a> connects the browser directly to VoiceML for signaling and audio. Your connector server issues short-lived RTC tokens and updates Salesforce Voice Call records through the Salesforce telephony API (SCRT).</p>
+<p class="lede">Give a Service Cloud Voice agent a browser phone in Omni-Channel. The <a href="/docs/voiceml-rtc/">VoiceML RTC SDK</a> connects the browser directly to VoiceML for signaling and audio. Your connector server issues expiring RTC tokens, valid for one hour by default, and updates Salesforce Voice Call records through the Salesforce telephony API (SCRT).</p>
 <p class="hero-actions">
 	<a class="btn btn-primary" href="{{ docs }}salesforce-setup.md">Salesforce setup guide</a>
 	<a class="btn btn-secondary" href="{{ connector.repo }}/tree/v{{ connector.version }}">Connector v{{ connector.version }} on GitHub</a>
 </p>
+<p><strong>Status: an initial release for pilots.</strong> The connector, its automated tests and the Salesforce metadata are in place. The project has <a href="{{ docs }}verification.md#not-yet-verified-live">not yet run them</a> against a live Salesforce org, the public telephone network, recording callbacks or Salesforce Messaging. Treat every step below as a test you perform, not a confirmed result.</p>
 <p>Use a sandbox or scratch org with Service Cloud Voice Partner Telephony, an administrator and a licensed test agent. Local checks use simulated services. Verify calls, callbacks and audio on the agent’s network before production use.</p>
 <p><strong>Check your checkout.</strong> This guide follows the v{{ connector.version }} tag. Run <code>git describe --tags --always</code> in an existing checkout. Later commits on <a href="{{ connector.repo }}/tree/main">main</a> support server-managed REST keys and automatic agent-file reload. Follow the instructions for the revision you deploy.</p>
 
@@ -56,12 +57,26 @@ npm run verify:latest</code></pre>
 		<li>Call the dedicated number from another phone. Confirm the expected agent rings, then answer and end the call from the other phone.</li>
 		<li>When tracing callbacks, distinguish the Salesforce Voice Call ID, connector <code>VendorCallKey</code> and VoiceML Call SID. The SDK can report the outbound Call SID after dialing starts.</li>
 	</ul>
-	<p>With permission to record, check playback and transcript events against the correct Voice Call. Test SMS/MMS separately: the optional Salesforce messaging bridge uses the Interaction API and Pub/Sub for agent replies. A successful voice call does not verify that bridge.</p>
+	<p>Recording and transcription need the agent’s callback URL configured in the VoiceML application that owns the call. With permission to record, follow the <a href="{{ docs }}salesforce-setup.md#10-connect-optional-services">optional services steps</a>, then check playback and transcript events against the correct Voice Call.</p>
+	<p>Test SMS/MMS separately. The connector serves its own conversation page at <code>/messages</code>. The optional Salesforce messaging bridge is off by default and uses the Interaction API and Pub/Sub for agent replies. A successful voice call does not verify either.</p>
 	<p>Use the <a href="{{ docs }}verification.md#live-checklist">live checklist</a> and <a href="{{ docs }}rtc-sdk-integration.md">RTC capability matrix</a> to test additional controls:</p>
 	<ul>
 		<li><strong>Call waiting:</strong> with one connected call, a second incoming call can ring if the transport supports call waiting. Otherwise the connector declines it with status <code>486</code>. Two active calls also trigger a busy response to a third caller.</li>
-		<li><strong>Transfer and conference:</strong> verify blind transfer and merge on a connected test call with a VoiceML Call SID. Check both the Salesforce records and the audio on each leg. Native Salesforce supervisor listen and barge controls remain disabled.</li>
+		<li><strong>Swap and consult:</strong> these controls appear only when the RTC transport reports support for them.</li>
+		<li><strong>Transfer and conference:</strong> blind transfer and merge are implemented through VoiceML REST calls and voice markup, but the <a href="{{ docs }}transfer-conference-design.md">platform behaviors they rely on</a> have not been confirmed live. Verify them on a connected test call with a VoiceML Call SID. Check both the Salesforce records and the audio on each leg. Native Salesforce supervisor listen and barge controls remain disabled.</li>
 	</ul>
+</section>
+
+<section class="section-block">
+	<h2>5. Know the limits before a pilot</h2>
+	<ul>
+		<li><strong>One process:</strong> run a single connector process on persistent storage. Load-balanced or multi-replica operation is unsupported.</li>
+		<li><strong>No bundled TURN relay:</strong> the RTC SDK defaults to public STUN servers. On a network that restricts UDP, configure a relay with <code>ICE_SERVERS</code> or the <code>TURN_CLOUDFLARE_*</code> settings.</li>
+		<li><strong>Reloads end the call in the browser:</strong> the connector does not resume a live call after a reload or closed tab. Cleanup of the orphaned Voice Call is best-effort and does not hang up the customer’s leg.</li>
+		<li><strong>Hold music:</strong> depends on the VoiceML platform configuration. Check hold and resumed audio on the actual call route.</li>
+		<li><strong>License:</strong> MIT with the Commons Clause, which does not permit selling the connector as a hosted or supported service.</li>
+	</ul>
+	<p>The full list is under <a href="{{ connector.repo }}/tree/v{{ connector.version }}#current-limitations">current limitations</a>.</p>
 </section>
 
 <aside class="cta-block" aria-labelledby="salesforce-cta-heading">

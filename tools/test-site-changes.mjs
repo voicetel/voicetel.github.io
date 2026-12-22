@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { recentChanges, websiteHistory } from "./site-changes.mjs";
+
+test("website history tracks link edits, shared data and API pages without rebuild noise", (t) => {
+	const root = mkdtempSync(join(tmpdir(), "site-history-"));
+	t.after(() => rmSync(root, { recursive: true, force: true }));
+	const git = (...args) => execFileSync("git", args, { cwd: root });
+	git("init", "-q");
+	const commit = (file, text) => {
+		writeFileSync(join(root, file), text);
+		git("add", file);
+		git(
+			"-c",
+			"user.name=Test",
+			"-c",
+			"user.email=test@example.invalid",
+			"commit",
+			"-qm",
+			"Private subject"
+		);
+	};
+	mkdirSync(join(root, "src/_data"), { recursive: true });
+	mkdirSync(join(root, "vendor/api-specs"), { recursive: true });
+	commit("src/page.njk", '<a href="/old/">Guide</a>');
+	commit("src/_data/changelog.js", "export default [];");
+	const page = "./src/page.njk";
+	const spec = "./vendor/api-specs/example.json";
+	const deps = new Map([
+		["src/page.njk", [page]],
+		["src/_data/library.json", [page]],
+		["vendor/api-specs/example.json", [spec]],
+	]);
+	const today = new Date().toISOString().slice(0, 10);
+	const read = () => websiteHistory(root, deps, "2000-01-01");
+	commit("README.md", "Internal documentation");
+	assert.deepEqual(read(), []);
+	commit("src/page.njk", '<a href="/new/">Guide</a>');
+	assert.equal(read()[0].kind, "links");
+	commit("src/_data/library.json", '{"version":"2"}');
+	commit("src/_data/site.json", '{"href":"/help/"}');
+	commit("vendor/api-specs/example.json", "{}");
+	const pages = [
+		{
+			inputPath: page,
+			url: "/guide/",
+			outputPath: "_site/guide/index.html",
+			data: { title: "Guide" },
+		},
+	];
+	const specs = { example: { inputPath: spec, urlPath: "/reference/", title: "Reference" } };
+	const render = () => recentChanges([], pages, specs, read(), today);
+	const groups = render();
+	assert.deepEqual(render(), groups);
+	const entries = groups.flatMap((g) => g.entries);
+	assert.deepEqual(entries.map((e) => e.url).sort(), ["/", "/guide/", "/guide/", "/reference/"]);
+	assert.equal(new Set(entries.map((e) => e.id)).size, 4);
+	assert.ok(!JSON.stringify(groups).includes("Private subject"));
+	assert.deepEqual(recentChanges([], pages, specs, read(), "2099-01-01"), []);
+	assert.throws(() =>
+		recentChanges(
+			[{ date: today, entries: [{ id: "bad", url: "https://example.org/" }] }],
+			pages,
+			specs,
+			[],
+			today
+		)
+	);
+});

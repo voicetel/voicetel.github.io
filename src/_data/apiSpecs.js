@@ -53,6 +53,7 @@ for (const file of files) {
 	const description = (spec.info?.description || "").replace(/\s+/g, " ").trim().slice(0, 280);
 	specs[name] = {
 		name,
+		inputPath: `./vendor/api-specs/${file}`,
 		version,
 		majorMinor: mm,
 		urlPath: isConsolidated ? `/docs/api/${mm}/` : `/docs/api/${mm}/${name}/`,

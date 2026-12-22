@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -46,10 +48,15 @@ jobs:
       - name: Lint HTML
         run: npm run lint:html
 
+      - name: Verify changelog, Atom feed and sitemap
+        run: npm run check:feeds
+
   a11y:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:

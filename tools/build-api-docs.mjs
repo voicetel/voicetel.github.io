@@ -3,6 +3,8 @@ import { promisify } from "node:util";
 import { readdir, readFile, mkdir, writeFile } from "node:fs/promises";
 import { resolve, basename, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import lastmod from "../src/_data/lastmod.js";
+import apiSpecs from "../src/_data/apiSpecs.js";
 
 const exec = promisify(execFile);
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -11,6 +13,7 @@ const OUT_DIR = resolve(ROOT, "_site/docs/api");
 const SITE_URL = "https://voicetel.com";
 const SITE_BRAND = "VoiceTel";
 const OG_IMAGE = `${SITE_URL}/assets/img/og-default.png`;
+const fileTimes = lastmod();
 
 function escapeAttr(s) {
 	return String(s)
@@ -20,13 +23,15 @@ function escapeAttr(s) {
 		.replace(/>/g, "&gt;");
 }
 
-function injectSeoMeta(html, { title, description, canonicalUrl }) {
+function injectSeoMeta(html, { title, description, canonicalUrl, modified }) {
 	const t = escapeAttr(title);
 	const d = escapeAttr(description);
 	const u = escapeAttr(canonicalUrl);
 	const tags = [
 		`<meta name="description" content="${d}">`,
 		`<link rel="canonical" href="${u}">`,
+		`<link rel="alternate" type="application/atom+xml" title="${SITE_BRAND} website changelog" href="${SITE_URL}/changelog/feed.xml">`,
+		`<meta property="article:modified_time" content="${modified}">`,
 		`<meta property="og:title" content="${t}">`,
 		`<meta property="og:description" content="${d}">`,
 		`<meta property="og:url" content="${u}">`,
@@ -106,6 +111,7 @@ for (const spec of specs) {
 			title,
 			description,
 			canonicalUrl: `${SITE_URL}${urlPath}`,
+			modified: `${fileTimes[apiSpecs[name].inputPath] || apiSpecs[name].lastmod}T00:00:00Z`,
 		});
 		await writeFile(outFile, patched);
 		console.log(`(${Date.now() - start}ms)`);

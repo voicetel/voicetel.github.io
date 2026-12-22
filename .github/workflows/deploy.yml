@@ -45,6 +45,9 @@ jobs:
       - name: Build site export
         run: npm run export
 
+      - name: Verify changelog, Atom feed and sitemap
+        run: npm run check:feeds
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

@@ -1,13 +1,13 @@
 ---
 layout: layouts/article.njk
-title: "Recent updates"
-description: "Pages updated across voicetel.com in the last 90 days."
+title: "Website changelog"
+description: "Changes to VoiceTel.com documentation, API references, downloads, links and website features over the last 90 days."
 ---
 <p class="eyebrow">Site updates</p>
-<h1>Recent updates.</h1>
-<p class="lede">Pages that have been added or revised across voicetel.com in the last 90 days, newest first. Dates reflect the most recent commit touching the page or any partial or data file it consumes. Subscribe via the <a href="/changelog/feed.xml">Atom feed</a>.</p>
+<h1>VoiceTel.com changelog.</h1>
+<p class="lede">Changes to the website over the last 90 days. Each entry links to the affected page. Subscribe to the <a href="/changelog/feed.xml">Atom feed</a>.</p>
 
-{%- set groups = collections.all | changelogGroups(lastmod, 90) %}
+{%- set groups = changelog | recentChanges(collections.all, apiSpecs, lastmod.changes) %}
 {%- if groups | length == 0 %}
 <p>No updates in the last 90 days.</p>
 {%- else %}
@@ -17,7 +17,7 @@ description: "Pages updated across voicetel.com in the last 90 days."
 		<h2 class="changelog-date"><time datetime="{{ group.date }}">{{ group.date }}</time></h2>
 		<ul class="changelog-entries">
 			{%- for entry in group.entries %}
-			<li>
+			<li id="change-{{ group.date }}-{{ entry.id }}">
 				<a href="{{ entry.url }}">{{ entry.title or entry.url }}</a>
 				{%- if entry.description %}
 				<span class="changelog-summary">{{ entry.description }}</span>

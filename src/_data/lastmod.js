@@ -2,6 +2,7 @@ import { execSync } from "node:child_process";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { websiteHistory } from "../../tools/site-changes.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, "..", "..");
@@ -194,6 +195,14 @@ export default function lastmod() {
 	const fileTime = buildGitFileTimeMap();
 	const pages = listPageFiles(SRC);
 	const result = {};
+	const dependencies = new Map();
+	// Redoc pages are built separately. Only the site's vendored copy dates a reference update.
+	for (const [path, time] of fileTime) {
+		if (path.startsWith("vendor/api-specs/") && path.endsWith(".json")) {
+			result["./" + path] = time.slice(0, 10);
+			dependencies.set(path, ["./" + path]);
+		}
+	}
 	for (const page of pages) {
 		const includeSet = walkIncludes(page);
 		const dataDeps = collectDataDeps(includeSet);
@@ -202,7 +211,22 @@ export default function lastmod() {
 		const times = all.map((f) => fileTime.get(relative(REPO_ROOT, f)));
 		const best = maxIso(times);
 		const inputPath = "./" + relative(REPO_ROOT, page);
+		for (const file of all) {
+			const path = relative(REPO_ROOT, file);
+			if (!dependencies.has(path)) dependencies.set(path, []);
+			dependencies.get(path).push(inputPath);
+		}
 		if (best) result[inputPath] = best.slice(0, 10);
 	}
+	const cutoff = new Date();
+	cutoff.setUTCDate(cutoff.getUTCDate() - 91);
+	result.changes = fileTime.size
+		? websiteHistory(REPO_ROOT, dependencies, cutoff.toISOString().slice(0, 10))
+		: [];
+	const log = "./src/changelog/index.njk";
+	result[log] = maxIso([
+		result[log],
+		...result.changes.map((change) => change.timestamp.slice(0, 10)),
+	]);
 	return result;
 }

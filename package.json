@@ -22,6 +22,7 @@
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
 		"audit:pages": "python3 tools/audit-page-shapes.py",
+		"check:feeds": "node --test tools/test-site-changes.mjs && python3 tools/check-site-feeds.py",
 		"check:fingerprint": "bash tools/check-fingerprint.sh",
 		"notify:indexnow": "node tools/submit-indexnow.mjs"
 	},

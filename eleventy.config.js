@@ -5,6 +5,7 @@ import markdownItAttrs from "markdown-it-attrs";
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { recentChanges } from "./tools/site-changes.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -294,52 +295,10 @@ export default function (eleventyConfig) {
 		}
 	);
 
-	// Builds a flat, newest-first list of pages updated within `days`.
-	// Used by /changelog/ (grouped view) and /changelog/feed.xml (Atom).
-	function changelogFlat(allPages, lastmodMap, days) {
-		const cutoff = new Date();
-		cutoff.setUTCDate(cutoff.getUTCDate() - days);
-		const cutoffIso = cutoff.toISOString().slice(0, 10);
-		const out = [];
-		for (const p of allPages || []) {
-			if (!p || !p.url) continue;
-			if (p.data && p.data.eleventyExcludeFromCollections) continue;
-			if (p.url === "/404.html" || p.url === "/changelog/") continue;
-			const inputPath = p.inputPath;
-			const date =
-				(lastmodMap && lastmodMap[inputPath]) ||
-				(p.date && p.date.toISOString && p.date.toISOString().slice(0, 10));
-			if (!date || date < cutoffIso) continue;
-			const rawTitle = p.data && p.data.title;
-			const title = rawTitle || (p.url === "/" ? "Home" : p.url);
-			out.push({
-				url: p.url,
-				title,
-				description: (p.data && p.data.description) || "",
-				date,
-			});
-		}
-		out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-		return out;
-	}
-
-	eleventyConfig.addFilter("changelogFlat", function (allPages, lastmodMap, days) {
-		return changelogFlat(allPages, lastmodMap, Number(days) || 90);
-	});
-
-	eleventyConfig.addFilter("changelogGroups", function (allPages, lastmodMap, days) {
-		const flat = changelogFlat(allPages, lastmodMap, Number(days) || 90);
-		const groups = [];
-		let current = null;
-		for (const e of flat) {
-			if (!current || current.date !== e.date) {
-				current = { date: e.date, entries: [] };
-				groups.push(current);
-			}
-			current.entries.push(e);
-		}
-		return groups;
-	});
+	// Keep previous changes to a page when its current title or description changes.
+	eleventyConfig.addFilter("recentChanges", (groups, pages, specs, history) =>
+		recentChanges(groups, pages, specs, history, new Date().toISOString().slice(0, 10))
+	);
 
 	// Every indexable HTML page plus the Redoc API docs, which are not Eleventy
 	// collection members. Redirect stubs and the 404 are excluded; so is

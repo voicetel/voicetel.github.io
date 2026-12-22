@@ -1,6 +1,6 @@
 {
 	"updated": "2026-12-22",
-	"specVersion": "VoiceML API v0.9.14",
+	"specVersion": "VoiceML API v0.9.16",
 	"platforms": [
 		{
 			"id": "twilio",
@@ -1077,6 +1077,13 @@
 							"voicetel": "supported",
 							"restcomm": "unsupported",
 							"notes": "Per-recipient delivery + read receipts for each message."
+						},
+						{
+							"endpoints": "GET /v1/Conversations/{Sid}/Messages/{Sid}/ChannelMetadata",
+							"twilio": "supported",
+							"voicetel": "supported",
+							"restcomm": "unsupported",
+							"notes": "Channel data for a message, also available under a chat service. For a chat message, <code>type</code> and <code>data</code> are null."
 						}
 					]
 				},
@@ -1212,6 +1219,13 @@
 							"notes": "Per-service identity, role, and binding resources; cross-conversation participant index."
 						},
 						{
+							"endpoints": "GET /v1/Services/{Sid}/Users/{Sid}/Conversations/{Sid}, POST /v1/Services/{Sid}/Users/{Sid}/Conversations/{Sid}, DELETE /v1/Services/{Sid}/Users/{Sid}/Conversations/{Sid}",
+							"twilio": "supported",
+							"voicetel": "supported",
+							"restcomm": "unsupported",
+							"notes": "Fetch, update, or remove one user's conversation inside a chat service. Updates accept <code>LastReadMessageIndex</code>, <code>LastReadTimestamp</code>, and <code>NotificationLevel</code>."
+						},
+						{
 							"endpoints": "Service-scoped Configuration: GET/POST /v1/Services/{Sid}/Configuration, /Configuration/Notifications, /Configuration/Webhooks",
 							"twilio": "supported",
 							"voicetel": "supported",
@@ -1229,7 +1243,7 @@
 				}
 			],
 			"groupCount": 9,
-			"rowCount": 20
+			"rowCount": 22
 		},
 		{
 			"name": "AI Assistants",

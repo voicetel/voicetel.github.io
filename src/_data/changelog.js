@@ -8,6 +8,24 @@ export default [
 		date: "2026-12-22",
 		entries: [
 			change(
+				"conversations-api",
+				"/docs/api/v0.9/voiceml/",
+				"Updated the VoiceML API reference to v0.9.16",
+				"Added message channel metadata and service-scoped user conversation operations, bringing the reference to 355 operations. Service-scoped webhooks now list Configuration.Filters and Configuration.Triggers, and the provisioning-code example matches its documented format."
+			),
+			change(
+				"conversations-sdks",
+				"/docs/voiceml-sdks/",
+				"Updated the VoiceML SDKs to v0.9.16",
+				"Linked all eight v0.9.16 language releases, which cover the 0.9.14 to 0.9.16 API changes, and updated the Java coordinate and browser bundle URLs."
+			),
+			change(
+				"conversations-matrix",
+				"/voiceml/compatibility/",
+				"Added Conversations operations to the compatibility matrix",
+				"Listed message channel metadata and service-scoped user conversation fetch, update and removal."
+			),
+			change(
 				"provision-codes-api",
 				"/docs/api/v0.9/voiceml/",
 				"Updated the VoiceML API reference to v0.9.14",

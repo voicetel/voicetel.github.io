@@ -1,6 +1,6 @@
 {
 	"updated": "2026-12-22",
-	"specVersion": "VoiceML API v0.9.16",
+	"specVersion": "VoiceML API v0.9.17",
 	"platforms": [
 		{
 			"id": "twilio",
@@ -117,7 +117,7 @@
 							"twilio": "supported",
 							"voicetel": "supported",
 							"restcomm": "unknown",
-							"notes": "VoiceML removes the archived call from Bulk Export asynchronously. The Voice API record remains available. Repeated requests return HTTP 204."
+							"notes": "VoiceML removes the archived call from Bulk Export asynchronously. The Voice API record remains available. Repeated requests return HTTP 204. HTTP 404 means Bulk Export is not configured; HTTP 503 means archive deletion is not configured on this deployment."
 						}
 					]
 				},

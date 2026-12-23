@@ -171,9 +171,10 @@ export function recentChanges(groups, pages, specs, history, today) {
 	for (const { page, kind, timestamp, hash } of history) {
 		const target = targets.get(page);
 		const date = timestamp.slice(0, 10);
+		const utcDate = new Date(timestamp).toISOString().slice(0, 10);
 		if (!target || date < cutoff || date > today) continue;
-		// A written entry for the page on that day describes the change already.
-		if (written.get(date)?.has(target.url)) continue;
+		// A written entry for the page on either calendar date describes the change already.
+		if (written.get(date)?.has(target.url) || written.get(utcDate)?.has(target.url)) continue;
 		const id = createHash("sha256")
 			.update(hash + page)
 			.digest("hex")

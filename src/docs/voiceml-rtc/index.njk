@@ -8,7 +8,7 @@ eleventyComputed:
 
 <p class="eyebrow"><a href="/docs/">Documentation</a> / <a href="/docs/voiceml/">VoiceML</a> / RTC SDK</p>
 <h1>WebRTC calling for browsers and apps.</h1>
-<p class="lede">The official VoiceML RTC SDK is a TypeScript and JavaScript client for web pages, Electron apps, and Capacitor apps. It registers an identity over SIP and secure WebSocket, carries audio with WebRTC, and exposes a core <code>Device</code> and <code>Call</code> API compatible with Twilio's Voice SDK.</p>
+<p class="lede">The official VoiceML RTC SDK is a TypeScript and JavaScript client for web pages, Electron apps, and Capacitor apps. It registers an identity over SIP and secure WebSocket, carries audio and optional camera video with WebRTC, and exposes a core <code>Device</code> and <code>Call</code> API compatible with Twilio's Voice SDK.</p>
 <p class="hero-actions">
 	<a class="btn btn-primary" href="{{ voicemlRtc.repo }}">View on GitHub</a>
 	<a class="btn btn-secondary" href="/support/voiceml/build-a-browser-softphone-with-voiceml-rtc/">Build a browser softphone</a>
@@ -47,6 +47,16 @@ eleventyComputed:
   const device = new VoiceML.Device(token);
 &lt;/script&gt;</code></pre>
 	<p>See the <a href="{{ voicemlRtc.docs.browserBundle }}">browser bundle guide</a> for the ES module bundle, self-hosting, Subresource Integrity, and content-security-policy considerations.</p>
+</section>
+
+<section class="section-block" aria-labelledby="rtc-release-heading">
+	<h2 id="rtc-release-heading">What v{{ voicemlRtc.version }} changes</h2>
+	<ul>
+		<li>Direct client-to-client calls with <code>direct: true</code>. No voice application runs, and the token must grant <code>grants.voice.outgoing.direct</code>.</li>
+		<li><code>cancel</code> events include <code>answeredElsewhere</code> when another device answered the call.</li>
+		<li>Page reloads reuse the registration Contact where session storage and Web Locks are available, avoiding duplicate registrations.</li>
+	</ul>
+	<p><a href="{{ voicemlRtc.releaseNotes }}">Read the v{{ voicemlRtc.version }} release notes</a>.</p>
 </section>
 
 <section class="section-block">
@@ -163,7 +173,7 @@ call.on('disconnect', () =&gt; console.log('Call ended'));</code></pre>
 <section class="section-block">
 	<h2>Compatibility and verification</h2>
 	<p>The core <code>Device</code> and <code>Call</code> surface follows Twilio's Voice SDK, but the SDK is not a complete drop-in replacement for every Twilio product or option. Review the <a href="{{ voicemlRtc.docs.compatibility }}">browser Voice SDK compatibility matrix</a> before migrating. In particular, VoiceML uses an exact <code>sip.js</code> peer dependency, treats edge names as compatibility hints rather than geographic pinning, and keeps a call in <code>reconnecting</code> until both signaling and media return.</p>
-	<p><small>Documentation source: <a href="{{ voicemlRtc.docs.readme }}">VoiceML RTC SDK v{{ voicemlRtc.version }} README and linked repository documentation</a>, reviewed {{ voicemlRtc.reviewed }}. Package and CDN availability were checked; this documentation review did not place live calls.</small></p>
+	<p><small>Package, installation, runtime and browser-bundle documentation reviewed {{ voicemlRtc.reviewed }}: <a href="{{ voicemlRtc.docs.readme }}">VoiceML RTC SDK v{{ voicemlRtc.version }} README</a> and linked repository documentation. The linked compatibility matrix is a {{ voicemlRtc.compatibilityVersion }} comparison reviewed {{ voicemlRtc.compatibilityReviewed }}; it has not been re-reviewed for v{{ voicemlRtc.version }}. Package and CDN availability were checked; this documentation review did not place live calls.</small></p>
 </section>
 
 <aside class="cta-block" aria-labelledby="voiceml-rtc-cta-heading">

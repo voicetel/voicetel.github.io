@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "VoiceML — Twilio-compatible REST API",
-    "version": "0.9.16",
+    "version": "0.9.17",
     "summary": "Twilio-compatible voice (inbound + outbound), SMS, conferencing, recording, transcription, and payment platform",
     "description": "VoiceML exposes a Twilio-compatible REST + voice markup surface covering\nvoice (inbound + outbound calls, conferences, queues), SMS via the\nMessages resource, mid-call recording / SIPREC / real-time\ntranscription / `<Pay>` subresources, and the `IncomingPhoneNumbers`\n+ `Applications` configuration surfaces. Existing Twilio SDKs\n(`twilio-node`, `twilio-python`, `twilio-go`, ...) integrate with\nminimal migration effort. Authentication, error codes, and\npagination follow Twilio's documented conventions where supported.\n\nURL format: Twilio's canonical URL form ends with `.json` (e.g.\n`/Calls/{Sid}.json`). VoiceML accepts BOTH the `.json`-suffixed and\nthe unsuffixed form — the server strips a trailing `.json`/`.xml`/`.wav`\nsuffix before routing (see `WrapWithFormatSuffix`). The spec documents the\n`.json` form so SDKs generated against this spec produce\nTwilio-compatible URLs out of the box; existing clients that omit `.json`\ncontinue to work unchanged.\n\nAuthentication is per-tenant HTTP Basic:\n * Username = `:AccountSid` (the URL path parameter, Twilio-format\n AC + 32 hex chars). Same value the Twilio SDK validates in its\n constructor — migration-compatible.\n * Password = the per-account API key.\nThe same key is used to compute `X-Twilio-Signature` on outbound webhooks.\n\nAccount management (create / rotate / disable / delete) is NOT exposed on\nthis public listener — it lives on a private observability listener\ndocumented separately.\n",
     "contact": {
@@ -23347,10 +23347,10 @@
           "Account / Exports"
         ],
         "summary": "Delete an archived call record from Bulk Export",
-        "description": "Deletes the archived call record from Bulk Export. This does not\nalso delete the record from the Voice API. Unknown calls and\nrepeated deletion are idempotent 204 responses.\n",
+        "description": "Deletes the archived call record from Bulk Export. This does not\nalso delete the record from the Voice API. Unknown calls and\nrepeated deletion are idempotent 204 responses.\n\nThe 204 acknowledges the deletion request. The record is removed\nfrom the archive files asynchronously, when the day's file is\nrewritten; it can still appear in a download for a while after the\n204.\n",
         "responses": {
           "204": {
-            "description": "The archived call was deleted or was already absent."
+            "description": "The deletion was accepted, or the archived call was already absent. The archive files are rewritten asynchronously."
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -23373,6 +23373,16 @@
           },
           "500": {
             "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "description": "20500 — archive deletion is not configured on this deployment (the archive store cannot record deletions).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -23397,6 +23407,16 @@
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "20404 — the deployment has no exported-day store (Bulk Export is not configured).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           },
           "500": {
             "$ref": "#/components/responses/InternalServerError"

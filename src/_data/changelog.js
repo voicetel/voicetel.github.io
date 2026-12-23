@@ -8,6 +8,24 @@ export default [
 		date: "2026-12-22",
 		entries: [
 			change(
+				"archive-delete-api",
+				"/docs/api/v0.9/voiceml/",
+				"Clarified archived-call deletion in the VoiceML API reference",
+				"Updated the reference to v0.9.17. The deletion response now explains asynchronous archive removal and documents HTTP 404 and 503 responses when Bulk Export or archive deletion is not configured; the operation count remains 355."
+			),
+			change(
+				"rtc-0-8-0",
+				"/docs/voiceml-rtc/",
+				"Updated the VoiceML RTC SDK to v0.8.0",
+				"Updated package, npm and CDN links and reviewed the tagged source. Added direct client-to-client calls, cancellation answeredElsewhere, and stable registration across page reloads; the compatibility matrix remains a 0.6.0 comparison."
+			),
+			change(
+				"archive-delete-matrix",
+				"/voiceml/compatibility/",
+				"Documented archived-call deletion limits",
+				"Added the HTTP 404 and 503 responses for unavailable Bulk Export or archive deletion configuration."
+			),
+			change(
 				"conversations-api",
 				"/docs/api/v0.9/voiceml/",
 				"Updated the VoiceML API reference to v0.9.16",

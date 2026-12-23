@@ -91,3 +91,36 @@ test("website history tracks link edits, shared data and API pages without rebui
 		)
 	);
 });
+
+test("recentChanges recognizes written entries across timestamp date boundaries", () => {
+	const pages = [
+		{
+			inputPath: "./src/page.njk",
+			url: "/guide/",
+			outputPath: "_site/guide/index.html",
+			data: { title: "Guide" },
+		},
+	];
+	const history = [
+		{
+			page: "./src/page.njk",
+			kind: "content",
+			timestamp: "2026-12-22T22:26:51-05:00",
+			hash: "offset-timestamp",
+		},
+	];
+	const groups = recentChanges(
+		[{ date: "2026-12-23", entries: [{ id: "note", url: "/guide/", title: "Note" }] }],
+		pages,
+		{},
+		history,
+		"2026-12-23"
+	);
+	assert.deepEqual(
+		groups
+			.flatMap((group) => group.entries)
+			.filter((entry) => entry.url === "/guide/")
+			.map((entry) => entry.id),
+		["note"]
+	);
+});

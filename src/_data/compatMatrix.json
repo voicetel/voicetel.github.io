@@ -1,6 +1,6 @@
 {
 	"updated": "2026-12-23",
-	"specVersion": "VoiceML API v0.9.18",
+	"specVersion": "VoiceML API v0.9.19",
 	"platforms": [
 		{
 			"id": "twilio",
@@ -1216,7 +1216,7 @@
 							"twilio": "supported",
 							"voicetel": "supported",
 							"restcomm": "unsupported",
-							"notes": "Per-service identity, role, and binding resources; cross-conversation participant index."
+							"notes": "Per-service identity, role, and binding resources; cross-conversation participant index. Bindings list accepts repeatable <code>BindingType</code> and <code>Identity</code> query values."
 						},
 						{
 							"endpoints": "GET /v1/Services/{Sid}/Users/{Sid}/Conversations/{Sid}, POST /v1/Services/{Sid}/Users/{Sid}/Conversations/{Sid}, DELETE /v1/Services/{Sid}/Users/{Sid}/Conversations/{Sid}",

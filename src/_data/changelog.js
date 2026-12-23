@@ -8,6 +8,24 @@ export default [
 		date: "2026-12-23",
 		entries: [
 			change(
+				"bindings-0-9-19-api",
+				"/docs/api/v0.9/voiceml/",
+				"Updated the VoiceML API reference to v0.9.19",
+				"Documented repeatable service-scoped Bindings BindingType and Identity query parameters and more precise Conversations error and 202 responses. The reference remains at 355 operations."
+			),
+			change(
+				"bindings-0-9-19-sdks",
+				"/docs/voiceml-sdks/",
+				"Updated the VoiceML SDKs to v0.9.19",
+				"Linked all eight v0.9.19 language releases and updated the Java coordinate and browser bundle URLs for repeatable Bindings query serialization."
+			),
+			change(
+				"bindings-0-9-19-matrix",
+				"/voiceml/compatibility/",
+				"Documented repeatable Bindings filters",
+				"Added repeatable BindingType and Identity query values to the service-scoped Bindings compatibility notes."
+			),
+			change(
 				"messaging-service-0-9-18-api",
 				"/docs/api/v0.9/voiceml/",
 				"Updated the VoiceML API reference to v0.9.18",

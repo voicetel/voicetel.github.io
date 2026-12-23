@@ -3,7 +3,7 @@
 	"license": "See per-SDK LICENSE files",
 	"apiName": "VoiceML API",
 	"spec": "voiceml",
-	"version": "0.9.18",
+	"version": "0.9.19",
 	"browserCdn": {
 		"jsdelivr": "https://cdn.jsdelivr.net/npm/@voicetel.com/voiceml@{version}/dist/browser/voiceml.global.min.js",
 		"unpkg": "https://unpkg.com/@voicetel.com/voiceml@{version}/dist/browser/voiceml.global.min.js",

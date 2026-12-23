@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Convert callBroadcast.yml to vendor/api-specs/voiceml.json with VoiceTel
+"""Convert the VoiceML server's OpenAPI file to vendor/api-specs/voiceml.json with VoiceTel
 branding, single voiceml.voicetel.com server, and tag groups so the Redoc
 render gets a sensible sidebar instead of a flat path list.
 
-Source (first arg, optional):
-- a callBroadcast checkout directory (default: the sibling `../callBroadcast`):
-  the spec is read from its committed HEAD, so unreleased working-copy edits
-  never reach the public reference;
+Source (first arg):
+- a checkout directory of the VoiceML server: the spec is read from its
+  committed HEAD, so unreleased working-copy edits never reach the public
+  reference;
 - a YAML file, e.g. a download of https://voiceml.voicetel.com/openapi.yml. A
   file tracked by git is refused while it has uncommitted changes.
 """
@@ -19,8 +19,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_CHECKOUT = ROOT.parent / "callBroadcast"
-SPEC_IN_CHECKOUT = "internal/httpapi/openapi/callbroadcast.yml"
+SPEC_DIR_IN_CHECKOUT = "internal/httpapi/openapi"
 OUT = ROOT / "vendor" / "api-specs" / "voiceml.json"
 
 
@@ -30,13 +29,19 @@ def git(cwd, *args):
 
 def read_source(arg):
 	"""Return (yaml_text, description) for the requested source."""
-	path = Path(arg) if arg else DEFAULT_CHECKOUT
+	if not arg:
+		sys.exit("pass a checkout of the VoiceML server or a spec file")
+	path = Path(arg)
 	if not path.exists():
-		sys.exit(f"{path} not found; pass a callBroadcast checkout or a spec file")
+		sys.exit(f"{path} not found; pass a checkout of the VoiceML server or a spec file")
 	if path.is_dir():
-		shown = git(path, "show", f"HEAD:{SPEC_IN_CHECKOUT}")
+		# The spec is named after the server's repository.
+		remote = git(path, "remote", "get-url", "origin").stdout.strip()
+		name = re.sub(r"\.git$", "", re.split(r"[/:]", remote)[-1])
+		spec = f"{SPEC_DIR_IN_CHECKOUT}/{name.lower()}.yml"
+		shown = git(path, "show", f"HEAD:{spec}")
 		if shown.returncode != 0:
-			sys.exit(f"cannot read HEAD:{SPEC_IN_CHECKOUT} in {path}: {shown.stderr.strip()}")
+			sys.exit(f"cannot read HEAD:{spec} in {path}: {shown.stderr.strip()}")
 		return shown.stdout, f"{path} @ HEAD"
 	tracked = git(path.parent, "ls-files", "--error-unmatch", path.name).returncode == 0
 	if tracked and git(path.parent, "diff", "--quiet", "HEAD", "--", path.name).returncode != 0:
@@ -50,8 +55,16 @@ def read_source(arg):
 SID_LITERAL = re.compile(r"\b(AC|CA|CF|SK|SR|MZ|RT|RE|MM|SM|IM|MG|HX|PN|TR|US|RM|TJ|HR)[0-9a-f]{32}\b")
 
 
-def rewrite_branding(value):
-	"""Recursively rewrite callBroadcast / east-1 references in any string
+def internal_name(spec):
+	"""The name of the server's repository where the license URL carries it, as
+	the specs of before 2026-12-16 do, or None: then there is none to remove."""
+	url = spec["info"].get("license", {}).get("url", "")
+	m = re.match(r"https?://github\.com/voicetel/([A-Za-z0-9_-]+)/", url)
+	return m.group(1) if m else None
+
+
+def rewrite_branding(value, name):
+	"""Recursively rewrite internal-name / east-1 references in any string
 	node. Also masks Twilio-shaped SID example literals so GitHub's secret
 	scanner doesn't flag them as real credentials — the regex matches a
 	2-letter prefix followed by exactly 32 hex chars (the canonical Twilio
@@ -59,9 +72,9 @@ def rewrite_branding(value):
 	`^AC[0-9a-f]{32}$` aren't matched (the `^` and `$` block the word
 	boundary), so format documentation stays intact."""
 	if isinstance(value, str):
-		# Trademark: callBroadcast → VoiceML (preserve case neighbouring text)
-		value = re.sub(r"callBroadcast", "VoiceML", value)
-		value = re.sub(r"callbroadcast", "voiceml", value)
+		# Trademark: internal name → VoiceML (preserve case neighbouring text)
+		if name:
+			value = value.replace(name, "VoiceML").replace(name.lower(), "voiceml")
 		# Single canonical host
 		value = value.replace("east-1.us.voiceml.voicetel.com", "voiceml.voicetel.com")
 		# Upstream substitutes the base URL at request time. For static rendering
@@ -125,9 +138,9 @@ def rewrite_branding(value):
 		value = re.sub(r" {2,}", " ", value)
 		return value
 	if isinstance(value, dict):
-		return {k: rewrite_branding(v) for k, v in value.items()}
+		return {k: rewrite_branding(v, name) for k, v in value.items()}
 	if isinstance(value, list):
-		return [rewrite_branding(v) for v in value]
+		return [rewrite_branding(v, name) for v in value]
 	return value
 
 
@@ -377,7 +390,7 @@ def main():
 	spec = yaml.safe_load(text)
 
 	# Brand sweep
-	spec = rewrite_branding(spec)
+	spec = rewrite_branding(spec, internal_name(spec))
 
 	# Title + product name
 	spec["info"]["title"] = "VoiceML — Twilio-compatible REST API"

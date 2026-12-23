@@ -50,7 +50,7 @@ Push to `main`. The GitHub Actions workflow at `.github/workflows/deploy.yml` bu
 
 ## Updating data
 
-All centralized data lives in `src/_data/` and is also emitted as static JSON at `_site/data/*.json` so other VoiceTel surfaces (callBroadcast portal, smppGateway portal, phone.voicetel.com, sdn.voicetel.com) can fetch a single source of truth.
+All centralized data lives in `src/_data/` and is also emitted as static JSON at `_site/data/*.json` so other VoiceTel surfaces (VoiceML portal, smppGateway portal, phone.voicetel.com, sdn.voicetel.com) can fetch a single source of truth.
 
 - `site.json` — brand metadata, hostnames, support contacts, navigation taxonomy.
 - `pricing.json` — all rates.

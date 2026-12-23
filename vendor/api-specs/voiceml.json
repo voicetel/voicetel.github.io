@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "VoiceML — Twilio-compatible REST API",
-    "version": "0.9.17",
+    "version": "0.9.18",
     "summary": "Twilio-compatible voice (inbound + outbound), SMS, conferencing, recording, transcription, and payment platform",
     "description": "VoiceML exposes a Twilio-compatible REST + voice markup surface covering\nvoice (inbound + outbound calls, conferences, queues), SMS via the\nMessages resource, mid-call recording / SIPREC / real-time\ntranscription / `<Pay>` subresources, and the `IncomingPhoneNumbers`\n+ `Applications` configuration surfaces. Existing Twilio SDKs\n(`twilio-node`, `twilio-python`, `twilio-go`, ...) integrate with\nminimal migration effort. Authentication, error codes, and\npagination follow Twilio's documented conventions where supported.\n\nURL format: Twilio's canonical URL form ends with `.json` (e.g.\n`/Calls/{Sid}.json`). VoiceML accepts BOTH the `.json`-suffixed and\nthe unsuffixed form — the server strips a trailing `.json`/`.xml`/`.wav`\nsuffix before routing (see `WrapWithFormatSuffix`). The spec documents the\n`.json` form so SDKs generated against this spec produce\nTwilio-compatible URLs out of the box; existing clients that omit `.json`\ncontinue to work unchanged.\n\nAuthentication is per-tenant HTTP Basic:\n * Username = `:AccountSid` (the URL path parameter, Twilio-format\n AC + 32 hex chars). Same value the Twilio SDK validates in its\n constructor — migration-compatible.\n * Password = the per-account API key.\nThe same key is used to compute `X-Twilio-Signature` on outbound webhooks.\n\nAccount management (create / rotate / disable / delete) is NOT exposed on\nthis public listener — it lives on a private observability listener\ndocumented separately.\n",
     "contact": {
@@ -7958,7 +7958,11 @@
             "format": "date-time"
           },
           "inbound_request_url": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "null until a request names it; \"\" once named empty (as on Twilio)."
           },
           "inbound_method": {
             "type": "string",
@@ -7968,7 +7972,11 @@
             ]
           },
           "fallback_url": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "null until a request names it; \"\" once named empty (as on Twilio)."
           },
           "fallback_method": {
             "type": "string",
@@ -7978,7 +7986,11 @@
             ]
           },
           "status_callback": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "null until a request names it; \"\" once named empty (as on Twilio)."
           },
           "sticky_sender": {
             "type": "boolean"
@@ -8013,8 +8025,19 @@
             "type": "string",
             "format": "uri"
           },
+          "links": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "The service's sub-resources: alpha_senders, channel_senders, destination_alpha_senders, messages, phone_numbers, short_codes, us_app_to_person, us_app_to_person_usecases."
+          },
           "usecase": {
             "type": "string"
+          },
+          "us_app_to_person_registered": {
+            "type": "boolean"
           },
           "use_inbound_webhook_on_number": {
             "type": "boolean"

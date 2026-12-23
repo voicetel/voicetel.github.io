@@ -109,6 +109,9 @@ test("recentChanges recognizes written entries across timestamp date boundaries"
 			hash: "offset-timestamp",
 		},
 	];
+	const automatic = recentChanges([], pages, {}, history, "2026-12-23");
+	assert.equal(automatic[0].date, "2026-12-22");
+	assert.equal(automatic[0].entries[0].timestamp, "2026-12-22T00:00:00Z");
 	const groups = recentChanges(
 		[{ date: "2026-12-23", entries: [{ id: "note", url: "/guide/", title: "Note" }] }],
 		pages,

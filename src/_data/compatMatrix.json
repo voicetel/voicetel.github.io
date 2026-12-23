@@ -1,6 +1,6 @@
 {
-	"updated": "2026-12-22",
-	"specVersion": "VoiceML API v0.9.17",
+	"updated": "2026-12-23",
+	"specVersion": "VoiceML API v0.9.18",
 	"platforms": [
 		{
 			"id": "twilio",
@@ -840,7 +840,7 @@
 							"twilio": "supported",
 							"voicetel": "partial",
 							"restcomm": "unsupported",
-							"notes": "VoiceTel: MG-prefixed service. Shares <code>/v1/Services</code> with Conversation Services and is routed by host: a <code>messaging.</code> hostname reaches Messaging Services, any other host reaches Conversation Services. <code>StickySender</code>, <code>MmsConverter</code>, <code>SmartEncoding</code>, and the other feature toggles are stored and echoed only."
+							"notes": "VoiceTel: MG-prefixed service. Shares <code>/v1/Services</code> with Conversation Services and is routed by host: a <code>messaging.</code> hostname reaches Messaging Services, any other host reaches Conversation Services. <code>StickySender</code>, <code>MmsConverter</code>, <code>SmartEncoding</code>, and the other feature toggles are stored and echoed only. <code>inbound_request_url</code>, <code>fallback_url</code>, and <code>status_callback</code> are null until named; responses also include <code>links</code> and <code>us_app_to_person_registered</code>."
 						},
 						{
 							"endpoints": "POST /v1/Services/{Sid}/PhoneNumbers, GET /v1/Services/{Sid}/PhoneNumbers[/{Sid}], DELETE /v1/Services/{Sid}/PhoneNumbers/{Sid}",

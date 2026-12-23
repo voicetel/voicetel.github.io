@@ -3,12 +3,12 @@
 	"license": "See per-SDK LICENSE files",
 	"apiName": "VoiceML API",
 	"spec": "voiceml",
-	"version": "0.9.16",
+	"version": "0.9.18",
 	"browserCdn": {
 		"jsdelivr": "https://cdn.jsdelivr.net/npm/@voicetel.com/voiceml@{version}/dist/browser/voiceml.global.min.js",
 		"unpkg": "https://unpkg.com/@voicetel.com/voiceml@{version}/dist/browser/voiceml.global.min.js",
 		"source": "https://github.com/voicetel/voiceml-node-sdk/blob/v{version}/README.md",
-		"verified": "2026-12-22"
+		"verified": "2026-12-23"
 	},
 	"resourceGroups": [
 		"Account",

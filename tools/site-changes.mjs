@@ -188,11 +188,15 @@ export function recentChanges(groups, pages, specs, history, today) {
 		.map((date) => {
 			const entries = days
 				.get(date)
+				.sort(
+					(a, b) =>
+						Date.parse(b.timestamp ?? date + "T00:00:00Z") -
+						Date.parse(a.timestamp ?? date + "T00:00:00Z")
+				)
 				.map((entry) => ({
-					timestamp: date + "T00:00:00Z",
 					...entry,
-				}))
-				.sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
+					timestamp: date + "T00:00:00Z",
+				}));
 			const ids = new Set();
 			for (const { id, url } of entries) {
 				if (ids.has(id) || !/^[a-z0-9-]+$/.test(id) || !urls.has(url)) {

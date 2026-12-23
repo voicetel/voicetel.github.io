@@ -5,6 +5,29 @@ function change(id, url, title, description) {
 
 export default [
 	{
+		date: "2026-12-23",
+		entries: [
+			change(
+				"messaging-service-0-9-18-api",
+				"/docs/api/v0.9/voiceml/",
+				"Updated the VoiceML API reference to v0.9.18",
+				"Documented nullable Messaging Service URL fields and the links and us_app_to_person_registered response fields. The reference remains at 355 operations."
+			),
+			change(
+				"messaging-service-0-9-18-sdks",
+				"/docs/voiceml-sdks/",
+				"Updated the VoiceML SDKs to v0.9.18",
+				"Linked all eight v0.9.18 language releases and updated the Java coordinate and browser bundle URLs for the Messaging Service schema update."
+			),
+			change(
+				"messaging-service-0-9-18-matrix",
+				"/voiceml/compatibility/",
+				"Documented Messaging Service response fields",
+				"Added the nullable URL fields, links, and us_app_to_person_registered to the Messaging Services compatibility notes."
+			),
+		],
+	},
+	{
 		date: "2026-12-22",
 		entries: [
 			change(

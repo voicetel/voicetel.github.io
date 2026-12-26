@@ -52,9 +52,10 @@ eleventyComputed:
 <section class="section-block" aria-labelledby="rtc-release-heading">
 	<h2 id="rtc-release-heading">What v{{ voicemlRtc.version }} changes</h2>
 	<ul>
-		<li>Direct client-to-client calls with <code>direct: true</code>. No voice application runs, and the token must grant <code>grants.voice.outgoing.direct</code>.</li>
-		<li><code>cancel</code> events include <code>answeredElsewhere</code> when another device answered the call.</li>
-		<li>Page reloads reuse the registration Contact where session storage and Web Locks are available, avoiding duplicate registrations.</li>
+		<li>Push wake events added to <code>Device.EventName</code>: <code>IncomingPush</code>, <code>CallEndedPush</code> and <code>WakeTimeout</code>.</li>
+		<li>Incoming SIP display names exposed as <code>call.parameters.DisplayName</code>, sanitized and kept separate from <code>parameters.From</code>.</li>
+		<li>Far-end transfers follow the REFER target and restore the previous party when the target refuses or does not answer.</li>
+		<li>A complete public API reference in the repository, plus reliability fixes for hold, camera video, registration and call handoff.</li>
 	</ul>
 	<p><a href="{{ voicemlRtc.releaseNotes }}">Read the v{{ voicemlRtc.version }} release notes</a>.</p>
 </section>

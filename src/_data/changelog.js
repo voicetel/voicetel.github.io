@@ -5,6 +5,17 @@ function change(id, url, title, description) {
 
 export default [
 	{
+		date: "2026-12-26",
+		entries: [
+			change(
+				"rtc-0-8-1",
+				"/docs/voiceml-rtc/",
+				"Updated the VoiceML RTC SDK to v0.8.1",
+				"Updated package, npm and CDN links and reviewed the tagged source. Added push wake events to Device.EventName, exposed incoming SIP display names as call.parameters.DisplayName, documented the complete public API reference, and fixed far-end transfer recovery. The compatibility matrix is now labelled a 0.8 comparison reviewed 2026-12-21."
+			),
+		],
+	},
+	{
 		date: "2026-12-23",
 		entries: [
 			change(

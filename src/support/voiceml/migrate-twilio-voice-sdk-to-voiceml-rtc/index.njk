@@ -132,7 +132,7 @@ device.on('error', (error: VoiceMLError) =&gt; {
 			</thead>
 			<tbody>
 				<tr><td>Reconnection state</td><td>A call remains <code>reconnecting</code> until signaling and media both return. Use <code>reconnected</code> or actual media state before showing restored audio.</td></tr>
-				<tr><td>Edge routing</td><td><code>edge</code> names, arrays, and <code>roaming</code> are accepted as opaque compatibility hints. Account-domain routing or explicit SIP settings choose the working route; names do not guarantee geographic placement.</td></tr>
+				<tr><td>Edge routing</td><td><code>edge</code> accepts names, arrays, and the value <code>roaming</code> as opaque compatibility hints; there is no separate roaming option. Account-domain routing or explicit SIP settings choose the working route; names do not guarantee geographic placement.</td></tr>
 				<tr><td>Per-call RTC configuration</td><td><code>connect()</code> and <code>accept()</code> merge <code>rtcConfiguration</code> over the device's configuration. Explicitly set every field that must override a default.</td></tr>
 				<tr><td>Codec options</td><td>The default preference remains PCMU then Opus. Transport-specific settings are commonly under <code>sip</code>; verify the negotiated <code>call.codec</code> after connection.</td></tr>
 				<tr><td>File input updates</td><td>Updating <code>fileInputStream</code> applies to current and future calls transactionally. Reapply file input when returning from a selected microphone.</td></tr>

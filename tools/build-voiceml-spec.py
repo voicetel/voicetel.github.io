@@ -174,6 +174,7 @@ TAG_RULES = [
 	(re.compile(r"^/SIP/Domains/\{[^}]+\}/CredentialListMappings"), "SIP / Domains / CredentialListMappings"),
 	(re.compile(r"^/SIP/Domains/\{[^}]+\}/IpAccessControlListMappings"), "SIP / Domains / IpAccessControlListMappings"),
 	(re.compile(r"^/SIP/Domains/\{[^}]+\}/Recording"), "SIP / Domains / Recording"),
+	(re.compile(r"^/SIP/Domains/\{[^}]+\}/MessageWaiting"), "SIP / Domains / MessageWaiting"),
 	(re.compile(r"^/SIP/Domains"), "SIP / Domains"),
 	(re.compile(r"^/SIP/CredentialLists/\{[^}]+\}/Credentials"), "SIP / CredentialLists / Credentials"),
 	(re.compile(r"^/SIP/CredentialLists"), "SIP / CredentialLists"),
@@ -196,7 +197,8 @@ FULL_PATH_RULES = [
 	(re.compile(r"^/v2/Trunking/"), "Pricing / Trunking v2"),
 	(re.compile(r"^/v1/Alerts"), "Monitor / Alerts"),
 	(re.compile(r"^/v1/DialingPermissions"), "Voice trunking / DialingPermissions"),
-	# v2 — Inbound Processing Region per resource
+	# v2 — recording configurations and Inbound Processing Region per resource
+	(re.compile(r"^/v2/Configurations/Recording"), "Voice v2 / Recording Configurations"),
 	(re.compile(r"^/v2/SipDomains"), "SIP / Domains / InboundProcessingRegion"),
 	(re.compile(r"^/v2/PhoneNumbers"), "Numbers / InboundProcessingRegion"),
 	# v1 — voice trunking extensions
@@ -277,6 +279,7 @@ TAG_GROUPS = [
 	{"name": "SIP trunking", "tags": [
 		"SIP / Domains",
 		"SIP / Domains / Recording",
+		"SIP / Domains / MessageWaiting",
 		"SIP / Domains / InboundProcessingRegion",
 		"SIP / Domains / CredentialListMappings",
 		"SIP / Domains / IpAccessControlListMappings",
@@ -316,6 +319,7 @@ TAG_GROUPS = [
 		"AI Assistants / Policies",
 	]},
 	{"name": "Recordings (top-level)", "tags": ["Recordings", "Recordings / Transcriptions"]},
+	{"name": "Voice v2", "tags": ["Voice v2 / Recording Configurations"]},
 	{"name": "Diagnostics", "tags": ["Diagnostics"]},
 ]
 

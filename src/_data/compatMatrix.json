@@ -1,6 +1,6 @@
 {
-	"updated": "2026-12-23",
-	"specVersion": "VoiceML API v0.9.19",
+	"updated": "2026-12-27",
+	"specVersion": "VoiceML API v0.9.22",
 	"platforms": [
 		{
 			"id": "twilio",
@@ -597,6 +597,25 @@
 					]
 				},
 				{
+					"name": "Recording Configurations (Voice v2)",
+					"rows": [
+						{
+							"endpoints": "POST /v2/Configurations/Recording, GET /v2/Configurations/Recording",
+							"twilio": "supported",
+							"voicetel": "supported",
+							"restcomm": "unknown",
+							"notes": "JSON bodies; list pages use <code>pageSize</code> and <code>pageToken</code>. <code>unique_name</code> is optional and unique per account. RestComm coverage was not assessed."
+						},
+						{
+							"endpoints": "GET /v2/Configurations/Recording/{IdOrUniqueName}, PUT …, DELETE …",
+							"twilio": "supported",
+							"voicetel": "supported",
+							"restcomm": "unknown",
+							"notes": "Fetch accepts the configuration id or <code>unique_name</code>; update is a full replace, and update/delete by <code>unique_name</code> answer 46007."
+						}
+					]
+				},
+				{
 					"name": "SIP / Domains",
 					"rows": [
 						{
@@ -693,6 +712,18 @@
 					]
 				},
 				{
+					"name": "SIP / Domains / MessageWaiting",
+					"rows": [
+						{
+							"endpoints": "GET /SIP/Domains/{Sid}/MessageWaiting/{Username}, POST …, DELETE …",
+							"twilio": "unsupported",
+							"voicetel": "supported",
+							"restcomm": "unknown",
+							"notes": "VoiceML extension (not a Twilio resource): per-user voicemail counts published to subscribed SIP phones as an RFC 3842 message-summary. <code>NewMessages</code> and <code>OldMessages</code> accept whole numbers from 0 to 99999; <code>messages_waiting</code> is true when <code>new_messages</code> is above zero. RestComm coverage was not assessed."
+						}
+					]
+				},
+				{
 					"name": "SIP / CredentialLists",
 					"rows": [
 						{
@@ -720,6 +751,13 @@
 							"voicetel": "supported",
 							"restcomm": "unsupported",
 							"notes": "VoiceML extension (not a Twilio resource): issues a single-use activation code that one SIP device can redeem to configure itself with the credential. Codes expire after 30 days. <code>Domain</code> takes a provisioning label or the full <code>&lt;label&gt;.vml.voice.tel</code> name."
+						},
+						{
+							"endpoints": "DELETE /SIP/CredentialLists/{Sid}/Credentials/{Sid}/ProvisionCodes/{ProvisionCodeSid}",
+							"twilio": "unsupported",
+							"voicetel": "supported",
+							"restcomm": "unknown",
+							"notes": "VoiceML extension: revokes an activation grant with 204. Revocation does not rotate the SIP password or disconnect a device that already redeemed the code; unknown, foreign, mismatched and already-revoked grants return 404. RestComm coverage was not assessed."
 						}
 					]
 				},
@@ -760,8 +798,8 @@
 					]
 				}
 			],
-			"groupCount": 41,
-			"rowCount": 68
+			"groupCount": 43,
+			"rowCount": 72
 		},
 		{
 			"name": "Programmable Messaging",
@@ -1448,7 +1486,7 @@
 		},
 		{
 			"name": "Out of scope",
-			"summary": "Distinct Twilio products and API families outside the VoiceML compatibility surface. Use the linked VoiceTel equivalent where one exists. Omissions include API v2010 account collection, Addresses, AvailablePhoneNumbers, Connect Apps and Authorized Connect Apps, assigned add-ons, recording add-on results, SMS short codes, SigningKeys, Tokens, and Usage triggers; Voice v2 Configurations and AccountDefaultConfiguration; and Voice v3 Transcriptions. &lt;VirtualAgent&gt;, &lt;Conversation&gt;, &lt;Room&gt;, and &lt;Autopilot&gt; are also outside this surface. RestComm coverage for the omitted API families was not assessed.",
+			"summary": "Distinct Twilio products and API families outside the VoiceML compatibility surface. Use the linked VoiceTel equivalent where one exists. Omissions include API v2010 account collection, Addresses, AvailablePhoneNumbers, Connect Apps and Authorized Connect Apps, assigned add-ons, recording add-on results, SMS short codes, SigningKeys, Tokens, and Usage triggers; Voice v2 Configurations other than Recording Configurations and AccountDefaultConfiguration; and Voice v3 Transcriptions. &lt;VirtualAgent&gt;, &lt;Conversation&gt;, &lt;Room&gt;, and &lt;Autopilot&gt; are also outside this surface. RestComm coverage for the omitted API families was not assessed.",
 			"groups": [
 				{
 					"name": "Insights",

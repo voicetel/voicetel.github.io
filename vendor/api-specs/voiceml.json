@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "VoiceML — Twilio-compatible REST API",
-    "version": "0.9.19",
+    "version": "0.9.22",
     "summary": "Twilio-compatible voice (inbound + outbound), SMS, conferencing, recording, transcription, and payment platform",
     "description": "VoiceML exposes a Twilio-compatible REST + voice markup surface covering\nvoice (inbound + outbound calls, conferences, queues), SMS via the\nMessages resource, mid-call recording / SIPREC / real-time\ntranscription / `<Pay>` subresources, and the `IncomingPhoneNumbers`\n+ `Applications` configuration surfaces. Existing Twilio SDKs\n(`twilio-node`, `twilio-python`, `twilio-go`, ...) integrate with\nminimal migration effort. Authentication, error codes, and\npagination follow Twilio's documented conventions where supported.\n\nURL format: Twilio's canonical URL form ends with `.json` (e.g.\n`/Calls/{Sid}.json`). VoiceML accepts BOTH the `.json`-suffixed and\nthe unsuffixed form — the server strips a trailing `.json`/`.xml`/`.wav`\nsuffix before routing (see `WrapWithFormatSuffix`). The spec documents the\n`.json` form so SDKs generated against this spec produce\nTwilio-compatible URLs out of the box; existing clients that omit `.json`\ncontinue to work unchanged.\n\nAuthentication is per-tenant HTTP Basic:\n * Username = `:AccountSid` (the URL path parameter, Twilio-format\n AC + 32 hex chars). Same value the Twilio SDK validates in its\n constructor — migration-compatible.\n * Password = the per-account API key.\nThe same key is used to compute `X-Twilio-Signature` on outbound webhooks.\n\nAccount management (create / rotate / disable / delete) is NOT exposed on\nthis public listener — it lives on a private observability listener\ndocumented separately.\n",
     "contact": {
@@ -213,6 +213,9 @@
       "name": "SIP / Domains / IpAccessControlListMappings"
     },
     {
+      "name": "SIP / Domains / MessageWaiting"
+    },
+    {
       "name": "SIP / Domains / Recording"
     },
     {
@@ -238,6 +241,9 @@
     },
     {
       "name": "Voice trunking / SourceIpMappings"
+    },
+    {
+      "name": "Voice v2 / Recording Configurations"
     }
   ],
   "x-tagGroups": [
@@ -336,6 +342,7 @@
       "tags": [
         "SIP / Domains",
         "SIP / Domains / Recording",
+        "SIP / Domains / MessageWaiting",
         "SIP / Domains / InboundProcessingRegion",
         "SIP / Domains / CredentialListMappings",
         "SIP / Domains / IpAccessControlListMappings",
@@ -389,6 +396,12 @@
       "tags": [
         "Recordings",
         "Recordings / Transcriptions"
+      ]
+    },
+    {
+      "name": "Voice v2",
+      "tags": [
+        "Voice v2 / Recording Configurations"
       ]
     },
     {
@@ -536,6 +549,16 @@
         "schema": {
           "type": "string",
           "pattern": "^CR[0-9a-f]{32}$"
+        }
+      },
+      "SipProvisionCodeSid": {
+        "name": "ProvisionCodeSid",
+        "in": "path",
+        "required": true,
+        "description": "VoiceML provisioning grant SID — literal \"PG\" + 32 hex chars\n(34 total), returned once by the ProvisionCodes create operation.\n",
+        "schema": {
+          "type": "string",
+          "pattern": "^PG[0-9a-f]{32}$"
         }
       },
       "SipIpAccessControlListSid": {
@@ -2482,6 +2505,277 @@
           }
         }
       },
+      "VoiceV2RecordingConfigurationRequest": {
+        "type": "object",
+        "required": [
+          "configuration"
+        ],
+        "properties": {
+          "unique_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(?![Dd][Ee][Ff][Aa][Uu][Ll][Tt])[a-zA-Z0-9-_]+$",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "configuration": {
+            "$ref": "#/components/schemas/VoiceV2RecordingConfigurationObject"
+          }
+        }
+      },
+      "VoiceV2RecordingConfigurationObject": {
+        "type": "object",
+        "required": [
+          "configurationType"
+        ],
+        "properties": {
+          "configurationType": {
+            "type": "string",
+            "enum": [
+              "Recording"
+            ]
+          },
+          "compositionPolicy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "channels": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "dual",
+                  "mono",
+                  null
+                ]
+              },
+              "track": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "inbound",
+                  "outbound",
+                  "both",
+                  null
+                ]
+              },
+              "trim": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "trim-silence",
+                  "do-not-trim",
+                  null
+                ]
+              }
+            }
+          },
+          "callRecordingStatusCallback": {
+            "$ref": "#/components/schemas/VoiceV2RecordingStatusCallback"
+          },
+          "conferenceRecordingStatusCallback": {
+            "$ref": "#/components/schemas/VoiceV2RecordingStatusCallback"
+          },
+          "features": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "required": [
+                "type",
+                "featureId"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "transcriptionConfiguration"
+                  ]
+                },
+                "featureId": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "mediaTransformations": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "required": [
+                "type",
+                "mediaTransformationId"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "redactionConfiguration"
+                  ]
+                },
+                "mediaTransformationId": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "VoiceV2RecordingStatusCallback": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "GET",
+              "POST",
+              null
+            ]
+          },
+          "events": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "in-progress",
+                "completed",
+                "absent",
+                "failed"
+              ]
+            }
+          }
+        }
+      },
+      "VoiceV2RecordingConfiguration": {
+        "type": "object",
+        "required": [
+          "account_sid",
+          "configuration",
+          "date_created",
+          "date_updated",
+          "description",
+          "id",
+          "unique_name"
+        ],
+        "properties": {
+          "account_sid": {
+            "type": "string",
+            "pattern": "^AC[0-9a-fA-F]{32}$"
+          },
+          "configuration": {
+            "$ref": "#/components/schemas/VoiceV2RecordingConfigurationObject"
+          },
+          "date_created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "date_updated": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^voice_recordingconfiguration_[0-9a-z]{26}$",
+            "example": "voice_recordingconfiguration_01manqhpqnfa38k84en03gqd4b"
+          },
+          "unique_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "VoiceV2RecordingConfigurationList": {
+        "type": "object",
+        "required": [
+          "content",
+          "meta"
+        ],
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoiceV2RecordingConfiguration"
+            }
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "direct_token": {
+                "type": "boolean"
+              },
+              "list_key": {
+                "type": "string"
+              },
+              "next_token": {
+                "type": "string"
+              },
+              "page_size": {
+                "type": "integer"
+              },
+              "previous_token": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
       "SipDomainList": {
         "type": "object",
         "required": [
@@ -3265,6 +3559,55 @@
               "do-not-trim"
             ],
             "example": "do-not-trim"
+          }
+        }
+      },
+      "SipMessageWaiting": {
+        "type": "object",
+        "description": "A SIP Domain user's voicemail counts (VoiceML extension):\nwhat the user's subscribed phones show as the message-waiting lamp\n(RFC 3842). Twilio has no message-waiting indication.\n",
+        "required": [
+          "account_sid",
+          "domain_sid",
+          "username",
+          "new_messages",
+          "old_messages",
+          "messages_waiting",
+          "date_updated",
+          "uri"
+        ],
+        "properties": {
+          "account_sid": {
+            "type": "string",
+            "pattern": "^AC[0-9a-fA-F]{32}$"
+          },
+          "domain_sid": {
+            "type": "string",
+            "pattern": "^SD[0-9a-f]{32}$"
+          },
+          "username": {
+            "type": "string",
+            "description": "The SIP username the counts belong to (sip:<username>@<domain>)."
+          },
+          "new_messages": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99999
+          },
+          "old_messages": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99999
+          },
+          "messages_waiting": {
+            "type": "boolean",
+            "description": "true when new_messages > 0: the lamp is on."
+          },
+          "date_updated": {
+            "type": "string",
+            "format": "date-time-rfc-2822"
+          },
+          "uri": {
+            "type": "string"
           }
         }
       },
@@ -15054,6 +15397,57 @@
         }
       }
     },
+    "/2010-04-01/Accounts/{AccountSid}/SIP/CredentialLists/{CredentialListSid}/Credentials/{Sid}/ProvisionCodes/{ProvisionCodeSid}.json": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/AccountSid"
+        },
+        {
+          "$ref": "#/components/parameters/SipParentCredentialListSid"
+        },
+        {
+          "$ref": "#/components/parameters/SipCredentialSid"
+        },
+        {
+          "$ref": "#/components/parameters/SipProvisionCodeSid"
+        }
+      ],
+      "delete": {
+        "operationId": "sip_credentials.provision_codes.delete",
+        "tags": [
+          "SIP / CredentialLists / Credentials"
+        ],
+        "summary": "Revoke a device provisioning activation code for a SIP Credential",
+        "description": "VoiceML extension: deletes an unused or previously redeemed activation\ngrant. After revocation, `POST /v1/provision` returns `invalid_code`\nfor new devices and for same-device retries. Revocation does not rotate\nthe SIP password and does not disconnect a phone that already redeemed\nthe code. Unknown, foreign, mismatched and already-revoked grants return\nthe same 404. Not part of Twilio's API surface.\n",
+        "responses": {
+          "204": {
+            "description": "Provisioning activation code revoked."
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "description": "Provisioning is not enabled or SIP credentials are not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          }
+        }
+      }
+    },
     "/2010-04-01/Accounts/{AccountSid}/SIP/IpAccessControlLists.json": {
       "parameters": [
         {
@@ -15651,6 +16045,179 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "503": {
+            "description": "SIP Domains subsystem not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/2010-04-01/Accounts/{AccountSid}/SIP/Domains/{DomainSid}/MessageWaiting/{Username}.json": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/AccountSid"
+        },
+        {
+          "$ref": "#/components/parameters/SipParentDomainSid"
+        },
+        {
+          "name": "Username",
+          "in": "path",
+          "required": true,
+          "description": "The SIP username (1 to 32 characters: letters, digits and\n- _ . ! ~ * ' ( ) +). Anything else is 400 with code 20001.\n",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32,
+            "pattern": "^[A-Za-z0-9._!~*'()+-]{1,32}$"
+          }
+        }
+      ],
+      "get": {
+        "operationId": "sip_message_waiting.fetch",
+        "tags": [
+          "SIP / Domains / MessageWaiting"
+        ],
+        "summary": "Fetch a SIP Domain user's message-waiting counts (VoiceML extension)",
+        "description": "VoiceML extension: the voicemail counts the application that\nowns the user's mailbox last reported. 404 when none were reported.\nTwilio has no message-waiting indication for SIP registrations.\n",
+        "responses": {
+          "200": {
+            "description": "The user's counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SipMessageWaiting"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "503": {
+            "description": "SIP Domains subsystem not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      },
+      "post": {
+        "operationId": "sip_message_waiting.update",
+        "tags": [
+          "SIP / Domains / MessageWaiting"
+        ],
+        "summary": "Report a SIP Domain user's message-waiting counts (VoiceML extension)",
+        "description": "Stores the counts and publishes them to the SIP edge as an RFC 3842\nmessage-summary, so the user's subscribed phones light or clear the\nlamp (Messages-Waiting is yes when NewMessages > 0). Name at least\none count; an unnamed one keeps its stored value (0 the first\ntime). Neither named is 400 with code 20001 `NewMessages or\nOldMessages must exist in POST this.request.`; a value that is not a\nwhole number from 0 to 99999 is 20001, NewMessages checked first.\n201 on a user's first report, 200 after.\n",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "NewMessages": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 99999
+                  },
+                  "OldMessages": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 99999
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SipMessageWaiting"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "The user's first counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SipMessageWaiting"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "503": {
+            "description": "SIP Domains subsystem not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "sip_message_waiting.delete",
+        "tags": [
+          "SIP / Domains / MessageWaiting"
+        ],
+        "summary": "Forget a SIP Domain user's message-waiting counts (VoiceML extension)",
+        "description": "Removes the counts and publishes zero counts, turning the lamp off.\n404 when none were reported.\n",
+        "responses": {
+          "204": {
+            "description": "Removed."
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
@@ -23051,6 +23618,271 @@
           },
           "500": {
             "$ref": "#/components/responses/InternalServerError"
+          }
+        }
+      }
+    },
+    "/v2/Configurations/Recording": {
+      "post": {
+        "operationId": "voice.v2.recordingConfigurations.create",
+        "tags": [
+          "Voice v2 / Recording Configurations"
+        ],
+        "summary": "Create a Recording Configuration",
+        "description": "Twilio Voice v2 Recording Configurations (voice.twilio.com/v2). JSON\nbody; the account is resolved from HTTP Basic auth. unique_name is\noptional, unique per account, and must match\n^(?![Dd][Ee][Ff][Aa][Uu][Ll][Tt])[a-zA-Z0-9-_]+$ (1-128 characters).\nThe configuration echoes every known key (null when unset); unknown\nkeys are dropped and no defaults are filled in.\n",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceV2RecordingConfigurationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created Recording Configuration.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceV2RecordingConfiguration"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "415": {
+            "description": "The body is not JSON (Twilio error 20422).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "description": "Configurations store not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "voice.v2.recordingConfigurations.list",
+        "tags": [
+          "Voice v2 / Recording Configurations"
+        ],
+        "summary": "List Recording Configurations",
+        "description": "Oldest first. next_token is set only while more rows follow; meta.page_size is the number of items on the page.",
+        "parameters": [
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "pageToken",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of Recording Configurations.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceV2RecordingConfigurationList"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "description": "Configurations store not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/Configurations/Recording/{IdOrUniqueName}": {
+      "parameters": [
+        {
+          "name": "IdOrUniqueName",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "The configuration id; fetch also accepts the unique_name (update and delete answer 46007 for one)."
+        }
+      ],
+      "get": {
+        "operationId": "voice.v2.recordingConfigurations.fetch",
+        "tags": [
+          "Voice v2 / Recording Configurations"
+        ],
+        "summary": "Fetch a Recording Configuration",
+        "responses": {
+          "200": {
+            "description": "The Recording Configuration.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceV2RecordingConfiguration"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "description": "Configurations store not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "voice.v2.recordingConfigurations.update",
+        "tags": [
+          "Voice v2 / Recording Configurations"
+        ],
+        "summary": "Replace a Recording Configuration",
+        "description": "A full replace; an omitted unique_name or description becomes null. POST on this path answers 405.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceV2RecordingConfigurationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated Recording Configuration.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceV2RecordingConfiguration"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "415": {
+            "description": "The body is not JSON (Twilio error 20422).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "description": "Configurations store not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "voice.v2.recordingConfigurations.delete",
+        "tags": [
+          "Voice v2 / Recording Configurations"
+        ],
+        "summary": "Delete a Recording Configuration",
+        "responses": {
+          "204": {
+            "description": "Deleted."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          },
+          "503": {
+            "description": "Configurations store not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }

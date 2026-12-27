@@ -13,6 +13,24 @@ export default [
 				"Added line items for all mobile apps",
 				"Replaced the generic Mobile application row with separate no-charge entries for VoiceTel Phone, VoiceML Phone, VoiceTel Messages, and VoiceTel Fax. Browser and desktop application rows and messaging usage rates are unchanged."
 			),
+			change(
+				"openapi-0-9-22-api",
+				"/docs/api/v0.9/voiceml/",
+				"Updated the VoiceML API reference to v0.9.22",
+				"Documented SIP Domain MessageWaiting, Voice v2 Recording Configurations, and SIP credential provisioning-code revocation. The reference now covers 364 operations across 205 paths."
+			),
+			change(
+				"openapi-0-9-22-sdks",
+				"/docs/voiceml-sdks/",
+				"Updated the VoiceML SDKs to v0.9.22",
+				"Linked all eight v0.9.22 language releases and updated the Java coordinate and browser bundle URLs for the SIP Domain MessageWaiting and Voice v2 Recording Configurations resources."
+			),
+			change(
+				"openapi-0-9-22-matrix",
+				"/voiceml/compatibility/",
+				"Documented the 0.9.22 API additions",
+				"Added SIP Domain MessageWaiting, Voice v2 Recording Configurations, and provisioning-code revocation to the compatibility matrix. Programmable Voice now lists 43 groups and 72 rows."
+			),
 		],
 	},
 	{

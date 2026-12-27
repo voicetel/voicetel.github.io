@@ -10,17 +10,18 @@ description: "Create a VoiceTel account for voice, messaging, numbers, SIP trunk
 
 <section class="section-block">
 	<h2>Sign up</h2>
-	<p>Enter your name and email address. We'll send you an activation link with portal access and onboarding next steps.</p>
+	<p>Enter your name and email address. We'll email you a verification link that starts the steps below.</p>
 	<p><strong>VoiceTel accounts are available to businesses and individuals in the United States and Canada.</strong></p>
 
 	<aside class="caveat-block" aria-labelledby="kyc-heading">
 		<h3 id="kyc-heading">KYC required for activation</h3>
-		<p>Creating an account does not enable service. After phone and email verification and acceptance of the Terms, the portal immediately redirects you to a third-party provider, which runs identity verification in its own hosted flow. Be prepared to provide:</p>
+		<p>Creating an account does not enable service. After you verify your email address and mobile number, the portal sends you to a third-party provider, which runs identity verification in its own hosted flow. Be prepared to provide:</p>
 		<ul>
+			<li>A mobile number on a US or Canadian carrier that can send a text message.</li>
 			<li>A valid government-issued photo ID, such as a driver's license.</li>
 			<li>The most recent utility bill or mobile telephone bill for proof-of-address verification.</li>
 			<li>Passive liveness and face-match checks, plus AML screening, in the provider's flow.</li>
-			<li>A separate VoiceTel certification, submitted electronically after the provider returns you to the portal, confirming that the documents are valid and describing the nature of the traffic you intend to send.</li>
+			<li>A separate VoiceTel certification, submitted electronically after the provider returns you to the portal, confirming that the documents are valid, describing the nature of the traffic you intend to send, and agreeing to the <a href="/legal/">Terms and Conditions</a>.</li>
 		</ul>
 	</aside>
 
@@ -44,9 +45,9 @@ description: "Create a VoiceTel account for voice, messaging, numbers, SIP trunk
 	<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
 	<div id="signup-result" class="alert alert-success" hidden role="status" aria-live="polite">
-		<p><strong>Check your email.</strong> Your activation link is on the way.</p>
+		<p><strong>Check your email.</strong> Your verification link is on the way.</p>
 		<dl class="signup-credentials"></dl>
-		<p>Follow the activation link and portal prompts to complete the verification and certification steps below. VoiceTel staff reviews the completed packet before activating service.</p>
+		<p>Save your username and password now; the email does not include them. Then open the link in the email and follow the steps below. VoiceTel staff reviews everything before enabling your account.</p>
 	</div>
 
 	<dialog class="quote-dialog quote-dialog--wide" data-signup-dialog aria-labelledby="signup-confirm-title">
@@ -54,10 +55,11 @@ description: "Create a VoiceTel account for voice, messaging, numbers, SIP trunk
 			<h2 id="signup-confirm-title">Before you continue</h2>
 			<p>Account activation is conditional on completing identity verification, VoiceTel traffic certification, and staff review. Please confirm you are prepared to complete each of the following:</p>
 			<ul>
+				<li>Email verification, and a text message from a mobile number on a US or Canadian carrier</li>
 				<li>Identity verification hosted by a third-party provider, using a valid government-issued photo ID</li>
 				<li>Passive liveness, face match, and AML screening through the verification provider</li>
 				<li>Proof of address using a recent utility or mobile-telephone bill through the verification provider</li>
-				<li>A separate VoiceTel certification with a drawn electronic signature after the provider returns you to the portal. The signing IP and UTC time are included; submission adds the signed PDF to the staff ticket and sends you a copy.</li>
+				<li>A separate VoiceTel certification, including the Terms and Conditions, with a drawn electronic signature after the provider returns you to the portal. The signing IP and UTC time are included; submission adds the signed PDF to the staff ticket and sends you a copy.</li>
 			</ul>
 			<p>Accounts that cannot complete verification and certification will not be activated. Submitting these steps does not automatically enable service: VoiceTel staff reviews the packet and makes the final decision.</p>
 			<div class="quote-dialog__actions">
@@ -71,11 +73,11 @@ description: "Create a VoiceTel account for voice, messaging, numbers, SIP trunk
 <section class="section-block">
 	<h2>What happens next</h2>
 	<ol>
-		<li><strong>Verify your phone number.</strong> Your activation email contains a PIN and the verification destination. Send that PIN by SMS to the number shown in the email; VoiceTel confirms your mobile number automatically.</li>
-		<li><strong>Verify your email.</strong> Check your inbox for an activation link from VoiceTel and click through to confirm.</li>
-		<li><strong>Accept the Terms.</strong> Review and accept the VoiceTel Terms after phone and email verification. The portal then immediately redirects you to the third-party identity verification provider.</li>
-		<li><strong>Complete third-party identity verification.</strong> Use the provider's hosted flow for government-issued ID verification, passive liveness, face match, AML screening, and proof of address. The provider returns you to VoiceTel afterward.</li>
-		<li><strong>Sign and submit the VoiceTel traffic certification.</strong> Review your answers, draw your electronic signature, and check the signing IP address and UTC time shown on the form. Submitting automatically adds the signed PDF to the staff review packet and sends you a copy.</li>
-		<li><strong>Wait for staff activation.</strong> VoiceTel staff reviews the packet and makes the final activation decision at its discretion. Service is never enabled automatically. After staff activation, you can configure services and start building.</li>
+		<li><strong>Verify your email.</strong> We email you a verification link. Open it to confirm your address.</li>
+		<li><strong>Verify your mobile number.</strong> The page that opens shows a PIN and the number to text it to. Send the PIN from a mobile number on a US or Canadian carrier; landlines and internet numbers are not accepted.</li>
+		<li><strong>Complete identity verification.</strong> When your text is accepted, the page takes you to a third-party provider's hosted flow for government-issued ID verification, passive liveness, face match, AML screening, and proof of address. The provider returns you to VoiceTel afterward.</li>
+		<li><strong>Complete the certification, agree to the Terms, and sign.</strong> The five-page VoiceTel traffic certification includes the <a href="/legal/">Terms and Conditions</a>. Draw your electronic signature and submit it. The signed PDF goes to VoiceTel staff, and we send you a copy.</li>
+		<li><strong>Wait for staff review.</strong> VoiceTel staff reviews everything and makes the final activation decision at its discretion. Service is never enabled automatically. Once your account is enabled, you can configure services and start building.</li>
 	</ol>
+	<p>You have 14 days from signup to finish. You can stop at any step: to continue where you left off, open the link in your email again, or log in to the portal and choose <strong>Continue activation</strong>. You can log in before your account is enabled, but services stay off.</p>
 </section>

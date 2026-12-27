@@ -94,7 +94,7 @@ const categories = [
 			},
 			{
 				q: "Can I use the platform before KYC is complete?",
-				a: "You can create an account first and complete onboarding steps, but production traffic — calling, messaging, number provisioning, and emergency-service registration — remains gated until phone and email verification, Terms acceptance, third-party identity verification, the separate VoiceTel traffic certification, and staff final activation are complete. A successful verification result or electronic certification submission never enables service automatically.",
+				a: "You can create an account first and complete onboarding steps, but production traffic — calling, messaging, number provisioning, and emergency-service registration — remains gated until email and mobile verification, third-party identity verification, the signed VoiceTel traffic certification with the Terms, and staff final activation are complete. You can log in to the portal in the meantime. A successful verification result or electronic certification submission never enables service automatically.",
 			},
 			{
 				q: "What happens if my documents are rejected?",
@@ -119,13 +119,16 @@ const categories = [
 				plain: "Use account recovery on the portal to reset access to a known email address.",
 			},
 			{
-				q: 'I received "Incorrect or Expired Pin" text during the activation process.',
-				a: "The pin is case-sensitive and time-sensitive. Verify your mobile number immediately after receiving the account activation email.",
+				q: "Can I stop signup and finish it later?",
+				a: "Yes. You have 14 days from signup to finish, and your progress is saved. To continue at the first step you have not completed, open the link in your signup email again, or log in to the portal and choose Continue activation.",
 			},
 			{
-				q: 'I received "Manual Verification Required" text during the activation process.',
-				a: 'Follow the portal instructions for the additional verification or certification step requested. Identity and address verification must be completed through the third-party provider\'s hosted flow, not by sending documents to customer support. See the <a href="/signup/">signup verification steps</a>. Direct electronic certification submission goes to VoiceTel staff for final review before activation; service is never enabled automatically.',
-				plain: "Follow the portal instructions for the additional verification or certification step requested. Identity and address verification must be completed through the third-party provider's hosted flow, not by sending documents to customer support. See the signup verification steps. Direct electronic certification submission goes to VoiceTel staff for final review before activation; service is never enabled automatically.",
+				q: "I received a text saying my PIN is not valid or has expired.",
+				a: "Open the link in your signup email to see your PIN, and text it exactly as shown; it is case-sensitive. The PIN works for 14 days from signup.",
+			},
+			{
+				q: "I received a text saying my mobile number cannot be accepted.",
+				a: "Send the PIN from a mobile number on a US or Canadian carrier. Landlines, internet numbers, and mobile numbers from other countries are not accepted. If you have a US or Canadian mobile number and still see this message, contact support. Do not send identity documents to support.",
 			},
 		],
 	},

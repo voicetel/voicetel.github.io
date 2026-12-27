@@ -5,6 +5,17 @@ function change(id, url, title, description) {
 
 export default [
 	{
+		date: "2026-12-27",
+		entries: [
+			change(
+				"mobile-app-pricing",
+				"/pricing/",
+				"Added line items for all mobile apps",
+				"Replaced the generic Mobile application row with separate no-charge entries for VoiceTel Phone, VoiceML Phone, VoiceTel Messages, and VoiceTel Fax. Browser and desktop application rows and messaging usage rates are unchanged."
+			),
+		],
+	},
+	{
 		date: "2026-12-26",
 		entries: [
 			change(

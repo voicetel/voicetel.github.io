@@ -185,8 +185,35 @@
 					"discountTiers": [{ "min": 0, "discount": 0 }]
 				},
 				{
-					"id": "app-mobile",
-					"name": "Mobile",
+					"id": "app-mobile-voicetel",
+					"name": "VoiceTel Phone (Mobile)",
+					"unit": "user",
+					"unitIcon": "calendar-month",
+					"baseRate": 0.0,
+					"defaultVolume": 0,
+					"discountTiers": [{ "min": 0, "discount": 0 }]
+				},
+				{
+					"id": "app-mobile-voiceml",
+					"name": "VoiceML Phone (Mobile)",
+					"unit": "user",
+					"unitIcon": "calendar-month",
+					"baseRate": 0.0,
+					"defaultVolume": 0,
+					"discountTiers": [{ "min": 0, "discount": 0 }]
+				},
+				{
+					"id": "app-mobile-messages",
+					"name": "VoiceTel Messages (Mobile)",
+					"unit": "user",
+					"unitIcon": "calendar-month",
+					"baseRate": 0.0,
+					"defaultVolume": 0,
+					"discountTiers": [{ "min": 0, "discount": 0 }]
+				},
+				{
+					"id": "app-mobile-fax",
+					"name": "VoiceTel Fax (Mobile)",
 					"unit": "user",
 					"unitIcon": "calendar-month",
 					"baseRate": 0.0,

@@ -76,7 +76,9 @@ if (form) {
 				const refused = new Error(reason);
 				// The portal understood the request and said no: the visitor can
 				// fix it, so the reason is shown on its own.
-				refused.fromPortal = Boolean(data) && (data.username === "Invalid" || data.password === "Already Exists");
+				refused.fromPortal =
+					Boolean(data) &&
+					(data.username === "Invalid" || data.password === "Already Exists");
 				throw refused;
 			}
 			renderResult(data);
@@ -108,7 +110,11 @@ if (form) {
 		}
 		// Any other refusal carries its reason as a sentence, for example that
 		// disposable mailboxes are not accepted.
-		if (data.username === "Invalid" && typeof data.password === "string" && data.password.length > 12) {
+		if (
+			data.username === "Invalid" &&
+			typeof data.password === "string" &&
+			data.password.length > 12
+		) {
 			return data.password;
 		}
 		const created =

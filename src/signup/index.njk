@@ -10,7 +10,7 @@ description: "Create a VoiceTel account for voice, messaging, numbers, SIP trunk
 
 <section class="section-block">
 	<h2>Sign up</h2>
-	<p>Enter your name and email address. We'll email you a verification link that starts the steps below.</p>
+	<p>Enter your name and email address. We'll email you a verification link that starts the steps below. Use an address you will keep: disposable mailboxes are not accepted.</p>
 	<p><strong>VoiceTel accounts are available to businesses and individuals in the United States and Canada.</strong></p>
 
 	<aside class="caveat-block" aria-labelledby="kyc-heading">
@@ -45,9 +45,11 @@ description: "Create a VoiceTel account for voice, messaging, numbers, SIP trunk
 	<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
 	<div id="signup-result" class="alert alert-success" hidden role="status" aria-live="polite">
-		<p><strong>Check your email.</strong> Your verification link is on the way.</p>
+		<p data-signup-sent><strong>Check your email.</strong> Your verification link is on the way.</p>
+		<p data-signup-notsent hidden><strong>Your account was created, but we could not email you the verification link</strong><span data-signup-problem></span>.</p>
 		<dl class="signup-credentials"></dl>
-		<p>Save your username and password now; the email does not include them. Then open the link in the email and follow the steps below. VoiceTel staff reviews everything before enabling your account.</p>
+		<p data-signup-sent>Save your username and password now; the email does not include them. Then open the link in the email and follow the steps below. VoiceTel staff reviews everything before enabling your account.</p>
+		<p data-signup-notsent hidden>Save your username and password now. Then <a href="{{ site.portalUrl }}/?login">log in to the portal</a> and choose <strong>Email me the verification link</strong>, or contact support. You have 14 days to finish.</p>
 	</div>
 
 	<dialog class="quote-dialog quote-dialog--wide" data-signup-dialog aria-labelledby="signup-confirm-title">
@@ -79,5 +81,5 @@ description: "Create a VoiceTel account for voice, messaging, numbers, SIP trunk
 		<li><strong>Complete the certification, agree to the Terms, and sign.</strong> The five-page VoiceTel traffic certification includes the <a href="/legal/">Terms and Conditions</a>. Draw your electronic signature and submit it. The signed PDF goes to VoiceTel staff, and we send you a copy.</li>
 		<li><strong>Wait for staff review.</strong> VoiceTel staff reviews everything and makes the final activation decision at its discretion. Service is never enabled automatically. Once your account is enabled, you can configure services and start building.</li>
 	</ol>
-	<p>You have 14 days from signup to finish. You can stop at any step: to continue where you left off, open the link in your email again, or log in to the portal and choose <strong>Continue activation</strong>. You can log in before your account is enabled, but services stay off.</p>
+	<p>You have 14 days from signup to finish. You can stop at any step: to continue where you left off, open the link in your email again, or log in to the portal and choose <strong>Continue activation</strong>. You can log in before your account is enabled, but services stay off. Once your mobile number is verified, logging in also asks for a code that we text to that number.</p>
 </section>

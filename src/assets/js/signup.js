@@ -73,7 +73,11 @@ if (form) {
 			const data = await response.json();
 			const reason = rejectionReason(data);
 			if (reason) {
-				throw new Error(reason);
+				const refused = new Error(reason);
+				// The portal understood the request and said no: the visitor can
+				// fix it, so the reason is shown on its own.
+				refused.fromPortal = Boolean(data) && (data.username === "Invalid" || data.password === "Already Exists");
+				throw refused;
 			}
 			renderResult(data);
 		} catch (error) {
@@ -83,7 +87,7 @@ if (form) {
 			if ("turnstile" in window) {
 				window.turnstile.reset();
 			}
-			showError(error.message);
+			showError(error.message, error.fromPortal === true);
 		}
 	}
 
@@ -100,7 +104,12 @@ if (form) {
 			return "That email address isn't valid.";
 		}
 		if (data.password === "Already Exists") {
-			return "An account with this email already exists.";
+			return "An account with this email already exists. Log in to the portal to continue, or use Forgot Password there.";
+		}
+		// Any other refusal carries its reason as a sentence, for example that
+		// disposable mailboxes are not accepted.
+		if (data.username === "Invalid" && typeof data.password === "string" && data.password.length > 12) {
+			return data.password;
 		}
 		const created =
 			typeof data.username === "number" && typeof data.password === "string" && data.password;
@@ -124,12 +133,21 @@ if (form) {
 			dl.appendChild(dt);
 			dl.appendChild(dd);
 		}
+		// The account exists either way. If the verification link could not be
+		// emailed, say so and say what to do, instead of "check your email".
+		const sent = data.email_sent !== false;
+		for (const el of result.querySelectorAll("[data-signup-sent]")) el.hidden = !sent;
+		for (const el of result.querySelectorAll("[data-signup-notsent]")) el.hidden = sent;
+		const why = result.querySelector("[data-signup-problem]");
+		if (why) why.textContent = data.email_problem ? ` (${data.email_problem})` : "";
+		result.classList.toggle("alert-success", sent);
+		result.classList.toggle("alert-warning", !sent);
 		form.hidden = true;
 		result.hidden = false;
 		result.scrollIntoView({ behavior: "smooth", block: "center" });
 	}
 
-	function showError(reason) {
+	function showError(reason, fromPortal) {
 		let err = form.querySelector(".form-error");
 		if (!err) {
 			err = document.createElement("p");
@@ -138,6 +156,10 @@ if (form) {
 			form.insertBefore(err, form.firstChild);
 		}
 		err.replaceChildren();
+		if (fromPortal) {
+			err.appendChild(document.createTextNode(reason));
+			return;
+		}
 		err.appendChild(
 			document.createTextNode("We couldn't complete signup right now. Please try again or ")
 		);

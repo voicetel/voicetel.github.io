@@ -42,6 +42,20 @@ description: "VoiceML Phone for VoiceML accounts: desktop apps for macOS, Window
 	<p>Free on the <a href="{{ app.stores.ios }}">App Store</a> and <a href="{{ app.stores.android }}">Google Play</a>. Incoming calls arrive as push notifications, so the phone rings while the app is in the background. See the <a href="/phone/applications/mobile/ios/">iPhone</a> and <a href="/phone/applications/mobile/android/">Android</a> guides for permissions and troubleshooting.</p>
 </section>
 
+<section class="section-block" id="release-notes">
+	<h2>What's new in v3.9.7</h2>
+	<p>VoiceML Phone v3.9.7 is available on desktop, the App Store, and Google Play.</p>
+	<div class="prose-grid">
+		{%- set highlightTitle = "VoiceML Phone desktop v3.9.7" %}
+		{%- set highlights = app.releaseHighlights.desktop %}
+		{% include "partials/phone-release-highlights.njk" %}
+		{%- set highlightTitle = "VoiceML Phone mobile v3.9.7" %}
+		{%- set highlights = app.releaseHighlights.mobile %}
+		{% include "partials/phone-release-highlights.njk" %}
+	</div>
+	<p><a href="{{ phoneApps.baseUrl }}{{ app.releasePage }}">Desktop release notes</a> &middot; <a href="{{ app.stores.ios }}">App Store</a> &middot; <a href="{{ app.stores.android }}">Google Play</a></p>
+</section>
+
 <section class="section-block" id="web">
 	<h2>In the browser</h2>
 	<p>Operators can open VoiceML Phone from the <a href="/voiceml/dashboard/">VoiceML Dashboard</a>. It runs the desktop app in a dashboard window, so calls continue while you work in the dashboard, and sets itself up from the same activation code.</p>

@@ -5,6 +5,7 @@ description: "VoiceTel Phone desktop clients for Windows, macOS, and Linux. Nati
 ---
 {%- from "partials/v2/macros.njk" import arrow %}
 {%- set voicetel = phoneApps.apps | where("key", "voicetel") | first %}
+{%- set voiceml = phoneApps.apps | where("key", "voiceml") | first %}
 {%- set agentPhone = agentAccess.apps | where("key", "voicetel") | first %}
 {%- set macDmg = voicetel.desktop | where("platform", "macos") | where("format", ".dmg") | where("arch", "arm64") | first %}
 {%- set winSetup = voicetel.desktop | where("platform", "windows") | where("format", "Installer (.exe)") | first %}
@@ -45,6 +46,24 @@ description: "VoiceTel Phone desktop clients for Windows, macOS, and Linux. Nati
 			{ icon: "layers", title: "Linux", body: "Distro-agnostic AppImage for portable use, .deb and .rpm packages for Debian/Ubuntu and Fedora/RHEL, plus Snap and Flatpak, with arm64 builds for 64-bit ARM. Uses PulseAudio or PipeWire for sound routing depending on the system configuration.", href: "/phone/applications/desktop/linux/", cta: "Linux install guide" }
 		] %}
 		{% include "partials/v2/feature-grid.njk" %}
+	</div>
+</section>
+
+<section class="section section--white" id="release-notes" aria-labelledby="release-notes-heading">
+	<div class="container">
+		<div class="section__head">
+			<p class="eyebrow">Desktop release highlights</p>
+			<h2 id="release-notes-heading">What's new in the desktop apps.</h2>
+			<p class="lede">Both phone apps now include contact names on calls and automatic updates, alongside app-specific calling and messaging improvements. See the <a href="{{ phoneApps.baseUrl }}{{ voicetel.releasePage }}">VoiceTel release notes</a> and <a href="{{ phoneApps.baseUrl }}{{ voiceml.releasePage }}">VoiceML release notes</a> for every package.</p>
+		</div>
+		<div class="prose-grid">
+			{%- set highlightTitle = voicetel.name ~ " desktop v" ~ voicetel.version %}
+			{%- set highlights = voicetel.releaseHighlights.desktop %}
+			{% include "partials/phone-release-highlights.njk" %}
+			{%- set highlightTitle = voiceml.name ~ " desktop v" ~ voiceml.version %}
+			{%- set highlights = voiceml.releaseHighlights.desktop %}
+			{% include "partials/phone-release-highlights.njk" %}
+		</div>
 	</div>
 </section>
 
@@ -104,7 +123,7 @@ description: "VoiceTel Phone desktop clients for Windows, macOS, and Linux. Nati
 				</tbody>
 			</table>
 		</div>
-		<p>VoiceML Phone exposes {{ (agentAccess.apps | where("key", "voiceml") | first).tools | length }} tools &mdash; the same call surface plus three over its message threads. <a href="/support/voice/fax/">VoiceTel Fax</a> and <a href="/messaging/#voicetel-messages">VoiceTel Messages</a> expose {{ (agentAccess.apps | where("key", "fax") | first).tools | length }} each. Agent access shipped with {{ agentAccess.introduced }} and is current in all four desktop applications at {{ voicetel.version }}.</p>
+		<p>VoiceML Phone exposes {{ (agentAccess.apps | where("key", "voiceml") | first).tools | length }} tools &mdash; the same call surface plus three over its message threads. <a href="/support/voice/fax/">VoiceTel Fax</a> and <a href="/messaging/#voicetel-messages">VoiceTel Messages</a> expose {{ (agentAccess.apps | where("key", "fax") | first).tools | length }} each. Agent access shipped with {{ agentAccess.introduced }}; the tool catalogue was last verified against the v3.9.6 desktop releases.</p>
 
 		<h3 class="subsection-heading" id="agent-access-policy">Policies you can pick</h3>
 		{%- set features = agentAccess.policies %}

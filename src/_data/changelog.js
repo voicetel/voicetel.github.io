@@ -5,6 +5,17 @@ function change(id, url, title, description) {
 
 export default [
 	{
+		date: "2026-12-30",
+		entries: [
+			change(
+				"phone-apps-3-9-7",
+				"/phone/applications/",
+				"Updated VoiceTel and VoiceML Phone to v3.9.7",
+				"Refreshed mobile and desktop downloads, package sizes and SHA-256 checksums. Added contact names on calls, VoiceTel desktop system tray, automatic updates and caller verification badges, and VoiceML voicemail, messaging and registration fixes."
+			),
+		],
+	},
+	{
 		date: "2026-12-27",
 		entries: [
 			change(

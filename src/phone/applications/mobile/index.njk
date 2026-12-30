@@ -63,6 +63,24 @@ description: "VoiceTel Phone mobile clients for iPhone and Android. Background c
 	</div>
 </section>
 
+<section class="section section--white" id="release-notes" aria-labelledby="release-notes-heading">
+	<div class="container">
+		<div class="section__head">
+			<p class="eyebrow">Mobile release highlights</p>
+			<h2 id="release-notes-heading">What's new on iPhone and Android.</h2>
+			<p class="lede">Both phone apps now show contact names on calls. VoiceTel adds iOS Selected Contacts support; VoiceML adds a voicemail indicator, message-status fixes, and a complete registration reset.</p>
+		</div>
+		<div class="prose-grid">
+			{%- set highlightTitle = voicetel.name ~ " mobile v" ~ voicetel.mobileVersion %}
+			{%- set highlights = voicetel.releaseHighlights.mobile %}
+			{% include "partials/phone-release-highlights.njk" %}
+			{%- set highlightTitle = voiceml.name ~ " mobile v" ~ voiceml.mobileVersion %}
+			{%- set highlights = voiceml.releaseHighlights.mobile %}
+			{% include "partials/phone-release-highlights.njk" %}
+		</div>
+	</div>
+</section>
+
 <section class="section section--white" id="requirements" aria-labelledby="requirements-heading">
 	<div class="container">
 		<div class="row">

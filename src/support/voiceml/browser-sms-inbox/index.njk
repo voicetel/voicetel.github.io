@@ -9,7 +9,13 @@ description: "Receive texts at a softphone extension, reply to customers and tra
 intro: "A customer texts a new delivery instruction. A dispatcher can reply from the browser and send a separate update to a colleague’s extension, even when neither person is on a call."
 ---
 
-{% include "partials/rtc-intro.njk" %}
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/voiceml/#rtc-use-cases">VoiceML RTC examples</a></p>
+<h1>{{ title }}.</h1>
+<p class="lede">{{ intro }}</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="{{ voicemlRtc.repo }}/tree/v{{ voicemlRtc.version }}/examples/{{ example }}">Open the v{{ voicemlRtc.version }} example</a>
+	<a class="btn btn-secondary" href="/docs/voiceml-rtc/">RTC SDK setup</a>
+</p>
 
 <section class="section-block">
 	<h2>Save incoming messages before acknowledging them</h2>
@@ -41,5 +47,13 @@ await send();</code></pre>
 <section class="section-block">
 	<h2>What does “sent” mean?</h2>
 	<p>The platform accepted the text. Phones reached by SMS do not send read receipts through this API. For an extension test, open two tabs with different identities. Save the message in the second tab, then call <code>device.messages.markRead(message)</code> when the recipient opens it and your policy allows receipts.</p>
-	<p>In <code>updateReceipt</code>, keep “read” if “delivered” arrives late. Keep either status if a failure follows. To send structured data during an active support call, use <a href="/support/voiceml/webrtc-in-call-video-messages/">in-call messages</a>.</p>
+	<p>In <code>updateReceipt</code>, keep “read” if “delivered” arrives late. Keep either status if a failure follows.</p>
 </section>
+
+<aside class="cta-block">
+	<h2>Handle calls alongside texts.</h2>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/support/voiceml/webrtc-in-call-video-messages/">Send in-call messages</a>
+		<a class="btn btn-secondary" href="/support/voiceml/browser-receptionist-console/">Monitor extensions</a>
+	</p>
+</aside>

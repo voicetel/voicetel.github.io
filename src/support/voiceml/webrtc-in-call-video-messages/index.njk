@@ -9,7 +9,13 @@ description: "Upgrade an audio call to video, exchange JSON events on applicatio
 intro: "A technician needs to see which light is blinking on a modem. Let the caller turn on the camera for a few seconds. If both clients use your support app, a separate JSON event can open the right troubleshooting step."
 ---
 
-{% include "partials/rtc-intro.njk" %}
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/voiceml/#rtc-use-cases">VoiceML RTC examples</a></p>
+<h1>{{ title }}.</h1>
+<p class="lede">{{ intro }}</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="{{ voicemlRtc.repo }}/tree/v{{ voicemlRtc.version }}/examples/{{ example }}">Open the v{{ voicemlRtc.version }} example</a>
+	<a class="btn btn-secondary" href="/docs/voiceml-rtc/">RTC SDK setup</a>
+</p>
 
 <section class="section-block">
 	<h2>Choose the route before dialing</h2>
@@ -48,5 +54,13 @@ call.sendMessage({
   messageType: 'user-defined-message',
   content: { step: 'power-light' }
 });</code></pre>
-	<p>Verify the receiving client displays the step. The sender's event only confirms platform acceptance. For follow-up after hang-up, use the <a href="/support/voiceml/browser-sms-inbox/">browser text inbox</a>.</p>
+	<p>Verify the receiving client displays the step. The sender's event only confirms platform acceptance.</p>
 </section>
+
+<aside class="cta-block">
+	<h2>Continue troubleshooting after the call.</h2>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/support/voiceml/browser-sms-inbox/">Follow up by SMS</a>
+		<a class="btn btn-secondary" href="/support/voiceml/webrtc-video-meetings/">Invite a specialist to a room</a>
+	</p>
+</aside>

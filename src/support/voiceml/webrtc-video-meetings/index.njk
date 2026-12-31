@@ -9,7 +9,13 @@ description: "Build a JavaScript video support room with a camera preview, a sel
 intro: "A customer needs help setting up a router. Let them check their camera before they join, then invite a technician into the same room without interrupting the conversation."
 ---
 
-{% include "partials/rtc-intro.njk" %}
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/voiceml/#rtc-use-cases">VoiceML RTC examples</a></p>
+<h1>{{ title }}.</h1>
+<p class="lede">{{ intro }}</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="{{ voicemlRtc.repo }}/tree/v{{ voicemlRtc.version }}/examples/{{ example }}">Open the v{{ voicemlRtc.version }} example</a>
+	<a class="btn btn-secondary" href="/docs/voiceml-rtc/">RTC SDK setup</a>
+</p>
 
 <section class="section-block">
 	<h2>Set up the room and check access</h2>
@@ -64,5 +70,13 @@ async function join(url, token, selfView) {
   });
   session.remoteTracks.forEach(add);
 }</code></pre>
-	<p>Join with two participant tokens. Stop and restart one camera: its tile should disappear and return once. Call <code>await session.leave()</code> when leaving. Next, add <a href="/support/voiceml/webrtc-screen-sharing/">screen sharing</a> or <a href="/support/voiceml/record-webrtc-meetings/">local recording</a>.</p>
+	<p>Join with two participant tokens. Stop and restart one camera: its tile should disappear and return once. Call <code>await session.leave()</code> when leaving.</p>
 </section>
+
+<aside class="cta-block">
+	<h2>Add controls to your meeting room.</h2>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/support/voiceml/webrtc-screen-sharing/">Share a screen</a>
+		<a class="btn btn-secondary" href="/support/voiceml/record-webrtc-meetings/">Record a meeting</a>
+	</p>
+</aside>

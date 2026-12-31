@@ -9,7 +9,13 @@ description: "Monitor busy extensions and voicemail, answer a waiting call and p
 intro: "A caller needs a replacement part. The receptionist can see who is already on a call, check whether the parts specialist is away and ask them about stock before returning to the caller."
 ---
 
-{% include "partials/rtc-intro.njk" %}
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/voiceml/#rtc-use-cases">VoiceML RTC examples</a></p>
+<h1>{{ title }}.</h1>
+<p class="lede">{{ intro }}</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="{{ voicemlRtc.repo }}/tree/v{{ voicemlRtc.version }}/examples/{{ example }}">Open the v{{ voicemlRtc.version }} example</a>
+	<a class="btn btn-secondary" href="/docs/voiceml-rtc/">RTC SDK setup</a>
+</p>
 
 <section class="section-block">
 	<h2>Show line activity beside availability</h2>
@@ -51,5 +57,12 @@ for (const result of watches) {
 <section class="section-block">
 	<h2>Handle call waiting without dropping a caller</h2>
 	<p>Set <code>allowIncomingWhileBusy: true</code> when creating the device. If another call is open or held, use <code>await device.answerWaiting(waiting)</code> on the pending call. Calling <code>waiting.accept()</code> directly can end the others. Verify that the first call appears in <code>device.heldCalls</code> and that only the second caller hears the receptionist.</p>
-	<p>Try the <a href="{{ voicemlRtc.repo }}/tree/v{{ voicemlRtc.version }}/examples/call-controls">call waiting and consultation example</a> and add a <a href="/support/voiceml/webrtc-call-quality-test/">headset check before each shift</a>.</p>
 </section>
+
+<aside class="cta-block">
+	<h2>Test the console before a shift.</h2>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="{{ voicemlRtc.repo }}/tree/v{{ voicemlRtc.version }}/examples/call-controls">Try the call controls</a>
+		<a class="btn btn-secondary" href="/support/voiceml/webrtc-call-quality-test/">Check the headset</a>
+	</p>
+</aside>

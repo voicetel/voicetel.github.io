@@ -9,7 +9,13 @@ description: "Check a headset before a shift, run a JavaScript preflight call an
 intro: "A remote agent signs in from a new laptop. Before the first customer call, check two things separately: can the browser hear the agent, and can a test call carry audio over this network?"
 ---
 
-{% include "partials/rtc-intro.njk" %}
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/voiceml/#rtc-use-cases">VoiceML RTC examples</a></p>
+<h1>{{ title }}.</h1>
+<p class="lede">{{ intro }}</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="{{ voicemlRtc.repo }}/tree/v{{ voicemlRtc.version }}/examples/{{ example }}">Open the v{{ voicemlRtc.version }} example</a>
+	<a class="btn btn-secondary" href="/docs/voiceml-rtc/">RTC SDK setup</a>
+</p>
 
 <section class="section-block">
 	<h2>Check the microphone locally</h2>
@@ -52,3 +58,11 @@ function checkNetwork(token, show) {
 		<li><strong>Signaling works but media fails:</strong> check ICE connectivity and outbound UDP. On a restricted network, test with your own TURN relay configured for preflight. VoiceML does not supply a relay.</li>
 	</ul>
 </section>
+
+<aside class="cta-block">
+	<h2>Add preflight checks to a browser phone.</h2>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/support/voiceml/build-a-browser-softphone-with-voiceml-rtc/">Build a softphone</a>
+		<a class="btn btn-secondary" href="/support/voiceml/browser-receptionist-console/">Build a receptionist console</a>
+	</p>
+</aside>

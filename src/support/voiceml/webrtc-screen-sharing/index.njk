@@ -9,7 +9,13 @@ description: "Let a customer share a browser tab, display it alongside an agentâ
 intro: "A customer gets an error on the last step of checkout. Ask them to share just the affected tab, keep the agent visible and stop before entering payment details."
 ---
 
-{% include "partials/rtc-intro.njk" %}
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/voiceml/#rtc-use-cases">VoiceML RTC examples</a></p>
+<h1>{{ title }}.</h1>
+<p class="lede">{{ intro }}</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="{{ voicemlRtc.repo }}/tree/v{{ voicemlRtc.version }}/examples/{{ example }}">Open the v{{ voicemlRtc.version }} example</a>
+	<a class="btn btn-secondary" href="/docs/voiceml-rtc/">RTC SDK setup</a>
+</p>
 
 <section class="section-block">
 	<h2>Start from a meeting room</h2>
@@ -54,5 +60,13 @@ intro: "A customer gets an error on the last step of checkout. Ask them to share
   session.remoteTracks.forEach(display);
 }</code></pre>
 	<p>Test both the page's Stop button and the browser's own Stop sharing control. In both cases the agent's screen view should clear while the conversation continues. System audio is optional and depends on the browser and the selected surface.</p>
-	<p>If the browser lacks <code>getDisplayMedia()</code>, offer a verbal walkthrough. For a visual record, review <a href="/support/voiceml/record-webrtc-meetings/">which participant should record</a> before starting.</p>
+	<p>If the browser lacks <code>getDisplayMedia()</code>, offer a verbal walkthrough.</p>
 </section>
+
+<aside class="cta-block">
+	<h2>Capture a walkthrough or switch to camera video.</h2>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/support/voiceml/record-webrtc-meetings/">Choose who records</a>
+		<a class="btn btn-secondary" href="/support/voiceml/webrtc-in-call-video-messages/">Add camera video</a>
+	</p>
+</aside>

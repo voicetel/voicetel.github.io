@@ -9,7 +9,13 @@ description: "Save a short meeting to a local file with JavaScript. Choose the r
 intro: "A trainer shares a product demo. To capture that screen, start the recorder in an attendee’s browser. The trainer’s own recording leaves out their camera and screen."
 ---
 
-{% include "partials/rtc-intro.njk" %}
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/voiceml/#rtc-use-cases">VoiceML RTC examples</a></p>
+<h1>{{ title }}.</h1>
+<p class="lede">{{ intro }}</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="{{ voicemlRtc.repo }}/tree/v{{ voicemlRtc.version }}/examples/{{ example }}">Open the v{{ voicemlRtc.version }} example</a>
+	<a class="btn btn-secondary" href="/docs/voiceml-rtc/">RTC SDK setup</a>
+</p>
 
 <section class="section-block">
 	<h2>Decide what the recording should include</h2>
@@ -46,3 +52,11 @@ intro: "A trainer shares a product demo. To capture that screen, start the recor
 	<h2>Check the saved file</h2>
 	<p>Have the trainer share a clock and count down aloud. Stop just after zero, then play the file and check the final count. Keep the recording tab visible: a background tab can freeze the picture while sound continues. If recording is unavailable, check the browser's MediaRecorder, Web Audio and canvas support.</p>
 </section>
+
+<aside class="cta-block">
+	<h2>Prepare for your next demo.</h2>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/support/voiceml/webrtc-screen-sharing/">Set up screen sharing</a>
+		<a class="btn btn-secondary" href="/support/voiceml/webrtc-video-meetings/">Preview the camera</a>
+	</p>
+</aside>

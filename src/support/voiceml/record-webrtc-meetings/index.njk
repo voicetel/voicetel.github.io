@@ -1,0 +1,48 @@
+---
+layout: layouts/article.njk
+tags: rtcGuide
+order: 3
+icon: record-circle
+example: meeting
+title: "Record a WebRTC meeting in the browser"
+description: "Save a short meeting to a local file with JavaScript. Choose the recording participant, collect media chunks and preserve the final seconds."
+intro: "A trainer shares a product demo. To capture that screen, start the recorder in an attendee’s browser. The trainer’s own recording leaves out their camera and screen."
+---
+
+{% include "partials/rtc-intro.njk" %}
+
+<section class="section-block">
+	<h2>Decide what the recording should include</h2>
+	<p>Start with a <a href="/support/voiceml/webrtc-video-meetings/">connected meeting</a>. The recorder mixes the local microphone and received audio. Its 640 × 360 picture shows a received <a href="/support/voiceml/webrtc-screen-sharing/">shared screen</a> or the active speaker's remote camera. It does not capture the page layout, gallery or chat.</p>
+	<p>Restrict recording to authorized participants, obtain required consent before starting and show everyone when recording is active. Set a retention policy for the downloaded file. VoiceML does not store this recording for you.</p>
+</section>
+
+<section class="section-block">
+	<h2>Collect the video and audio in order</h2>
+	<p>Call this from the Record button after consent. Keep the returned function for the Stop button. The example holds a short clip in memory; for longer sessions, write each part to a file in sequence as it arrives.</p>
+	<pre class="code-block" data-lang="js"><code>async function recordClip(session) {
+  const recorder = session.createRecorder();
+  if (recorder.state === 'unsupported') {
+    throw new Error(recorder.unsupportedReason);
+  }
+  const parts = [];
+  recorder.on('data', part =&gt; parts.push(part));
+  await recorder.start();
+  return async function finish(link) {
+    await recorder.stop();
+    if (!parts.length) throw new Error('No media captured');
+    const file = new Blob(parts, { type: recorder.mimeType });
+    const url = URL.createObjectURL(file);
+    link.href = url;
+    link.download = file.type.startsWith('video/mp4') ? 'demo.mp4' : 'demo.webm';
+    link.textContent = 'Download the recording';
+    return () =&gt; URL.revokeObjectURL(url);
+  };
+}</code></pre>
+	<p>Pass a download anchor to <code>finish</code>. Awaiting <code>stop()</code> lets the final data event arrive before you build the file. Run the cleanup function returned by <code>finish</code> when you remove the link. Handle a room closing early by offering the same save action.</p>
+</section>
+
+<section class="section-block">
+	<h2>Check the saved file</h2>
+	<p>Have the trainer share a clock and count down aloud. Stop just after zero, then play the file and check the final count. Keep the recording tab visible: a background tab can freeze the picture while sound continues. If recording is unavailable, check the browser's MediaRecorder, Web Audio and canvas support.</p>
+</section>

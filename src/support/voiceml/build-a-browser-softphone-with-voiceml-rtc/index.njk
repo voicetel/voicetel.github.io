@@ -47,7 +47,7 @@ description: "Run the VoiceML RTC token server and browser quickstart, then regi
 <section class="section-block">
 	<h2>Step 2: Configure and start the token server</h2>
 	<p>Clone the SDK, copy the example environment file, and fill in the account SID and signing-key values:</p>
-	<pre class="code-block" data-lang="bash"><code>git clone {{ voicemlRtc.repo }}
+	<pre class="code-block" data-lang="bash"><code>git clone --branch v{{ voicemlRtc.version }} {{ voicemlRtc.repo }}
 cd voiceml-rtc-sdk/examples/token-server
 cp .env.example .env</code></pre>
 	<p class="code-block-header">.env (local development)</p>
@@ -157,6 +157,7 @@ call.on('error', (error) =&gt; console.error('Call failed', error));</code></pre
 		<li><a href="{{ voicemlRtc.docs.browserQuickstart }}">Complete browser quickstart</a>, including the HTML controls and token-refresh helper.</li>
 		<li><a href="{{ voicemlRtc.docs.tokenServer }}">Token server source, setup, and tests</a>.</li>
 		<li><a href="/support/voiceml/use-voiceml-rtc-from-a-cdn/">Use the SDK from a CDN without a build step</a>.</li>
+		<li><a href="/docs/voiceml-rtc/#rtc-use-cases">Add presence, test call quality or build a browser SMS inbox</a>.</li>
 		<li><a href="{{ voicemlRtc.docs.readme }}">Full SDK API and feature reference</a>.</li>
 	</ul>
 	<p><small>Source reviewed {{ voicemlRtc.reviewed }} against VoiceML RTC SDK v{{ voicemlRtc.version }}.</small></p>

@@ -1,0 +1,58 @@
+---
+layout: layouts/article.njk
+tags: rtcGuide
+order: 2
+icon: layers
+example: meeting
+title: "Add WebRTC screen sharing to a support session"
+description: "Let a customer share a browser tab, display it alongside an agent’s camera and clear the view when the customer stops sharing."
+intro: "A customer gets an error on the last step of checkout. Ask them to share just the affected tab, keep the agent visible and stop before entering payment details."
+---
+
+{% include "partials/rtc-intro.njk" %}
+
+<section class="section-block">
+	<h2>Start from a meeting room</h2>
+	<p>Use the <code>session</code> returned by <a href="/support/voiceml/webrtc-video-meetings/">Meeting.connect()</a>. An ordinary SIP call can add camera video but its <code>device.meeting</code> controls cannot share a screen. If support starts on the phone, invite both parties to a room and avoid playing audio from both sessions.</p>
+	<p>Connect Share and Stop buttons directly to these handlers. Supply a visible status element with <code>role="status"</code>. Start capture from the click so the browser can open its picker.</p>
+	<pre class="code-block" data-lang="js"><code>function sharingControls(session, share, stop, status) {
+  async function change(start) {
+    try {
+      const result = start
+        ? await session.startScreenShare()
+        : await session.stopScreenShare();
+      status.textContent = result.status === 'ok'
+        ? (start ? 'Sharing' : 'Sharing stopped')
+        : result.reason;
+    } catch (error) {
+      status.textContent = error.message;
+    }
+  }
+  share.onclick = () =&gt; change(true);
+  stop.onclick = () =&gt; change(false);
+  session.on('localTracks', tracks =&gt; {
+    stop.disabled = !tracks.some(t =&gt; t.source === 'screen');
+    if (stop.disabled) status.textContent = 'No screen shared';
+  });
+}</code></pre>
+</section>
+
+<section class="section-block">
+	<h2>Display the shared tab separately</h2>
+	<p>On the agent side, pass a muted, inline, autoplaying video element for the presentation. This view shows one shared screen at a time. Remember its track ID so an old unsubscribe event cannot clear a newer share.</p>
+	<pre class="code-block" data-lang="js"><code>function showScreen(session, video) {
+  let current;
+  function display(track) {
+    if (track.source !== 'screen') return;
+    current = track.trackId;
+    video.srcObject = track.stream;
+  }
+  session.on('trackSubscribed', display);
+  session.on('trackUnsubscribed', track =&gt; {
+    if (track.trackId === current) video.srcObject = null;
+  });
+  session.remoteTracks.forEach(display);
+}</code></pre>
+	<p>Test both the page's Stop button and the browser's own Stop sharing control. In both cases the agent's screen view should clear while the conversation continues. System audio is optional and depends on the browser and the selected surface.</p>
+	<p>If the browser lacks <code>getDisplayMedia()</code>, offer a verbal walkthrough. For a visual record, review <a href="/support/voiceml/record-webrtc-meetings/">which participant should record</a> before starting.</p>
+</section>

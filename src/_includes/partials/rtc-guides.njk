@@ -1,0 +1,12 @@
+<section class="section-block" id="rtc-use-cases">
+	<h2>WebRTC use cases and JavaScript examples</h2>
+	<ul class="features-grid">
+		{% for guide in collections.rtcGuide | sort(false, false, "data.order") %}
+		<li class="feature">
+			<span class="feature-icon" aria-hidden="true">{% icon guide.data.icon %}</span>
+			<h3><a href="{{ guide.url }}">{{ guide.data.title }}</a></h3>
+			<p>{{ guide.data.description }}</p>
+		</li>
+		{% endfor %}
+	</ul>
+</section>

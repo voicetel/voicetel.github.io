@@ -1,11 +1,12 @@
 ---
 layout: layouts/article.njk
 title: "VoiceML examples"
-description: "VoiceML call-flow examples and RTC SDK tutorials: publish complete phone systems, build a browser softphone, use the CDN bundle, and migrate browser calling."
+description: "VoiceML call flows and JavaScript tutorials for WebRTC softphones, video meetings, screen sharing, call quality tests and browser messaging."
 ---
 
 <p class="eyebrow"><a href="/support/">Support</a> / VoiceML examples</p>
-<h1>Complete call flows built with VoiceML.</h1>
+<h1>VoiceML call flows and WebRTC examples.</h1>
+<p><a href="#rtc-use-cases">Jump to WebRTC use cases and JavaScript examples</a></p>
 <p class="lede">Each call-flow example is a working phone system for a fictional company, built from documents published on voiceml.org with no application server, and each shows a different capability. Every walkthrough includes the full markup, the order to publish it in, and the limits of the design. They are listed from the simplest to the most involved. To build your own without writing the markup by hand, start from a template in <a href="/voiceml/studio/">VoiceML Studio</a>. For browser and app calling, use the VoiceML RTC SDK tutorials below.</p>
 <p class="hero-actions">
 	<a class="btn btn-primary" href="/signup/">Free trial</a>
@@ -90,7 +91,7 @@ description: "VoiceML call-flow examples and RTC SDK tutorials: publish complete
 
 <section class="section-block" aria-labelledby="rtc-sdk-heading">
 	<h2 id="rtc-sdk-heading">VoiceML RTC SDK</h2>
-	<p>Build browser and app calling with the official TypeScript and JavaScript WebRTC SDK. These guides use server-minted access tokens and the runnable examples in the <a href="{{ voicemlRtc.repo }}">voiceml-rtc-sdk repository</a>.</p>
+	<p>Build browser and app calling with the official TypeScript and JavaScript WebRTC SDK. Start with a softphone or explore the <a href="{{ voicemlRtc.repo }}">SDK repository</a>.</p>
 	<ul class="features-grid">
 		<li class="feature">
 			<span class="feature-icon" aria-hidden="true">{% icon "telephone" %}</span>
@@ -110,6 +111,8 @@ description: "VoiceML call-flow examples and RTC SDK tutorials: publish complete
 	</ul>
 	<p>Start with the <a href="/docs/voiceml-rtc/">RTC SDK documentation</a> for installation, supported runtimes, authentication, and network requirements.</p>
 </section>
+
+{% include "partials/rtc-guides.njk" %}
 
 <section class="section-block">
 	<h2>Integrations</h2>

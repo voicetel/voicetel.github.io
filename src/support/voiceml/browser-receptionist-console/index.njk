@@ -1,0 +1,55 @@
+---
+layout: layouts/article.njk
+tags: rtcGuide
+order: 4
+icon: headset
+example: presence
+title: "Build a browser receptionist console with BLF and presence"
+description: "Monitor busy extensions and voicemail, answer a waiting call and put a caller on hold while you consult a colleague in a WebRTC softphone."
+intro: "A caller needs a replacement part. The receptionist can see who is already on a call, check whether the parts specialist is away and ask them about stock before returning to the caller."
+---
+
+{% include "partials/rtc-intro.njk" %}
+
+<section class="section-block">
+	<h2>Show line activity beside availability</h2>
+	<p>Start with the <a href="/support/voiceml/build-a-browser-softphone-with-voiceml-rtc/">browser softphone</a>. On its registered device, watch extensions and users in the same SIP domain. The busy lamp field (BLF) shows call activity. Presence shows what the person publishes. An idle line can belong to someone who is away.</p>
+	<pre class="code-block" data-lang="js"><code>device.blf.on('line', ({ target, state }) =&gt; console.log(target, state));
+device.presence.on('entry', ({ target, status }) =&gt; console.log(target, status));
+device.voicemail.on('change', ({ waiting, newMessages }) =&gt; {
+  console.log('Reception voicemail:', waiting, newMessages);
+});
+
+const watches = await Promise.all([
+  device.blf.watch(['1001', '1002']),
+  device.presence.watch(['alice', 'bob']),
+  device.voicemail.watch()
+]);
+for (const result of watches) {
+  if (result.status !== 'ok') console.warn(result.status, result.reason);
+}</code></pre>
+	<p>Use text labels for idle, ringing, busy and unknown. A successful watch request can still receive a refused subscription. Keep unknown lines distinct from free ones. The mailbox is the receptionist's own, and publishing “do not disturb” does not change routing.</p>
+	<p>Watch the visible directory page. For example, 20 lines, 20 presence entries and one mailbox use 41 of the default 50 subscriptions. Remove watches for entries that scroll out of use.</p>
+</section>
+
+<section class="section-block">
+	<h2>Consult a specialist and return to the caller</h2>
+	<p>Pass the original open call to this handler. Keep the returned function for a separate Return to caller button. Wait for the consultation's <code>accept</code> event before showing the specialist as connected.</p>
+	<pre class="code-block" data-lang="js"><code>async function askParts(original) {
+  const result = await device.consult(original, {
+    params: { To: 'client:alice' }
+  });
+  if (result.status !== 'ok') throw new Error(result.reason);
+  const consultation = result.value;
+  consultation.on('error', error =&gt; console.warn(error.message));
+  return () =&gt; device.cancelConsult(consultation);
+}</code></pre>
+	<p>Test with Alice declining. A consultation that fails after the SDK returns it can leave the original caller on hold. Keep Return available even after Alice disconnects. If the original caller has left, remove their row.</p>
+	<p><strong>Can the receptionist finish a warm transfer?</strong> The browser can hold and consult. Completing the transfer requires your application to coordinate the calls. The SDK's <code>completeConsultTransfer()</code> and three-way mixing controls return <code>unsupported</code>.</p>
+</section>
+
+<section class="section-block">
+	<h2>Handle call waiting without dropping a caller</h2>
+	<p>Set <code>allowIncomingWhileBusy: true</code> when creating the device. If another call is open or held, use <code>await device.answerWaiting(waiting)</code> on the pending call. Calling <code>waiting.accept()</code> directly can end the others. Verify that the first call appears in <code>device.heldCalls</code> and that only the second caller hears the receptionist.</p>
+	<p>Try the <a href="{{ voicemlRtc.repo }}/tree/v{{ voicemlRtc.version }}/examples/call-controls">call waiting and consultation example</a> and add a <a href="/support/voiceml/webrtc-call-quality-test/">headset check before each shift</a>.</p>
+</section>

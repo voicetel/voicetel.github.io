@@ -1,5 +1,5 @@
 {
-	"updated": "2026-12-27",
+	"updated": "2026-12-31",
 	"specVersion": "VoiceML API v0.9.22",
 	"platforms": [
 		{
@@ -28,11 +28,11 @@
 		{
 			"id": "voicetel",
 			"name": "VoiceTel",
-			"summary": "Wholesale VoiceML runtime — Twilio-shaped REST and voice markup on VoiceTel infrastructure, with BYO numbers, SMS providers, and storage.",
+			"summary": "VoiceML provides Twilio-compatible voice REST operations and XML voice markup on VoiceTel infrastructure. Bring your own numbers, SMS providers and storage.",
 			"facts": [
 				{
 					"label": "REST base path",
-					"value": "<code>2010-04-01/Accounts/{AccountSid}/…</code> (same as Twilio)"
+					"value": "<code>2010-04-01/Accounts/{AccountSid}/…</code> for account-scoped voice resources"
 				},
 				{
 					"label": "Voice markup",
@@ -506,7 +506,7 @@
 							"twilio": "supported",
 							"voicetel": "supported",
 							"restcomm": "unsupported",
-							"notes": "Voice markup verb (no REST mirror). VoiceTel bridges to a customer-hosted WebSocket for LLM-driven voice agents with Twilio-shaped wire messages, including the <code>Language</code> attribute (BCP-47, default <code>en-US</code>). RestComm has no ConversationRelay equivalent."
+							"notes": "Voice markup only. VoiceML connects to your WebSocket for a voice agent. Check the <a href=\"/voiceml/conversationrelay/\">supported JSON messages</a> before migrating. RestComm has no ConversationRelay equivalent."
 						}
 					]
 				},
@@ -635,7 +635,7 @@
 							"twilio": "supported",
 							"voicetel": "supported",
 							"restcomm": "unsupported",
-							"notes": "Twilio nested SIP mapping resources. RestComm SIP REST parity is deployment-dependent."
+							"notes": "Twilio exposes these mappings under SIP domains. RestComm support depends on the deployment."
 						}
 					]
 				},
@@ -707,7 +707,7 @@
 							"twilio": "unsupported",
 							"voicetel": "supported",
 							"restcomm": "unsupported",
-							"notes": "VoiceML extension: whether calls the domain's registered devices place are recorded. Twilio SIP Domains have no recording setting; the body mirrors Twilio Elastic SIP Trunking's <code>/v1/Trunks/{Sid}/Recording</code> and answers exactly. A domain that never set one is <code>do-not-record</code> / <code>do-not-trim</code>."
+							"notes": "VoiceML extension for calls placed by devices registered to a SIP domain. Defaults: <code>do-not-record</code> / <code>do-not-trim</code>. Twilio configures recording on Elastic SIP Trunks rather than SIP Domains."
 						}
 					]
 				},
@@ -1077,7 +1077,7 @@
 		},
 		{
 			"name": "Conversations",
-			"summary": "Multi-channel chat sessions — SMS, MMS, WhatsApp, and in-app chat — under one v1 REST surface, with participants, messages, webhooks, and per-tenant Services. See <a href=\"/conversations/\">/conversations/</a>.",
+			"summary": "Manage participants, messages, SMS receipts and webhooks with the v1 REST API. See <a href=\"/conversations/\">Conversations</a> for service scope and SMS delivery limits.",
 			"twilioDocsUrl": "https://www.twilio.com/docs/conversations/api",
 			"groups": [
 				{
@@ -1107,7 +1107,7 @@
 							"twilio": "supported",
 							"voicetel": "supported",
 							"restcomm": "unsupported",
-							"notes": "VoiceTel: IM-prefixed message resource; supports media attachments and edits."
+							"notes": "VoiceTel: IM-prefixed message resource. SMS participants cannot send or receive media or group MMS through Conversations."
 						},
 						{
 							"endpoints": "GET /v1/Conversations/{Sid}/Messages/{Sid}/Receipts[/{Sid}]",
@@ -1133,7 +1133,7 @@
 							"twilio": "supported",
 							"voicetel": "supported",
 							"restcomm": "unsupported",
-							"notes": "VoiceTel: MB-prefixed participant resource; supports SMS/MMS/chat bindings."
+							"notes": "VoiceTel: MB-prefixed participant resource. SMS participants use an address and a proxy number on the account."
 						},
 						{
 							"endpoints": "GET /v1/ParticipantConversations",
@@ -1152,7 +1152,7 @@
 							"twilio": "supported",
 							"voicetel": "supported",
 							"restcomm": "unsupported",
-							"notes": "Per-conversation webhook subscriptions. VoiceTel: signed HMAC-SHA256 delivery, same scheme as voice callbacks."
+							"notes": "Filter webhook events per conversation. For REST actions, request post-action events with <code>X-Twilio-Webhook-Enabled: true</code>. SMS delivery updates fire independently of that header."
 						}
 					]
 				},
@@ -1508,7 +1508,7 @@
 							"twilio": "supported",
 							"voicetel": "na",
 							"restcomm": "unsupported",
-							"notes": "Distinct Twilio platform products — out of scope for VoiceML and RestComm voice REST parity."
+							"notes": "Separate Twilio products outside this VoiceML and RestComm voice API comparison."
 						}
 					]
 				}

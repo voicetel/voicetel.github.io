@@ -24,7 +24,7 @@ description: "Twilio-compatible AI Assistants API — build voice and chat agent
 		<div class="hero__copy">
 			<p class="eyebrow">AI Agents</p>
 			<h1 id="hero-heading">Voice and chat AI on a Twilio-compatible API.</h1>
-			<p class="lede">VoiceTel AI Agents implements the Twilio AI Assistants surface so application teams can ship voice and chat agents &mdash; with tool calls, knowledge bases, and per-session memory &mdash; without rewriting client code for a new vendor.</p>
+			<p class="lede">Build voice and chat assistants with tool calls, knowledge bases and session history. Use the VoiceML v1 API to manage assistants and send messages from your application.</p>
 			<div class="cta-row">
 				<a class="btn btn--primary btn--lg" href="{{ apiSpecs.voiceml.urlPath }}#tag/AI-Assistants">AI Assistants API reference {{ arrow(14) }}</a>
 				<a class="btn btn--ghost btn--lg" href="/signup/">Sign up</a>
@@ -51,7 +51,7 @@ description: "Twilio-compatible AI Assistants API — build voice and chat agent
 				<h2 id="anatomy-heading">Assistants you configure, not train.</h2>
 				<p class="lede">Each assistant points at an LLM provider and model, carries a system prompt, and attaches the tools and knowledge bases it can use. Tool calls run against your application; knowledge is retrieved from what you ingested; every session keeps its history.</p>
 				<div class="cta-row">
-					<a class="btn btn--ghost" href="/voiceml/compatibility/#ai-assistants">Endpoint map</a>
+					<a class="btn btn--ghost" href="/voiceml/compatibility/#product-ai-assistants">Endpoint map</a>
 				</div>
 			</div>
 		</div>
@@ -76,8 +76,8 @@ description: "Twilio-compatible AI Assistants API — build voice and chat agent
 			<div class="row__text">
 				<p class="eyebrow">Voice agents on VoiceML</p>
 				<h2 id="voice-agents-heading">Put an assistant on a live call with ConversationRelay.</h2>
-				<p class="lede">Pair an assistant with <a href="/voiceml/"><code>&lt;Connect&gt;&lt;ConversationRelay&gt;</code></a> to put it on a live call. VoiceML handles call control, media, STT, and TTS; the assistant handles turn-by-turn reasoning, tool calls, and knowledge retrieval. Existing voice-agent clients re-host with a hostname swap.</p>
-				<p class="row__links">These open-source projects were built for Twilio's ConversationRelay and, by our review of their source, run on VoiceML as-is. Bring your own model key. Limits, setup notes, and the ConversationRelay messages VoiceML supports are on the <a href="/voiceml/conversationrelay/">ConversationRelay projects page</a>. Reviewed {{ conversationRelay.reviewed }}; not tested on live calls.</p>
+				<p class="lede">Use <a href="/voiceml/"><code>&lt;Connect&gt;&lt;ConversationRelay&gt;</code></a> to connect a call to your WebSocket server. VoiceML handles call control, media, speech recognition and speech synthesis. Your server passes the caller's words to the assistant and returns its reply.</p>
+				<p class="row__links">Our {{ conversationRelay.reviewed }} source review identified these projects as migration candidates. We did not test live calls. Check <a href="/voiceml/conversationrelay/">supported messages and setup requirements</a> before connecting your model.</p>
 			</div>
 			<div class="row__visual">
 				<div class="table-container">
@@ -129,7 +129,7 @@ description: "Twilio-compatible AI Assistants API — build voice and chat agent
 			<div class="row__text">
 				<p class="eyebrow">API surface</p>
 				<h2 id="surface-heading">Assistants, tools, knowledge, sessions, feedback, and policies.</h2>
-				<p class="lede">The v1 paths, field names, and SID shapes match the upstream Twilio surface. Point your client at <code>voiceml.voicetel.com</code>, swap credentials, and the existing SDK works.</p>
+				<p class="lede">Start with <code>GET /v1/Assistants</code> to check authentication. Send a test prompt with <code>POST /v1/Assistants/{id}/Messages</code> and inspect the session history before connecting a phone number.</p>
 			</div>
 			<div class="row__visual">
 				{%- set rows = [
@@ -207,7 +207,7 @@ description: "Twilio-compatible AI Assistants API — build voice and chat agent
 		</div>
 		{%- set faqs = [
 			{ q: "Which LLM providers can an assistant point at?", a: "Provider and model are configured per assistant. Available providers depend on which integrations are enabled on your account &mdash; contact support to confirm the model you want to use is wired up." },
-			{ q: "Do Twilio AI Assistants client SDKs work against VoiceTel?", a: "Yes &mdash; the v1 paths, field names, and SID shapes match the upstream Twilio surface. Point your client at <code>voiceml.voicetel.com</code>, swap credentials, and the existing SDK works." },
+			{ q: "Can I reuse a Twilio AI Assistants client?", a: "Check whether your SDK can override the Assistants API host. Compare the operations and fields you use with the VoiceML API reference. If the client fixes the host, use a <a href=\"/docs/voiceml-sdks/\">VoiceML SDK</a> or make HTTP requests directly." },
 			{ q: "How do I put an assistant on a live phone call?", a: "Use VoiceML's <code>&lt;Connect&gt;&lt;ConversationRelay&gt;</code> verb in your call-control response. VoiceML handles call control, media, STT, and TTS; the assistant handles model reasoning, tool calls, and retrieval. See the <a href=\"/voiceml/\">VoiceML docs</a> for the wiring." },
 			{ q: "Where do tool calls actually execute?", a: "Tools are function-call schemas the assistant invokes. The runtime serialises the call to your endpoint or webhook &mdash; your application performs the work and returns the result, which feeds back into the model's next turn." },
 			{ q: "How are knowledge bases indexed?", a: "Knowledge resources ingest web URLs, uploaded files, or raw text. The indexing pipeline chunks and embeds content; <code>GET /Knowledge/{id}/Status</code> and <code>GET /Knowledge/{id}/Chunks</code> let you inspect ingestion progress and what's in the index." },
@@ -222,7 +222,7 @@ description: "Twilio-compatible AI Assistants API — build voice and chat agent
 		<div class="cta-band">
 			<div class="cta-band__text">
 				<h3 class="cta-band__title">Ship your first agent.</h3>
-				<p class="cta-band__body">Open an account, create an assistant, attach a tool and a knowledge base, and put it on a call with <code>&lt;Connect&gt;&lt;ConversationRelay&gt;</code>. The Twilio AI Assistants SDK works as-is against <code>voiceml.voicetel.com</code>.</p>
+				<p class="cta-band__body">For Twilio-compatible Assistants requests, set the API base URL to <code>{{ site.voicemlPortalUrl }}</code>. Use HTTP Basic authentication with your VoiceML account SID as the username and API key as the password.</p>
 			</div>
 			<div class="cta-band__actions cta-row">
 				<a class="btn btn--primary" href="/signup/">Sign up {{ arrow(14) }}</a>

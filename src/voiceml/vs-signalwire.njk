@@ -111,8 +111,8 @@ description: "Evaluating SignalWire alternatives? Compare the Compatibility API 
 	},
 	{
 		q: "Can I reuse my Twilio webhook verification code on VoiceML?",
-		a: "<p>Yes. VoiceML signs webhooks with <code>X-Twilio-Signature</code> using your VoiceML API key, so existing verification middleware passes unchanged — see the <a href=\"/voiceml/migrate/#webhook-signatures\">migration guide</a>. On SignalWire, every service sharing that middleware needs a parallel path for its different header and signing key.</p>",
-		plain: "Yes. VoiceML signs webhooks with X-Twilio-Signature using your VoiceML API key, so existing verification middleware passes unchanged. On SignalWire, every service sharing that middleware needs a parallel path for its different header and signing key."
+		a: "<p>For VoiceML voice callbacks, configure the validator with your VoiceML API key and check <code>X-Twilio-Signature</code> against the public request URL and form parameters. See the <a href=\"/voiceml/migrate/#webhook-signatures\">migration guide</a>. SignalWire uses a different header and signing key.</p>",
+		plain: "For VoiceML voice callbacks, configure the validator with your VoiceML API key and check X-Twilio-Signature against the public request URL and form parameters. SignalWire uses a different header and signing key."
 	}
 ] %}
 <section class="section-block faq-block" id="faq">

@@ -135,7 +135,7 @@
 				"type": "sequence",
 				"title": "Signed callbacks between VoiceML and your app during one call",
 				"participants": ["VoiceML", "Your app"],
-				"legend": "Signed callback: HMAC-SHA256, verified with your auth token",
+				"legend": "Verify X-Twilio-Signature with your VoiceML API key",
 				"messages": [
 					{
 						"from": 0,

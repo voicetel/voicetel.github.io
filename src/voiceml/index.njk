@@ -56,7 +56,7 @@ description: "VoiceML is VoiceTel's XML-based Programmable Voice runtime for com
 			<div class="row__text">
 				<p class="eyebrow">Compatibility</p>
 				<h2 id="compatibility-heading">Webhook signatures, parameter names, and verb behavior match.</h2>
-				<p class="lede">An existing handler at <code>/route</code> or <code>/voicemail</code> works unchanged once you point your application's host at <code>voiceml.voicetel.com</code>. The markup stays readable, inspectable, and easy to test before cutover.</p>
+				<p class="lede">Set the number's voice URL to your application's HTTPS handler, such as <code>/route</code> or <code>/voicemail</code>. Verify the webhook signature and test the XML response on a call before switching production traffic.</p>
 				<div class="cta-row">
 					<a class="btn btn--ghost" href="/voiceml/compatibility/">Compatibility matrix</a>
 				</div>
@@ -65,8 +65,8 @@ description: "VoiceML is VoiceTel's XML-based Programmable Voice runtime for com
 				{%- set kpis = [
 					{ label: "Twilio compat", value: "94.1", suffix: "%", sub: "Every voice verb except <Pay>" },
 					{ label: "VoiceML verbs", value: "17", sub: "Say, Gather, Dial, Record, and more" },
-					{ label: "REST operations", value: "74", sub: "VoiceTel API v2.2" },
-					{ label: "Webhook signing", value: "HMAC", suffix: "SHA-256", sub: "Same validator, same header" }
+					{ label: "REST operations", value: apiSpecs.voiceml.operationCount, sub: "VoiceML API " ~ apiSpecs.voiceml.version },
+					{ label: "Voice webhook signing", value: "HMAC", suffix: "SHA-1", sub: "X-Twilio-Signature" }
 				] %}
 				{% include "partials/v2/kpi-grid.njk" %}
 			</div>
@@ -145,7 +145,7 @@ description: "VoiceML is VoiceTel's XML-based Programmable Voice runtime for com
 				<div class="prose">
 					<ul>
 						<li><strong>Voice-first compatibility</strong> &mdash; The compatible surface centers on voice: <code>Calls</code>, <code>Conferences</code>, <code>Queues</code>, <code>Applications</code>, <code>Recordings</code>, <code>IncomingPhoneNumbers</code>, and the full <code>SIP/Domains</code>, <code>SIP/CredentialLists</code>, and <code>SIP/IpAccessControlLists</code> trunking surface (including domain &harr; list mappings and the <code>v2/SipDomains</code> Inbound Processing Region resource). Basic SMS send / list / fetch / delete is also available via <code>/Messages</code> when a per-tenant provider is configured. MMS, number provisioning, pricing APIs, and other CPaaS products use native VoiceTel product APIs or portal workflows.</li>
-						<li><strong>Payment verb gated</strong> &mdash; The payment verb is fully compatible. Card capture is enabled per account &mdash; <a href="/contact/">contact support</a> to turn it on.</li>
+						<li><strong>Payment capture</strong> &mdash; Card capture requires account enablement. <a href="/contact/">Contact support</a> to check your payment configuration.</li>
 						<li><strong>Number provisioning path</strong> &mdash; DIDs are managed through VoiceTel number workflows, not through the compatible customer-facing voice API surface.</li>
 					</ul>
 				</div>

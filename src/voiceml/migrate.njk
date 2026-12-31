@@ -17,7 +17,7 @@ description: "A practical migration page for compatible Twilio voice application
 	<h2>What stays the same; what is checked</h2>
 	<ul>
 		<li><strong>Same model</strong> — XML voice markup, form-encoded webhooks, request signatures, account-style credentials, and voice-call lifecycle resources stay familiar.</li>
-		<li><strong>Checked before launch</strong> — Any payment, non-voice, phone-number provisioning, or messaging API calls is identified and routed to native VoiceTel products or removed from the compatible voice path.</li>
+		<li><strong>Check before launch</strong> — Inventory payment, provisioning and messaging operations. Confirm account permissions and use the native VoiceTel APIs for operations outside VoiceML.</li>
 		<li><strong>Measured economics</strong> — Compare a real monthly workload, not a broad slogan.</li>
 	</ul>
 </section>
@@ -26,8 +26,8 @@ description: "A practical migration page for compatible Twilio voice application
 	<h2>Four-step migration</h2>
 	<ol>
 		<li><strong>Get account credentials</strong> — VoiceTel onboarding returns an account SID (Twilio-format <code>AC</code> + 32 hex) and an API key. The API key is shown once at create or rotate time — capture it on your side immediately.</li>
-		<li><strong>Override the SDK host</strong> — Subclass your Twilio helper library's HTTP client and rewrite outbound URLs from <code>api.twilio.com</code> to the VoiceTel host. About five lines per language. Authentication, signing, request shapes, and response shapes match Twilio exactly — only the destination host differs.</li>
-		<li id="webhook-signatures"><strong>Verify webhook signatures</strong> — VoiceTel signs every webhook with <code>X-Twilio-Signature</code> using the per-tenant API key. The Twilio SDK's verification middleware works without modification: pass the API key wherever the SDK asks for the auth token.</li>
+		<li><strong>Configure the REST client</strong> — Set the API base URL to <code>{{ site.voicemlPortalUrl }}</code> and use your VoiceML credentials. Compare the request and response fields for each operation with the <a href="{{ apiSpecs.voiceml.urlPath }}">API reference</a>.</li>
+		<li id="webhook-signatures"><strong>Verify voice webhooks</strong> — Validate <code>X-Twilio-Signature</code> with your VoiceML API key, the public URL VoiceML requested and the form parameters. If a proxy terminates TLS, preserve the external HTTPS URL for validation.</li>
 		<li><strong>Cut over a single call flow</strong> — Run a real call against VoiceTel; verify origination, webhook delivery, recordings if used, and the per-call billing line. Expand to additional flows once the test passes.</li>
 	</ol>
 </section>
@@ -43,7 +43,7 @@ description: "A practical migration page for compatible Twilio voice application
 
 <section class="section-block code-block-section">
 	<h2>Direct HTTP test call</h2>
-	<p>A one-call test proves credentials, routing, webhook reachability, and basic call control before deeper migration work. The URL shape is identical to Twilio's — only the host changes.</p>
+	<p>Replace the example numbers and webhook URL with your own test values. Place a call and confirm that your application receives the webhook and the caller hears the expected response.</p>
 	<pre class="code-block" data-lang="bash"><code>SID="ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 KEY="..."  # api_key from onboarding
 HOST="voiceml.voicetel.com"
@@ -63,7 +63,7 @@ curl -u "$SID:$KEY" \
 		<h3 id="sdk-disclaimer-heading">For migration testing only</h3>
 		<p>Redirecting an official Twilio SDK to VoiceTel is intended for compatibility validation and migration testing — not for production traffic. For production workloads, use VoiceTel's native APIs and SDKs.</p>
 	</aside>
-	<p>Each SDK accepts a custom HTTP client. Subclass the bundled client and rewrite outbound URLs from <code>api.twilio.com</code> to <code>voiceml.voicetel.com</code> — about five lines per language. Authentication, request shapes, and webhook signing match Twilio exactly; only the destination host differs.</p>
+	<p>The examples below route supported voice operations through a custom HTTP client. Check the extension points in your installed SDK version. If it cannot override the API host, use a <a href="/docs/voiceml-sdks/">VoiceML SDK</a> or the direct HTTP example above.</p>
 
 	<div class="code-tabs" data-tabs>
 		<div role="tablist" aria-label="SDK examples" class="code-tabs__list">

@@ -43,13 +43,13 @@ description: "VoiceML Phone for VoiceML accounts: desktop apps for macOS, Window
 </section>
 
 <section class="section-block" id="release-notes">
-	<h2>What's new in v3.9.7</h2>
-	<p>VoiceML Phone v3.9.7 is available on desktop, the App Store, and Google Play.</p>
+	<h2>What's new on desktop and mobile</h2>
+	<p>VoiceML Phone is available on desktop, the App Store, and Google Play.</p>
 	<div class="prose-grid">
-		{%- set highlightTitle = "VoiceML Phone desktop v3.9.7" %}
+		{%- set highlightTitle = app.name ~ " desktop v" ~ app.version %}
 		{%- set highlights = app.releaseHighlights.desktop %}
 		{% include "partials/phone-release-highlights.njk" %}
-		{%- set highlightTitle = "VoiceML Phone mobile v3.9.7" %}
+		{%- set highlightTitle = app.name ~ " mobile v" ~ app.mobileVersion %}
 		{%- set highlights = app.releaseHighlights.mobile %}
 		{% include "partials/phone-release-highlights.njk" %}
 	</div>

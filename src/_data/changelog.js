@@ -8,6 +8,24 @@ export default [
 		date: "2026-12-31",
 		entries: [
 			change(
+				"odoo-connector-december",
+				"/support/voiceml/integrate-odoo-with-voiceml/",
+				"Updated the Odoo connector installation guide",
+				"Linked releases 19.0.2.96.0 and 20.0.2.97.0, identified their bundled RTC client and documented relay logging precautions."
+			),
+			change(
+				"conversations-sms-delivery",
+				"/conversations/",
+				"Clarified SMS delivery in Conversations",
+				"Documented service scope, receipt handling, webhook triggers and the media limits for SMS participants."
+			),
+			change(
+				"voiceml-client-configuration",
+				"/voiceml/migrate/",
+				"Clarified VoiceML migration and webhook setup",
+				"Separated REST client configuration from voice webhook routing and updated the compatibility matrix, AI Agents and Pipecat guides."
+			),
+			change(
 				"voiceml-rtc-0-10-3",
 				"/docs/voiceml-rtc/",
 				"Updated VoiceML RTC to v0.10.3 and added seven JavaScript guides",

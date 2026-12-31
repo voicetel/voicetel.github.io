@@ -3,12 +3,12 @@ layout: layouts/article.njk
 permalink: /docs/voiceml-rtc/
 title: "VoiceML RTC SDK"
 eleventyComputed:
-  description: "VoiceML RTC SDK v{{ voicemlRtc.version }} for browsers, Electron, and Capacitor: WebRTC calling, Device and Call APIs, server-minted access tokens, and runnable examples."
+  description: "VoiceML RTC SDK v{{ voicemlRtc.version }}: build WebRTC calls, video meetings, screen sharing and messaging in JavaScript. Install the SDK and try runnable examples."
 ---
 
 <p class="eyebrow"><a href="/docs/">Documentation</a> / <a href="/docs/voiceml/">VoiceML</a> / RTC SDK</p>
-<h1>WebRTC calling for browsers and apps.</h1>
-<p class="lede">The official VoiceML RTC SDK is a TypeScript and JavaScript client for web pages, Electron apps, and Capacitor apps. It registers an identity over SIP and secure WebSocket, carries audio and optional camera video with WebRTC, and exposes a core <code>Device</code> and <code>Call</code> API compatible with Twilio's Voice SDK.</p>
+<h1>WebRTC calling and video meetings with VoiceML RTC.</h1>
+<p class="lede">Build a softphone in JavaScript or TypeScript with <code>Device</code> and <code>Call</code>. Use <code>Meeting</code> for a multi-party browser room with screen sharing, chat and local recording. <a href="#rtc-use-cases">Explore the WebRTC examples</a>.</p>
 <p class="hero-actions">
 	<a class="btn btn-primary" href="{{ voicemlRtc.repo }}">View on GitHub</a>
 	<a class="btn btn-secondary" href="/support/voiceml/build-a-browser-softphone-with-voiceml-rtc/">Build a browser softphone</a>
@@ -16,7 +16,7 @@ eleventyComputed:
 <p><small>SDK v{{ voicemlRtc.version }}; npm package <a href="{{ voicemlRtc.npm }}"><code>{{ voicemlRtc.package }}</code></a>. Source reviewed {{ voicemlRtc.reviewed }}. <a href="{{ voicemlRtc.licenseUrl }}">{{ voicemlRtc.license }}</a>.</small></p>
 
 <div class="alert alert-warning" role="note">
-	<p><strong>Mint access tokens on your backend.</strong> Browser code receives a short-lived VoiceML access token, never an account API key, signing-key secret, or SIP password. The repository's token server is for local development; a production endpoint must authenticate the user and derive the identity from that user's session.</p>
+	<p><strong>Use the credential for your session.</strong> For calls, mint a short-lived VoiceML access token on your backend using the authenticated user's identity. The sample token server is for local development. For meetings, use the participant token issued by the dashboard after room access checks. Keep signing secrets and media service keys off the client.</p>
 </div>
 
 <section class="section-block">
@@ -50,15 +50,17 @@ eleventyComputed:
 </section>
 
 <section class="section-block" aria-labelledby="rtc-release-heading">
-	<h2 id="rtc-release-heading">What v{{ voicemlRtc.version }} changes</h2>
+	<h2 id="rtc-release-heading">What changed since v0.8.1</h2>
 	<ul>
-		<li>Push wake events added to <code>Device.EventName</code>: <code>IncomingPush</code>, <code>CallEndedPush</code> and <code>WakeTimeout</code>.</li>
-		<li>Incoming SIP display names exposed as <code>call.parameters.DisplayName</code>, sanitized and kept separate from <code>parameters.From</code>.</li>
-		<li>Far-end transfers follow the REFER target and restore the previous party when the target refuses or does not answer.</li>
-		<li>A complete public API reference in the repository, plus reliability fixes for hold, camera video, registration and call handoff.</li>
+		<li><strong>Video rooms:</strong> preview devices before joining, display remote tracks, share a screen and record in the browser. The dashboard handles signaling; configure your own media service for the room.</li>
+		<li><strong>Receptionist tools:</strong> watch extension activity with <code>device.blf</code>, see published status with <code>device.presence</code> and follow message counts with <code>device.voicemail</code>.</li>
+		<li><strong>Call testing:</strong> preflight now reports microphone refusal as a failure and pauses its signaling timeout during the permission prompt.</li>
+		<li><strong>In v{{ voicemlRtc.version }}:</strong> <code>session.localTracks</code> keeps a self-view current across camera changes. Restarting a publication preserves the meeting connection. The example token server can grant direct calls with <code>VOICEML_ALLOW_DIRECT_CALLS=true</code>, disabled by default.</li>
 	</ul>
 	<p><a href="{{ voicemlRtc.releaseNotes }}">Read the v{{ voicemlRtc.version }} release notes</a>.</p>
 </section>
+
+{% include "partials/rtc-guides.njk" %}
 
 <section class="section-block">
 	<h2>Minimal browser client</h2>
@@ -174,7 +176,7 @@ call.on('disconnect', () =&gt; console.log('Call ended'));</code></pre>
 <section class="section-block">
 	<h2>Compatibility and verification</h2>
 	<p>The core <code>Device</code> and <code>Call</code> surface follows Twilio's Voice SDK, but the SDK is not a complete drop-in replacement for every Twilio product or option. Review the <a href="{{ voicemlRtc.docs.compatibility }}">browser Voice SDK compatibility matrix</a> before migrating. In particular, VoiceML uses an exact <code>sip.js</code> peer dependency, treats edge names as compatibility hints rather than geographic pinning, and keeps a call in <code>reconnecting</code> until both signaling and media return.</p>
-	<p><small>Package, installation, runtime and browser-bundle documentation reviewed {{ voicemlRtc.reviewed }}: <a href="{{ voicemlRtc.docs.readme }}">VoiceML RTC SDK v{{ voicemlRtc.version }} README</a> and linked repository documentation. The linked compatibility matrix is a {{ voicemlRtc.compatibilityVersion }} comparison reviewed {{ voicemlRtc.compatibilityReviewed }}; it has not been re-reviewed for v{{ voicemlRtc.version }}. Package and CDN availability were checked; this documentation review did not place live calls.</small></p>
+	<p><small>Reviewed the <a href="{{ voicemlRtc.docs.readme }}">v{{ voicemlRtc.version }} SDK documentation</a> and checked npm and CDN availability on {{ voicemlRtc.reviewed }}. The compatibility matrix covers the {{ voicemlRtc.compatibilityVersion }} series and was amended {{ voicemlRtc.compatibilityReviewed }}. No live calls were placed for this review.</small></p>
 </section>
 
 <aside class="cta-block" aria-labelledby="voiceml-rtc-cta-heading">

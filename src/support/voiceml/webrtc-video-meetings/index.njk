@@ -1,0 +1,82 @@
+---
+layout: layouts/article.njk
+tags: rtcGuide
+order: 1
+icon: person-plus
+example: meeting
+title: "Embed a WebRTC video meeting in a web app"
+description: "Build a JavaScript video support room with a camera preview, a self-view that follows device changes and a video tile for each remote participant."
+intro: "A customer needs help setting up a router. Let them check their camera before they join, then invite a technician into the same room without interrupting the conversation."
+---
+
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/voiceml/#rtc-use-cases">VoiceML RTC examples</a></p>
+<h1>{{ title }}.</h1>
+<p class="lede">{{ intro }}</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="{{ voicemlRtc.repo }}/tree/v{{ voicemlRtc.version }}/examples/{{ example }}">Open the v{{ voicemlRtc.version }} example</a>
+	<a class="btn btn-secondary" href="/docs/voiceml-rtc/">RTC SDK setup</a>
+</p>
+
+<section class="section-block">
+	<h2>Set up the room and check access</h2>
+	<p>Configure your media service keys in the VoiceML dashboard. The dashboard handles room access and signaling. Media flows between the browser and your media service. A preview can work even if the account has no provider configured: a join error of <code>not_configured</code> means you need to check those keys.</p>
+	<p>Install the SDK, serve your page over HTTPS or localhost and pass the dashboard base URL and the participant token from its join flow to the function below. The SDK appends <code>/meet/v1</code>. A softphone access token will fail here.</p>
+	<pre class="code-block" data-lang="bash"><code>{{ voicemlRtc.install }}</code></pre>
+</section>
+
+<section class="section-block">
+	<h2>Preview before joining</h2>
+	<p>Use a muted, autoplaying <code>&lt;video playsinline&gt;</code> for the self-view. Call <code>checkCamera</code> from a preview button. Let the participant decide whether to join if a device is unavailable. Call <code>preview.stop()</code> if they cancel.</p>
+	<pre class="code-block" data-lang="js"><code>import { Meeting } from '{{ voicemlRtc.package }}';
+
+const preview = Meeting.createPreview();
+async function checkCamera(selfView) {
+  const mic = await preview.startMicrophone();
+  const camera = await preview.startCamera();
+  selfView.srcObject = preview.stream;
+  return { microphone: mic.status, camera: camera.status };
+}
+
+async function join(url, token, selfView) {
+  const session = await Meeting.connect({ url, token, preview });
+  session.on('error', error =&gt; console.warn(error.code, error.message));
+  function showSelf(tracks) {
+    selfView.srcObject = tracks.find(t =&gt; t.source === 'camera')?.stream ?? null;
+  }
+  session.on('localTracks', showSelf);
+  showSelf(session.localTracks);
+  return session;
+}</code></pre>
+	<p>Call <code>join</code> from the Join button and keep the returned session. It takes ownership of live preview tracks. If joining fails, stop the preview when dismissing the error. Listen for errors after joining too: the room may open before a device finishes publishing.</p>
+</section>
+
+<section class="section-block">
+	<h2>Show people who joined first</h2>
+	<p>Pass the session and a container element to this function. Read the initial list as well as later events, since a technician might already be on camera. The SDK plays remote audio separately.</p>
+	<pre class="code-block" data-lang="js"><code>function showCameras(session, container) {
+  const tiles = new Map();
+  function add(track) {
+    if (track.source !== 'camera' || tiles.has(track.trackId)) return;
+    const video = document.createElement('video');
+    video.muted = video.autoplay = video.playsInline = true;
+    video.srcObject = track.stream;
+    tiles.set(track.trackId, video);
+    container.append(video);
+  }
+  session.on('trackSubscribed', add);
+  session.on('trackUnsubscribed', ({ trackId }) =&gt; {
+    tiles.get(trackId)?.remove();
+    tiles.delete(trackId);
+  });
+  session.remoteTracks.forEach(add);
+}</code></pre>
+	<p>Join with two participant tokens. Stop and restart one camera: its tile should disappear and return once. Call <code>await session.leave()</code> when leaving.</p>
+</section>
+
+<aside class="cta-block">
+	<h2>Add controls to your meeting room.</h2>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/support/voiceml/webrtc-screen-sharing/">Share a screen</a>
+		<a class="btn btn-secondary" href="/support/voiceml/record-webrtc-meetings/">Record a meeting</a>
+	</p>
+</aside>

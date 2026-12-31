@@ -1,0 +1,59 @@
+---
+layout: layouts/article.njk
+tags: rtcGuide
+order: 6
+icon: chat-square-text
+example: text-messages
+title: "Build a browser SMS inbox with JavaScript"
+description: "Receive texts at a softphone extension, reply to customers and track delivery and read receipts for internal messages without duplicating conversations."
+intro: "A customer texts a new delivery instruction. A dispatcher can reply from the browser and send a separate update to a colleague’s extension, even when neither person is on a call."
+---
+
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/voiceml/#rtc-use-cases">VoiceML RTC examples</a></p>
+<h1>{{ title }}.</h1>
+<p class="lede">{{ intro }}</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="{{ voicemlRtc.repo }}/tree/v{{ voicemlRtc.version }}/examples/{{ example }}">Open the v{{ voicemlRtc.version }} example</a>
+	<a class="btn btn-secondary" href="/docs/voiceml-rtc/">RTC SDK setup</a>
+</p>
+
+<section class="section-block">
+	<h2>Save incoming messages before acknowledging them</h2>
+	<p>Start with the <a href="/support/voiceml/build-a-browser-softphone-with-voiceml-rtc/">softphone setup</a> and route inbound SMS to the extension. Install the handler before registration because stored messages can arrive as the device registers. For internal testing, use two extensions in the same SIP domain.</p>
+	<pre class="code-block" data-lang="js"><code>async function openInbox(device, save, updateReceipt) {
+  if (!device.messages.isSupported) throw new Error('Texting unavailable');
+  device.messages.setHandler(async message =&gt; {
+    await save(message.from, message.id, message);
+  });
+  device.messages.on('receipt', ({ id, status }) =&gt; updateReceipt(id, status));
+  await device.register();
+}</code></pre>
+	<p>Supply a <code>save</code> function that writes to your authenticated user's store, keyed by sender and message ID. Resolve only after saving. If the handler rejects or takes longer than four seconds, the platform can redeliver the text on a later registration. Messages without a stable sender-supplied ID can receive a new ID on another delivery.</p>
+</section>
+
+<section class="section-block">
+	<h2>Reply and retry with the same ID</h2>
+	<p>Use the incoming <code>from</code> address for replies. Create one ID per outgoing message and keep it in your outbox before sending. This example keeps it in a closure for the current page.</p>
+	<pre class="code-block" data-lang="js"><code>function prepareReply(device, incoming, text) {
+  const id = crypto.randomUUID();
+  return () =&gt; device.messages.send(incoming.from, text, { id });
+}
+
+const send = prepareReply(device, incoming, 'We updated the delivery notes.');
+await send();</code></pre>
+	<p>If the connection drops or there is no response after 15 seconds, the message may already have gone out. Reuse <code>send</code> for a deliberate retry. A stable ID lets a receiving application recognize a duplicate; it cannot guarantee that a phone receives only one SMS.</p>
+</section>
+
+<section class="section-block">
+	<h2>What does “sent” mean?</h2>
+	<p>The platform accepted the text. Phones reached by SMS do not send read receipts through this API. For an extension test, open two tabs with different identities. Save the message in the second tab, then call <code>device.messages.markRead(message)</code> when the recipient opens it and your policy allows receipts.</p>
+	<p>In <code>updateReceipt</code>, keep “read” if “delivered” arrives late. Keep either status if a failure follows.</p>
+</section>
+
+<aside class="cta-block">
+	<h2>Handle calls alongside texts.</h2>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/support/voiceml/webrtc-in-call-video-messages/">Send in-call messages</a>
+		<a class="btn btn-secondary" href="/support/voiceml/browser-receptionist-console/">Monitor extensions</a>
+	</p>
+</aside>

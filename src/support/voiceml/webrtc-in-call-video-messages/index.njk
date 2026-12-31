@@ -1,0 +1,66 @@
+---
+layout: layouts/article.njk
+tags: rtcGuide
+order: 7
+icon: phone-vibrate
+example: call-video-and-messages
+title: "Add camera video and in-call messages to a WebRTC phone"
+description: "Upgrade an audio call to video, exchange JSON events on application-routed calls and choose the right route for remote troubleshooting."
+intro: "A technician needs to see which light is blinking on a modem. Let the caller turn on the camera for a few seconds. If both clients use your support app, a separate JSON event can open the right troubleshooting step."
+---
+
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/voiceml/#rtc-use-cases">VoiceML RTC examples</a></p>
+<h1>{{ title }}.</h1>
+<p class="lede">{{ intro }}</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="{{ voicemlRtc.repo }}/tree/v{{ voicemlRtc.version }}/examples/{{ example }}">Open the v{{ voicemlRtc.version }} example</a>
+	<a class="btn btn-secondary" href="/docs/voiceml-rtc/">RTC SDK setup</a>
+</p>
+
+<section class="section-block">
+	<h2>Choose the route before dialing</h2>
+	<ul>
+		<li><strong>Application call:</strong> use the outgoing application configured in the <a href="/support/voiceml/build-a-browser-softphone-with-voiceml-rtc/">softphone guide</a> for in-call messages. Video also requires the answering endpoint to negotiate it.</li>
+		<li><strong>Direct client call:</strong> use <code>device.connect({ params: { To: 'client:bob' }, direct: true })</code> to reach another client without running the application. The token needs <code>grants.voice.outgoing.direct</code> set to true. Direct calls lack a <code>CallSid</code>, so <code>sendMessage()</code> throws.</li>
+	</ul>
+	<p>For a two-tab camera test, enable <code>VOICEML_ALLOW_DIRECT_CALLS=true</code> in the local token server and register two different identities. Grant direct dialing only to authorized users in production.</p>
+</section>
+
+<section class="section-block">
+	<h2>Turn the camera on after answer</h2>
+	<p>Use two muted, autoplaying video elements with <code>playsinline</code>. The SDK already plays audio. Attach the remote stream when the call opens, then call <code>showCamera</code> from a user action.</p>
+	<pre class="code-block" data-lang="js"><code>call.on('accept', () =&gt; {
+  remoteVideo.srcObject = call.getRemoteStream() ?? null;
+});
+call.on('error', error =&gt; console.warn(error.code, error.message));
+
+async function showCamera() {
+  const result = await device.meeting.startVideo(call);
+  if (result.status !== 'supported') return result.reason;
+  localVideo.srcObject = call.getLocalStream() ?? null;
+  return 'Camera on';
+}</code></pre>
+	<p>Deny camera permission in one tab and check that audio continues. To turn the camera off, use <code>await device.meeting.stopVideo(call)</code>. To show a browser tab instead, switch to a <a href="/support/voiceml/webrtc-screen-sharing/">meeting with screen sharing</a>.</p>
+</section>
+
+<section class="section-block">
+	<h2>Send a troubleshooting step on an application call</h2>
+	<p>Run this only on an open, application-routed call. Have the receiving client recognize a fixed set of steps. Treat remote content as untrusted and keep authorization checks in your application.</p>
+	<pre class="code-block" data-lang="js"><code>call.on('messageReceived', ({ content }) =&gt; {
+  if (content?.step === 'power-light') console.log('Check the power light');
+});
+call.on('messageSent', () =&gt; console.log('Accepted by the platform'));
+call.sendMessage({
+  messageType: 'user-defined-message',
+  content: { step: 'power-light' }
+});</code></pre>
+	<p>Verify the receiving client displays the step. The sender's event only confirms platform acceptance.</p>
+</section>
+
+<aside class="cta-block">
+	<h2>Continue troubleshooting after the call.</h2>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/support/voiceml/browser-sms-inbox/">Follow up by SMS</a>
+		<a class="btn btn-secondary" href="/support/voiceml/webrtc-video-meetings/">Invite a specialist to a room</a>
+	</p>
+</aside>

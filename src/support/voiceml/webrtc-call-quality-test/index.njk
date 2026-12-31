@@ -1,0 +1,68 @@
+---
+layout: layouts/article.njk
+tags: rtcGuide
+order: 5
+icon: activity
+example: preflight-and-audio
+title: "Build a WebRTC microphone and call quality test"
+description: "Check a headset before a shift, run a JavaScript preflight call and distinguish a silent microphone from an unanswered test or a network problem."
+intro: "A remote agent signs in from a new laptop. Before the first customer call, check two things separately: can the browser hear the agent, and can a test call carry audio over this network?"
+---
+
+<p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/voiceml/#rtc-use-cases">VoiceML RTC examples</a></p>
+<h1>{{ title }}.</h1>
+<p class="lede">{{ intro }}</p>
+<p class="hero-actions">
+	<a class="btn btn-primary" href="{{ voicemlRtc.repo }}/tree/v{{ voicemlRtc.version }}/examples/{{ example }}">Open the v{{ voicemlRtc.version }} example</a>
+	<a class="btn btn-secondary" href="/docs/voiceml-rtc/">RTC SDK setup</a>
+</p>
+
+<section class="section-block">
+	<h2>Check the microphone locally</h2>
+	<p>Use the <code>device</code> from the <a href="/support/voiceml/build-a-browser-softphone-with-voiceml-rtc/">softphone guide</a>. Run the check from a button on HTTPS or localhost. Ask the agent to speak for three seconds.</p>
+	<pre class="code-block" data-lang="js"><code>async function checkMic(device) {
+  if (!device.audio) return 'Audio controls unavailable';
+  const result = await device.audio.testMicrophone({ durationMs: 3000 });
+  if (result.status !== 'completed') return result.status;
+  return result.detected ? 'Sound detected' : 'Check input and headset mute';
+}</code></pre>
+	<p>A completed test can be silent. Check the hardware mute switch and selected input. If the device list is empty, grant microphone access and refresh the list. Ask the agent to confirm they heard a speaker test tone, since the browser can only report playback.</p>
+</section>
+
+<section class="section-block">
+	<h2>Test the network with a tone</h2>
+	<p><strong>This places a real call.</strong> Use a short-lived token for a dedicated test application that answers and stays connected. Verify its routing before running the test so it cannot ring a customer or enter a live queue.</p>
+	<pre class="code-block" data-lang="js"><code>import { Device } from '{{ voicemlRtc.package }}';
+
+function checkNetwork(token, show) {
+  const test = Device.runPreflight(token, { fakeMicInput: true });
+  test.on('sample', ({ jitter, rtt, mos }) =&gt; show({ jitter, rtt, mos }));
+  test.on('completed', report =&gt; {
+    if (!report.callSid) return show('Test call unanswered');
+    if (!report.samples.length || !report.callQuality) {
+      return show('Too little audio to grade');
+    }
+    show({ quality: report.callQuality, warnings: report.warnings });
+  });
+  test.on('failed', error =&gt; show(error.code === 31008 ? 'Stopped' : error.message));
+  return () =&gt; test.stop();
+}</code></pre>
+	<p>Pass a display function as <code>show</code> and connect the returned function to Stop. The synthetic input runs for up to 20 seconds without opening a microphone. Preflight creates its own device, so it cannot verify the headset selected in your softphone.</p>
+</section>
+
+<section class="section-block">
+	<h2>Read the result before sending an agent live</h2>
+	<ul>
+		<li><strong>No call ID:</strong> check whether the test application answered. A completed event alone says nothing about network quality.</li>
+		<li><strong>Choppy audio:</strong> compare jitter (variation in packet arrival time), round-trip time and estimated mean opinion score on Wi-Fi and Ethernet using the same endpoint.</li>
+		<li><strong>Signaling works but media fails:</strong> check ICE connectivity and outbound UDP. On a restricted network, test with your own TURN relay configured for preflight. VoiceML does not supply a relay.</li>
+	</ul>
+</section>
+
+<aside class="cta-block">
+	<h2>Add preflight checks to a browser phone.</h2>
+	<p class="hero-actions">
+		<a class="btn btn-primary" href="/support/voiceml/build-a-browser-softphone-with-voiceml-rtc/">Build a softphone</a>
+		<a class="btn btn-secondary" href="/support/voiceml/browser-receptionist-console/">Build a receptionist console</a>
+	</p>
+</aside>

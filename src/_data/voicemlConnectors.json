@@ -8,8 +8,8 @@
 		"repo": "https://github.com/voicetel/voiceml-odoo-connect",
 		"appStore": "https://apps.odoo.com/apps/modules/browse?author=VoiceTel%20Communications",
 		"releases": [
-			{ "branch": "19.0", "version": "19.0.2.95.0" },
-			{ "branch": "20.0", "version": "20.0.2.96.0" }
+			{ "branch": "19.0", "version": "19.0.2.96.0" },
+			{ "branch": "20.0", "version": "20.0.2.97.0" }
 		],
 		"guide": "/support/voiceml/integrate-odoo-with-voiceml/"
 	}

@@ -7,7 +7,7 @@ description: "Run a Pipecat voice AI agent (Deepgram, Gemini, Cartesia) on a Voi
 
 <p class="eyebrow"><a href="/support/">Support</a> / <a href="/support/voiceml/">VoiceML examples</a> / Integrate Pipecat with VoiceML</p>
 <h1>Integrate Pipecat with VoiceML.</h1>
-<p class="lede">The <a href="{{ repo }}">pipecat-voicetel-demo</a> repository is a complete recipe for running the <a href="https://docs.pipecat.ai/pipecat/get-started/quickstart" rel="external">Pipecat quickstart</a> pipeline &mdash; Deepgram speech-to-text, Gemini, and Cartesia text-to-speech &mdash; on a real VoiceTel phone number, with no Twilio account. One server process serves the voice webhook, terminates the Media Streams WebSocket, and runs the agent pipeline. VoiceML speaks the same wire protocol as Twilio Media Streams, so only the host changes.</p>
+<p class="lede">Run the <a href="https://docs.pipecat.ai/pipecat/get-started/quickstart" rel="external">Pipecat quickstart</a> on a VoiceTel number with Deepgram speech-to-text, Gemini and Cartesia text-to-speech. The <a href="{{ repo }}">demo server</a> answers the voice webhook, handles the Media Streams WebSocket and runs the agent pipeline.</p>
 <p class="hero-actions">
 	<a class="btn btn-primary" href="{{ repo }}">View the demo on GitHub</a>
 	<a class="btn btn-secondary" href="/signup/">Free trial</a>
@@ -48,7 +48,7 @@ description: "Run a Pipecat voice AI agent (Deepgram, Gemini, Cartesia) on a Voi
 		<li class="feature">
 			<span class="feature-icon" aria-hidden="true">{% icon "code-slash" %}</span>
 			<h3>Twilio-compatible wiring</h3>
-			<p>Stock <code>TwilioFrameSerializer</code> pointed at <code>voiceml.voicetel.com</code>, and webhook signatures verified with the Twilio SDK validator.</p>
+			<p>The demo configures Pipecat's <code>TwilioFrameSerializer</code> for VoiceML call control. Enable webhook verification separately in the server settings.</p>
 		</li>
 	</ul>
 </section>
@@ -119,7 +119,7 @@ TWILIO_AUTH_TOKEN=your_voicetel_auth_token             # your VoiceML Auth Token
 DEEPGRAM_API_KEY=...
 GOOGLE_API_KEY=...
 CARTESIA_API_KEY=...</code></pre>
-	<p>Why <code>TWILIO_*</code> names for VoiceTel credentials? Pipecat&rsquo;s runner reads those variables automatically, and <code>TWILIO_BASE_URL=https://voiceml.voicetel.com</code> (already in <code>.env.example</code>) points them at VoiceTel. The only Twilio thing you keep is the variable name. Sanity-check the VoiceTel side before going further:</p>
+	<p>Keep the demo's variable names. Set <code>TWILIO_BASE_URL={{ site.voicemlPortalUrl }}</code> as shown in <code>.env.example</code>. The demo uses this setting for REST requests and adapts the serializer in <code>bot.py</code> so hang-ups reach VoiceML. Check the credentials locally:</p>
 	<pre class="code-block" data-lang="bash"><code>uv run scripts/check_voicetel.py
 # VoiceTel credentials are working.</code></pre>
 </section>
@@ -129,21 +129,20 @@ CARTESIA_API_KEY=...</code></pre>
 	<p>Start the server in one terminal and the fake caller in another:</p>
 	<pre class="code-block" data-lang="bash"><code>uv run server.py                 # terminal 1: starts on port 7860
 uv run scripts/fake_caller.py    # terminal 2</code></pre>
-	<p>Within a few seconds the bot&rsquo;s greeting appears in the log, and <code>recordings/caller_reply.wav</code> holds its actual voice &mdash; proof that the webhook protocol, transport, VAD, STT, Gemini, Cartesia, and &mu;-law audio all work before the phone network is involved.</p>
+	<p>Look for the greeting in the log and listen to <code>recordings/caller_reply.wav</code>. This checks the local audio path. A real inbound call will also test public routing and webhook verification.</p>
 </section>
 
 <section class="section-block">
 	<h2>Step 3: Get a public URL</h2>
-	<pre class="code-block" data-lang="bash"><code>cloudflared tunnel --url http://localhost:7860
+	<p>Stop the local server. Configure a local reverse proxy to forward only the voice webhook and media route to port 7860. Keep <code>/dialout</code> private. Webhook verification alone does not protect outbound dialing. Set <code>PROXY_URL</code> to the proxy's local address, then start the tunnel:</p>
+	<pre class="code-block" data-lang="bash"><code>cloudflared tunnel --url "${PROXY_URL:?Set the local proxy URL}"
 # ⟶ https://something.trycloudflare.com</code></pre>
 	<p>Put it in <code>.env</code> and restart <code>server.py</code>:</p>
 	<p class="code-block-header">.env (add)</p>
-	<pre class="code-block" data-lang="ini"><code>PUBLIC_URL=https://something.trycloudflare.com</code></pre>
-	<p>Check it &mdash; the reply should carry your tunnel URL inside the <code>&lt;Stream&gt;</code>. Replace <code>REPLACE_WITH_WEBHOOK_PATH</code> with the voice webhook route named in the <a href="{{ repo }}#step-4--point-your-voicetel-number-at-it">repository&rsquo;s README</a>:</p>
-	<pre class="code-block" data-lang="bash"><code>curl -X POST https://something.trycloudflare.com/REPLACE_WITH_WEBHOOK_PATH -d CallSid=test
-
-# &lt;?xml version="1.0" encoding="UTF-8"?&gt;
-# &lt;Response&gt;&lt;Connect&gt;&lt;Stream url="wss://something.trycloudflare.com/ws"/&gt;&lt;/Connect&gt;&lt;/Response&gt;</code></pre>
+	<pre class="code-block" data-lang="ini"><code>PUBLIC_URL=https://something.trycloudflare.com
+VERIFY_WEBHOOKS=1</code></pre>
+	<p>Check the local health endpoint. Confirm <code>webhook_verification</code> is true and the stream URL uses the correct host. For the next step, replace <code>REPLACE_WITH_WEBHOOK_PATH</code> with the voice webhook route in the <a href="{{ repo }}#step-4--point-your-voicetel-number-at-it">repository README</a>. Keep that route out of <code>PUBLIC_URL</code>: the server appends it.</p>
+	<pre class="code-block" data-lang="bash"><code>curl -fsS http://localhost:7860/</code></pre>
 </section>
 
 <section class="section-block">
@@ -174,7 +173,7 @@ GoogleLLMService#0   TTFB: 0.947s      ← text → reply
 CartesiaTTSService#0 TTFB: 0.187s      ← reply → audio</code></pre>
 	<p>When either side hangs up, the bot ends the call through VoiceML&rsquo;s REST API &mdash; that is what <code>TWILIO_BASE_URL</code> is for.</p>
 	<h3>Outbound calls (optional)</h3>
-	<pre class="code-block" data-lang="bash"><code>curl -X POST https://something.trycloudflare.com/dialout \
+	<pre class="code-block" data-lang="bash"><code>curl -X POST http://localhost:7860/dialout \
   -H 'Content-Type: application/json' \
   -d '{"to_number": "REPLACE_WITH_DESTINATION"}'</code></pre>
 	<p>Replace the destination with a real E.164 number your account can call. The caller ID comes from <code>VOICETEL_FROM_NUMBER</code> in <code>.env</code>.</p>
@@ -186,9 +185,9 @@ CartesiaTTSService#0 TTFB: 0.187s      ← reply → audio</code></pre>
 	<ol>
 		<li><strong>Stable URL.</strong> Use a named <code>cloudflared</code> tunnel (<code>cloudflared tunnel create &hellip;</code>) or run the container on any host with TLS:
 			<pre class="code-block" data-lang="bash"><code>docker build -t pipecat-voicetel .
-docker run -p 7860:7860 --env-file .env pipecat-voicetel</code></pre>
+docker run -p 127.0.0.1:7860:7860 --env-file .env pipecat-voicetel</code></pre>
 		</li>
-		<li><strong>Verify webhooks.</strong> Set <code>VERIFY_WEBHOOKS=1</code> in <code>.env</code>. VoiceML signs webhooks exactly like Twilio (<code>X-Twilio-Signature</code>, keyed by your VoiceML Auth Token); the server then rejects forged requests.</li>
+		<li><strong>Verify webhooks.</strong> Keep <code>VERIFY_WEBHOOKS=1</code> enabled. The demo uses <code>RequestValidator</code> with your VoiceML Auth Token to check <code>X-Twilio-Signature</code> against the public webhook URL and submitted form. Invalid signatures return HTTP 403.</li>
 		<li><strong>Scale.</strong> Each call is an independent WebSocket and pipeline, so one process handles many concurrent calls; run several behind a WebSocket-aware load balancer when needed.</li>
 		<li><strong>Latency.</strong> Keep the host near VoiceTel&rsquo;s points of presence (NYC, ORD, DEN, DFW, SJC, AMS) and pick nearby AI service regions.</li>
 	</ol>
@@ -196,7 +195,7 @@ docker run -p 7860:7860 --env-file .env pipecat-voicetel</code></pre>
 
 <section class="section-block">
 	<h2>Host the agent on Pipecat Cloud (optional)</h2>
-	<p><code>bot.py</code> is written to also run on <a href="https://pipecat.daily.co" rel="external">Pipecat Cloud</a>, the same setup the official Twilio-on-Pipecat-Cloud guide describes:</p>
+	<p>To host <code>bot.py</code> on <a href="https://pipecat.daily.co" rel="external">Pipecat Cloud</a>, deploy the agent first:</p>
 	<pre class="code-block" data-lang="bash"><code>uv tool install "pipecat-ai[cli]" --with pipecatcloud
 echo "pcc_pat_…" | pipecat cloud auth use-pat
 pipecat cloud secrets set pipecat-voicetel-secrets --file .env --skip
@@ -205,7 +204,7 @@ pipecat cloud deploy --yes</code></pre>
 	<p class="code-block-header">.env (cloud)</p>
 	<pre class="code-block" data-lang="ini"><code>STREAM_URL=wss://api.pipecat.daily.co/ws/twilio
 PCC_SERVICE_HOST=pipecat-voicetel.YOUR_ORG</code></pre>
-	<p>The webhook then returns the same markup the Twilio guide uses; the <code>_pipecatCloudServiceHost</code> stream parameter routes the call to your agent. With <code>STREAM_URL</code> set, calls go to the cloud agent; unset it to self-host.</p>
+	<p>Restart the webhook server after setting both values. The demo adds the <code>_pipecatCloudServiceHost</code> stream parameter to route the call to your agent. Unset <code>STREAM_URL</code> to return to the local media handler.</p>
 </section>
 
 <section class="section-block">
@@ -224,7 +223,7 @@ PCC_SERVICE_HOST=pipecat-voicetel.YOUR_ORG</code></pre>
 				<tr><td>Call answers with &ldquo;application error&rdquo;</td><td>Tunnel down or <code>PUBLIC_URL</code> stale &mdash; re-run the step 3 <code>curl</code>.</td></tr>
 				<tr><td>Webhook fires, then dead air (self-hosted)</td><td>The bot crashed &mdash; check the <code>server.py</code> terminal (usually a missing AI key).</td></tr>
 				<tr><td>Webhook fires, then dead air (hosted)</td><td>Check that <code>PCC_SERVICE_HOST</code> is your agent host, the secret set holds the AI keys, and <code>_pipecatCloudServiceHost</code> reaches the bot.</td></tr>
-				<tr><td>403 on the voice webhook with <code>VERIFY_WEBHOOKS=1</code></td><td><code>PUBLIC_URL</code> must exactly match the URL VoiceTel calls (scheme, host, and path).</td></tr>
+				<tr><td>403 on the voice webhook with <code>VERIFY_WEBHOOKS=1</code></td><td>Check the token and the external HTTPS address. The base <code>PUBLIC_URL</code> plus the webhook route must match the configured voice URL.</td></tr>
 				<tr><td>Works, then old configuration serves after editing <code>.env</code></td><td>The environment is read at startup &mdash; restart <code>server.py</code>, and make sure the old process is dead; two servers cannot share port 7860.</td></tr>
 			</tbody>
 		</table>
@@ -232,26 +231,22 @@ PCC_SERVICE_HOST=pipecat-voicetel.YOUR_ORG</code></pre>
 </section>
 
 <section class="section-block">
-	<h2>The parity that makes it work</h2>
-	<p>VoiceML implements Twilio&rsquo;s voice surface exactly, so the integration leans on stock Pipecat and Twilio SDK pieces with only the host and credentials changed:</p>
+	<h2>How the demo connects to VoiceML</h2>
+	<p>The demo uses Twilio-compatible voice markup and Media Streams. Check these settings when adapting it to another Pipecat application.</p>
 	<div class="table-container">
 		<table class="data-table">
-			<caption>VoiceML and Twilio, surface by surface</caption>
+			<caption>VoiceML configuration for the Pipecat demo</caption>
 			<thead>
 				<tr>
 					<th scope="col">Surface</th>
-					<th scope="col">Parity with Twilio</th>
+					<th scope="col">What to check</th>
 				</tr>
 			</thead>
 			<tbody>
-				<tr><td>Voice markup</td><td>Twilio&rsquo;s markup works as-is: <code>&lt;Connect&gt;&lt;Stream&gt;</code>, <code>&lt;Parameter&gt;</code>, <code>&lt;Say&gt;</code>, <code>&lt;Pause&gt;</code>, and the rest.</td></tr>
-				<tr><td>Webhooks</td><td>Form-encoded with the same fields (<code>To</code>, <code>From</code>, <code>CallSid</code>, <code>CallStatus</code>, and the rest).</td></tr>
-				<tr><td>Webhook signing</td><td><code>X-Twilio-Signature</code> (HMAC-SHA1 over the URL plus sorted parameters, keyed by your Auth Token); the Twilio SDK <code>RequestValidator</code> verifies as-is.</td></tr>
-				<tr><td>REST auth</td><td>HTTP Basic <code>AccountSid:AuthToken</code>; the Twilio SDKs work with only a host override.</td></tr>
-				<tr><td>REST paths</td><td>Identical: <code>/2010-04-01/Accounts/{sid}/Calls&hellip;</code>, <code>&hellip;/IncomingPhoneNumbers&hellip;</code>, and so on.</td></tr>
-				<tr><td>SID minting</td><td>Twilio conventions: <code>CA&hellip;</code> call SIDs, <code>MZ&hellip;</code> stream SIDs, <code>AC&hellip;</code> accounts, <code>PN&hellip;</code> numbers.</td></tr>
-				<tr><td>Media Streams</td><td>Identical wire protocol: <code>connected</code>, <code>start</code>, <code>media</code>/<code>mark</code>/<code>clear</code>/<code>dtmf</code>, <code>stop</code>; 8 kHz &mu;-law audio in <code>media.payload</code>; <code>&lt;Parameter&gt;</code> values delivered in <code>start.customParameters</code>.</td></tr>
-				<tr><td>Caller details</td><td><code>from</code> and <code>to</code> plus custom parameters in the <code>start</code> message, as Twilio sends them.</td></tr>
+				<tr><td>Voice markup</td><td>Return <code>&lt;Connect&gt;&lt;Stream&gt;</code> with the public <code>wss://</code> address of the media handler.</td></tr>
+				<tr><td>Webhooks</td><td>Configure POST on the number. Verify the signed form before returning XML.</td></tr>
+				<tr><td>REST client</td><td>Use the VoiceML API host and HTTP Basic authentication with your account SID and API key for Calls and IncomingPhoneNumbers.</td></tr>
+				<tr><td>Media Streams</td><td>Use 8 kHz &mu;-law audio. Check <code>start.customParameters</code> for values passed through <code>&lt;Parameter&gt;</code>.</td></tr>
 			</tbody>
 		</table>
 	</div>
@@ -263,7 +258,7 @@ PCC_SERVICE_HOST=pipecat-voicetel.YOUR_ORG</code></pre>
 		<li><strong>The quick tunnel is for testing.</strong> A production deployment needs a stable HTTPS address or Pipecat Cloud; the named-tunnel and Docker steps above cover that.</li>
 		<li><strong>Webhook verification is off by default.</strong> Enable <code>VERIFY_WEBHOOKS=1</code> before you expose the webhook publicly.</li>
 		<li><strong>The pipeline is the quickstart&rsquo;s.</strong> Deepgram, Gemini, and Cartesia are wired in <code>bot.py</code>; to swap providers you edit the pipeline rather than a config file.</li>
-		<li><strong>Outbound caller ID is fixed per server.</strong> Every outbound call uses the <code>VOICETEL_FROM_NUMBER</code> value from <code>.env</code>.</li>
+		<li><strong>Restrict outbound dialing.</strong> The server accepts <code>from_number</code> and otherwise uses <code>VOICETEL_FROM_NUMBER</code>. Require authorization and allow only approved caller IDs and destinations.</li>
 		<li><strong>It is a demo, not a product.</strong> Conversation memory is whatever the LLM context holds, and the greeting is static. Build on <code>bot.py</code> for anything beyond the quickstart.</li>
 	</ul>
 </section>

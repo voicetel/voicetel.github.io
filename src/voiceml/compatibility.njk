@@ -19,7 +19,7 @@ description: "Enterprise developer comparison of Twilio Programmable Voice, Voic
 
 <p class="eyebrow">Compatibility</p>
 <h1>Compare Twilio, VoiceTel, and RestComm before you migrate voice workloads.</h1>
-<p class="lede">Every REST resource and voice markup surface on the VoiceML compatibility matrix is scored side-by-side with Twilio (reference) and RestComm (open-source CPaaS). Use it to see what moves with a hostname swap, what needs markup changes, and what stays out of scope — before you cut traffic over.</p>
+<p class="lede">Compare REST operations and voice markup across VoiceML, Twilio and RestComm. Check the support status and notes for each resource your application uses before routing production traffic.</p>
 <p><small>Reference: <a href="{{ apiSpecs.voiceml.urlPath }}">{{ compatMatrix.specVersion }}</a> · Updated <time datetime="{{ compatMatrix.updated }}">{{ compatMatrix.updated }}</time></small></p>
 <p class="hero-actions">
 	<a class="btn btn-primary" href="/voiceml/validator/">Validate VoiceML</a>
@@ -27,8 +27,8 @@ description: "Enterprise developer comparison of Twilio Programmable Voice, Voic
 </p>
 
 <section id="why-voicetel-built-its-own" class="section-block">
-	<h2>Why VoiceTel built its own implementation from scratch</h2>
-	<p><strong>Most Twilio-compatible CPaaS platforms in market are not original implementations — they are <a href="https://github.com/RestComm" rel="external">RestComm</a> and their derivatives.</strong> The community open-source RestComm stack ships the compatibility layer that voice and messaging providers then rebrand. VoiceTel authored VoiceML from scratch to make a truly conformant implementation that provides frictionless migration.</p>
+	<h2>How to use the comparison</h2>
+	<p>VoiceML and <a href="https://github.com/RestComm" rel="external">RestComm</a> are separate implementations. For a migration, compare the request fields, callback events and account settings you rely on. Check deployment-specific features against the version you run.</p>
 </section>
 
 <section id="matrix" class="section-block">

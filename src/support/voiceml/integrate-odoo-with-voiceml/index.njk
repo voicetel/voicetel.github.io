@@ -22,7 +22,7 @@ description: "Install the VoiceML Connector for Odoo Community, route an inbound
 		<li><strong>Browser phone:</strong> hold, blind and attended transfer, conferences of up to ten participants, call parking and text conversations. The panel holds two calls at most.</li>
 		<li><strong>Click-to-call by callback:</strong> rings the user’s own phone first, then dials the number. The call log records the user’s leg, not whether the destination answered.</li>
 		<li><strong>SMS and MMS:</strong> through Odoo’s standard SMS composer. A picture message carries at most ten files totalling 5 MB and needs an MMS-capable sending number.</li>
-		<li><strong>AI voice agents:</strong> need the separate relay service on a public <code>wss://</code> URL and an OpenAI-compatible chat completions endpoint.</li>
+		<li><strong>AI voice agents:</strong> need the separate relay service on a public <code>wss://</code> URL and an OpenAI-compatible chat completions endpoint. The relay URL carries a per-call secret. Exclude query strings from proxy logs for <code>/ws/</code>.</li>
 	</ul>
 	<p>The connector is written for Odoo Community 19.0 and 20.0. Built-in prompts for voicemail and screening follow the company’s spoken language: Spanish, French, German, Portuguese (Brazil), Italian and Dutch are sent with a matching language tag, and any other language uses English prompts. On VoiceTel’s default speech engine, the Italian, Dutch and Portuguese prompts are read by an English voice. It is licensed under MIT with the Commons Clause, which does not permit selling it as a hosted or supported service.</p>
 </section>
@@ -56,6 +56,7 @@ python -m pip check</code></pre>
 
 <section class="section-block">
 	<h2>3. Enable browser calling</h2>
+	<p>Both connector releases above bundle VoiceML RTC SDK v0.8.1. Use the bundled client for the Odoo phone. The standalone <a href="/docs/voiceml-rtc/">RTC SDK guide</a> covers a separate release.</p>
 	<p>Create a signing key for the company’s VoiceML account. Keep the signing secret separate from the REST API key. Under <strong>Settings → VoiceML → Browser Phone</strong>, enable the browser phone and enter the signing key SID and secret. Supply an application SID or leave it blank to create an application, then choose <strong>Route Browser Calls to Odoo</strong>. A VoiceML administrator who may edit users then enables <strong>Ring Browser Phone</strong> on the test user’s VoiceML tab. The setting is per company.</p>
 	<p>The browser needs outbound secure WebSocket access to the VoiceML edge on TCP port 8443 and outbound UDP to the media servers. VoiceML hosts no TURN relay, so a network that blocks outbound UDP has signaling but no audio.</p>
 	<p>Reload Odoo, grant microphone access and wait for the panel to show <strong>Ready</strong>. Dial a test destination from the browser panel and verify two-way audio. Then repeat the inbound test. When the user has both a phone number and browser ringing enabled, both ring and the first to answer takes the call. Answer in the browser to test it. Screening asks you to press 1 there too.</p>

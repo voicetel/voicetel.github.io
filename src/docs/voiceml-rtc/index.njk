@@ -56,7 +56,9 @@ eleventyComputed:
 		<li><strong>Receptionist tools:</strong> watch extension activity with <code>device.blf</code>, see published status with <code>device.presence</code> and follow message counts with <code>device.voicemail</code>.</li>
 		<li><strong>Call testing:</strong> preflight now reports microphone refusal as a failure and pauses its signaling timeout during the permission prompt.</li>
 		<li><strong>In v0.10.3:</strong> <code>session.localTracks</code> keeps a self-view current across camera changes. Restarting a publication preserves the meeting connection. The example token server can grant direct calls with <code>VOICEML_ALLOW_DIRECT_CALLS=true</code>, disabled by default.</li>
-		<li><strong>In v{{ voicemlRtc.version }}:</strong> custom transports can report that they gave up a publication with <code>TransportPublication.live</code>. BLF, voicemail and presence watches use the address reported at registration, so they work without <code>sip.domain</code>; presence refresh, withdrawal and meeting publishing recover more reliably.</li>
+		<li><strong>In v0.10.4:</strong> custom transports can report that they gave up a publication with <code>TransportPublication.live</code>. BLF, voicemail and presence watches use the address reported at registration, so they work without <code>sip.domain</code>; presence refresh, withdrawal and meeting publishing recover more reliably.</li>
+		<li><strong>In v0.10.5:</strong> failed meeting media connections reconnect, screen sharing survives a reconnect, and microphone, camera and screen-share controls remain available while a meeting reconnects. Refused watches no longer accumulate.</li>
+		<li><strong>In v{{ voicemlRtc.version }}:</strong> refused watches keep the list and device state aligned, meeting received-byte reports are not duplicated, output-device changes apply to all meeting participants, and separate calls from the same caller wake the phone independently.</li>
 	</ul>
 	<p><a href="{{ voicemlRtc.releaseNotes }}">Read the v{{ voicemlRtc.version }} release notes</a>.</p>
 </section>

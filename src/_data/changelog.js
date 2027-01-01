@@ -5,6 +5,17 @@ function change(id, url, title, description) {
 
 export default [
 	{
+		date: "2027-01-01",
+		entries: [
+			change(
+				"voiceml-rtc-0-10-6",
+				"/docs/voiceml-rtc/",
+				"Updated VoiceML RTC to v0.10.6",
+				"Pinned npm and CDN links to the latest release. Documented meeting recovery and media fixes from v0.10.5, plus v0.10.6 fixes for refused watch limits, meeting byte reports, output switching and separate incoming-call wakes."
+			),
+		],
+	},
+	{
 		date: "2026-12-31",
 		entries: [
 			change(

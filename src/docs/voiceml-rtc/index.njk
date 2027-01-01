@@ -55,7 +55,8 @@ eleventyComputed:
 		<li><strong>Video rooms:</strong> preview devices before joining, display remote tracks, share a screen and record in the browser. The dashboard handles signaling; configure your own media service for the room.</li>
 		<li><strong>Receptionist tools:</strong> watch extension activity with <code>device.blf</code>, see published status with <code>device.presence</code> and follow message counts with <code>device.voicemail</code>.</li>
 		<li><strong>Call testing:</strong> preflight now reports microphone refusal as a failure and pauses its signaling timeout during the permission prompt.</li>
-		<li><strong>In v{{ voicemlRtc.version }}:</strong> <code>session.localTracks</code> keeps a self-view current across camera changes. Restarting a publication preserves the meeting connection. The example token server can grant direct calls with <code>VOICEML_ALLOW_DIRECT_CALLS=true</code>, disabled by default.</li>
+		<li><strong>In v0.10.3:</strong> <code>session.localTracks</code> keeps a self-view current across camera changes. Restarting a publication preserves the meeting connection. The example token server can grant direct calls with <code>VOICEML_ALLOW_DIRECT_CALLS=true</code>, disabled by default.</li>
+		<li><strong>In v{{ voicemlRtc.version }}:</strong> custom transports can report that they gave up a publication with <code>TransportPublication.live</code>. BLF, voicemail and presence watches use the address reported at registration, so they work without <code>sip.domain</code>; presence refresh, withdrawal and meeting publishing recover more reliably.</li>
 	</ul>
 	<p><a href="{{ voicemlRtc.releaseNotes }}">Read the v{{ voicemlRtc.version }} release notes</a>.</p>
 </section>

@@ -26,6 +26,12 @@ export default [
 				"Separated REST client configuration from voice webhook routing and updated the compatibility matrix, AI Agents and Pipecat guides."
 			),
 			change(
+				"voiceml-rtc-0-10-4",
+				"/docs/voiceml-rtc/",
+				"Updated VoiceML RTC to v0.10.4",
+				"Pinned npm and CDN links to the latest release. Documented custom-transport publication status and the registered-address and recovery fixes for BLF, voicemail, presence and meeting publishing."
+			),
+			change(
 				"voiceml-rtc-0-10-3",
 				"/docs/voiceml-rtc/",
 				"Updated VoiceML RTC to v0.10.3 and added seven JavaScript guides",
